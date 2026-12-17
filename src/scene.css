@@ -36,6 +36,9 @@
   .masthead .logo-bear { width: min(8vw,155px) }
   .masthead nav a { font-size: min(1.29vw,26px); gap: .08vw }
   .masthead nav img { width: min(3.22vw,65px) }
+  .masthead:has(.scene-switch) nav a { font-size: clamp(14px,1.14vw,23px); gap: .16vw; min-height: 44px }
+  .masthead:has(.scene-switch) nav img { width: min(2.87vw,57px) }
+  .masthead:has(.scene-switch) nav a.active span::after { display: none }
 }
 @media (min-width: 901px) and (max-width: 1150px) {
   .masthead nav a { font-size: 14px }
@@ -43,14 +46,21 @@
   .masthead::before { display: none }
   .masthead .logo-bear { width: 7vw }
 }
+@media (min-width: 901px) and (max-width: 1100px) {
+  .masthead:has(.scene-switch) nav a { font-size: 13px }
+  .masthead:has(.scene-switch) nav img { width: 2.45vw }
+}
+@media (min-width: 901px) and (max-width: 980px) {
+  .masthead:has(.scene-switch) nav a.active img { display: none }
+  .masthead:has(.scene-switch) nav a.active span { margin-left: 0; padding-inline: .7em }
+  .masthead:has(.scene-switch) .brand { font-size: 19px }
+  .masthead:has(.scene-switch) .scene-switch button:not(.scene-auto) { width: 29px }
+  .masthead:has(.scene-switch) .scene-auto { padding-inline: .35em }
+}
 @media (max-width: 900px) {
   .scene-switch { order: 0; margin-left: auto; margin-right: 1.5vw }
   .map-toolbar .scene-switch { margin: 0 }
   .map-toolbar button { width: 40px }
-  .manman { right: 3%; width: min(15vw,98px); bottom: calc(var(--post) + var(--controls) + 3px) }
-  .map-stage[data-scene]:not([data-scene=sun]) { background-image: none; background-color: var(--water) }
-  .map-stage[data-scene]:not([data-scene=sun])::before { background: linear-gradient(145deg,#ffffff21,transparent) }
-  [data-scene=night] .map-hint { color: #fff3db }
 }
 @media (max-width: 540px) {
   .masthead { padding-inline: 2vw; gap: 0 }
@@ -86,7 +96,6 @@
 :is([data-scene=night],[data-scene=rain]) :is(.butterfly,.gull,.petals) { display: none }
 [data-scene=rain] .lantern { display: none }
 .map-stage[data-wet-night=true] { --water: #283465; --light: brightness(.73) saturate(.8) drop-shadow(0 1px 4px #ffc67288) }
-[data-wet-night=true] .map-hint { color: #fff3db }
 [data-scene=night] .manman::after {
   content: ''; position: absolute; inset: 28% 56% 22% -27%;
   background: radial-gradient(circle,#ffef91b0,transparent 65%); animation: shimmer 2s linear alternate infinite;
@@ -104,6 +113,8 @@
   animation: showers .68s linear infinite;
 }
 @keyframes showers { to { background-position: -48px 192px } }
-@media (min-width: 901px) and (max-aspect-ratio: 10/11) {
-  .manman { right: 3%; bottom: calc(var(--post) + var(--controls)); width: 10vw }
+@media (max-width: 900px), (max-aspect-ratio: 10/11) {
+  .map-stage[data-scene]:not([data-scene=sun]) { background-image: none; background-color: var(--water) }
+  .map-stage[data-scene]:not([data-scene=sun])::before { background: linear-gradient(145deg,#ffffff21,transparent) }
+  .manman { right: 3%; top: calc(var(--bar) + var(--scene) - 3px); translate: 0 -100%; width: min(15vw,98px); bottom: auto }
 }

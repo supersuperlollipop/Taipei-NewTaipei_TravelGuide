@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { byId, landmarks, places, searchPlaces } from './travel'
 import { Favorite, Picture, PlacePicture, useTravel } from './ui'
 import { PassportButton, StampButton } from './Passport'
@@ -80,7 +80,7 @@ function MapDecor() {
   </div>
 }
 
-function Preview({ place, anchor }) {
+function Preview({ place, anchor, onClose }) {
   return <aside className={'preview paper ' + anchor.side + (place.position ? '' : ' small-preview')} style={anchor.style} aria-live="polite">
     <div className="preview-pic">
       <Link to={'/attractions/' + place.id} aria-label={'查看' + place.name}><PlacePicture place={place} /></Link>
@@ -94,6 +94,7 @@ function Preview({ place, anchor }) {
       <small><Picture name="location" />{place.area}</small>
       <Link className="peach view-place" to={'/attractions/' + place.id}>查看景點 <span>→</span></Link>
     </div>
+    <button type="button" className="preview-close paper" aria-label="關閉景點預覽" onClick={onClose}>×</button>
   </aside>
 }
 
@@ -111,13 +112,22 @@ function zoomAround(camera, step, size, x = 0, y = 0) {
   return limitCamera({ scale, x: x + (camera.x - x) * ratio, y: y + (camera.y - y) * ratio }, size)
 }
 
-function useCamera(viewport, expanded) {
+function cameraAt(place, scale, size) {
+  const [x, y] = mapPosition(place)
+  const offset = place.position ? .12 : 0
+  return limitCamera({ scale, x: (.5 - x / WIDTH) * size.w * scale,
+    y: ((.5 - y / HEIGHT) * scale + offset) * size.h }, size)
+}
+
+function useCamera(viewport, expanded, initialPlace) {
   const [size, setSize] = useState({ w: 0, h: 0 })
   const [camera, setCamera] = useState(initialCamera)
   const [dragging, setDragging] = useState(false)
   const pointers = useRef(new Map())
   const moved = useRef(false)
   const gesture = useRef(null)
+  const savedView = useLocation().state?.mapView
+  const initialized = useRef(false)
   useEffect(() => {
     const observer = new ResizeObserver(([entry]) => {
       const { width: w, height: h } = entry.contentRect
@@ -129,11 +139,19 @@ function useCamera(viewport, expanded) {
   }, [viewport])
 
   function focus(place, scale = camera.scale) {
-    const [x, y] = mapPosition(place)
-    const offset = place.position ? .12 : 0
-    setCamera(limitCamera({ scale, x: (.5 - x / WIDTH) * size.w * scale,
-      y: ((.5 - y / HEIGHT) * scale + offset) * size.h }, size))
+    setCamera(cameraAt(place, scale, size))
   }
+  useEffect(() => {
+    if (initialized.current || !size.w || !size.h) return
+    initialized.current = true
+    // 首頁與完整地圖高度不同，以畫面比例還原同一個中心點。
+    if (savedView) {
+      const { scale, x, y } = savedView
+      setCamera(limitCamera({ scale, x: x * size.w, y: y * size.h }, size))
+    } else if (initialPlace && !initialPlace.position) {
+      setCamera(cameraAt(initialPlace, 2.5, size))
+    }
+  }, [initialPlace, size, savedView])
   // 保留正在看的區域。完整地圖也能以游標為中心滾輪縮放。
   useEffect(() => {
     if (!expanded) return
@@ -221,7 +239,7 @@ export default function TravelMap({ expanded = false }) {
   const requested = places.find(p => p.id === params.get('spot'))
   const { scene } = useTravel()
   return <>
-    <IllustratedMap key={requested?.id} expanded={expanded} initialPlace={requested || byId.jiufen} scene={scene} />
+    <IllustratedMap key={requested?.id} expanded={expanded} initialPlace={requested} scene={scene} />
     <WeatherNote scene={scene} />
   </>
 }
@@ -230,29 +248,23 @@ function IllustratedMap({ expanded, initialPlace, scene: { mode, wetNight } }) {
   const background = wetNight ? 'night' : mode
   const [selected, setSelected] = useState(initialPlace)
   const viewport = useRef(null)
-  const { size, camera, focus, zoom, dragging, handlers } = useCamera(viewport, expanded)
-  const [showPreview, setShowPreview] = useState(true)
+  const { size, camera, focus, zoom, dragging, handlers } = useCamera(viewport, expanded, initialPlace)
   const zoomed = camera.scale > 1
-  const initialized = useRef(false)
+  const mapView = zoomed ? { scale: camera.scale, x: camera.x / size.w, y: camera.y / size.h } : null
+  const modeLabel = expanded ? '返回首頁' : '展開完整地圖'
   useEffect(() => {
-    if (initialized.current || !size.w) return
-    initialized.current = true
-    if (!initialPlace.position) focus(initialPlace, 2.5)
-  }, [initialPlace, size, focus])
-  useEffect(() => {
-    if (dragging) setShowPreview(false)
+    if (dragging) setSelected(null)
   }, [dragging])
-  const markers = visiblePoints(camera.scale, size, showPreview ? selected.id : null)
-  const previewOpen = showPreview && !dragging && (Boolean(selected.position) || markers.includes(selected.id))
+  const markers = visiblePoints(camera.scale, size, selected?.id)
+  const previewOpen = !!selected && !dragging && (Boolean(selected.position) || markers.includes(selected.id))
   function choose(place) {
     setSelected(place)
-    setShowPreview(true)
     if (!place.position) focus(place, Math.max(camera.scale, 2.5))
     else if (zoomed) focus(place, 1.5)
   }
   function changeZoom(step) {
     zoom(step)
-    setShowPreview(false)
+    setSelected(null)
   }
   const [drawing, setDrawing] = useState(false)
   const lastDraw = useRef(null)
@@ -262,11 +274,11 @@ function IllustratedMap({ expanded, initialPlace, scene: { mode, wetNight } }) {
   }
 
   return <section className={'map-stage' + (expanded ? ' expanded' : '')} data-scene={mode} data-wet-night={wetNight} aria-label="雙北手繪景點地圖"
-    onKeyDown={e => { if (e.key === 'Escape') setShowPreview(false) }}>
+    onKeyDown={e => { if (e.key === 'Escape') setSelected(null) }}>
     <MapSearch onChoose={choose} />
     <div className="viewport" ref={viewport} data-zoomed={zoomed} {...handlers}
-      onWheel={e => { if (expanded && !e.ctrlKey) setShowPreview(false) }}
-      onClick={() => setShowPreview(false)}>
+      onWheel={e => { if (expanded && !e.ctrlKey) setSelected(null) }}
+      onClick={() => setSelected(null)}>
       <div className={'world' + (dragging ? ' dragging' : '')} style={{
         '--map-scale': camera.scale,
         transform: 'translate(' + camera.x + 'px,' + camera.y + 'px) scale(' + camera.scale + ')',
@@ -276,7 +288,7 @@ function IllustratedMap({ expanded, initialPlace, scene: { mode, wetNight } }) {
         <MapDecor />
         {landmarks.map(place => {
           const [x, y, w] = place.position
-          const active = selected === place && showPreview && !dragging
+          const active = selected === place && previewOpen
           return <button key={place.id} className={'landmark ' + place.id} aria-label={place.name}
             aria-pressed={active} style={{ left: x / WIDTH * 100 + '%', top: y / HEIGHT * 100 + '%',
               width: w / WIDTH * 100 + '%', height: w / HEIGHT * 100 + '%' }}
@@ -290,7 +302,7 @@ function IllustratedMap({ expanded, initialPlace, scene: { mode, wetNight } }) {
           const [x, y] = mapPoints[id]
           return <button key={id} className="little-place" aria-label={place.name}
             data-labelled={size.w > 900 && size.h > 500 && place.name.length <= 7}
-            aria-pressed={selected === place && showPreview && !dragging}
+            aria-pressed={selected === place && previewOpen}
             style={{ left: x / WIDTH * 100 + '%', top: y / HEIGHT * 100 + '%' }}
             onFocus={e => { if (e.currentTarget.matches(':focus-visible')) focus(place) }}
             onClick={e => { e.stopPropagation(); choose(place) }}>
@@ -306,13 +318,10 @@ function IllustratedMap({ expanded, initialPlace, scene: { mode, wetNight } }) {
       <Picture name="cloud" />
       <Picture key={mode} name={'journey/man-' + mode} />
     </div>
-    {previewOpen ? <Preview place={selected} anchor={previewAnchor(selected, camera, size)} /> :
-      <div className="map-hint"><Picture name="wave" />
-        <p>{zoomed ? '點選小景點，看看景點介紹。' : '放大地圖，探索更多景點。'}<br />也可以試試「隨機旅行」！</p>
-      </div>}
+    {previewOpen && <Preview place={selected} anchor={previewAnchor(selected, camera, size)} onClose={() => setSelected(null)} />}
     {expanded && <div className="spot-list" role="group" aria-label="快速選擇景點">
       {landmarks.map(p => <button key={p.id} className="paper" onClick={() => choose(p)}
-        aria-pressed={selected === p && showPreview}>{p.name}</button>)}
+        aria-pressed={selected === p && previewOpen}>{p.name}</button>)}
     </div>}
     <PassportButton />
     <button className="random" aria-haspopup="dialog" onClick={() => setDrawing(true)}>
@@ -320,14 +329,19 @@ function IllustratedMap({ expanded, initialPlace, scene: { mode, wetNight } }) {
       <span><Picture name="dice" />隨機旅行</span>
     </button>
     {drawing && <RandomTrip expanded={expanded} previous={lastDraw.current} choose={showResult} close={() => setDrawing(false)} />}
-    <Link className="map-mode peach" to={(expanded ? '/' : '/map') + (previewOpen ? '?spot=' + selected.id : '')}>
-      <Picture name="map" />{expanded ? '返回首頁' : '展開完整地圖'}
-    </Link>
-    <div className="zoom paper" role="group" aria-label="地圖縮放">
-      <span className="sr-only" role="status">地圖 {Math.round(camera.scale * 100)}%，顯示 {markers.length} 個小景點</span>
-      <button aria-label="放大地圖" disabled={camera.scale >= maxZoom} onClick={() => changeZoom(.5)}>＋</button>
-      <button aria-label="縮小地圖" disabled={!zoomed} onClick={() => changeZoom(-.5)}>−</button>
+    <div className="map-controls">
+      {zoomed && <button className="reset paper" onClick={() => changeZoom(-maxZoom)}>重設</button>}
+      <Link className="map-mode paper" aria-label={modeLabel} title={modeLabel} state={{ mapView }}
+        to={(expanded ? '/' : '/map') + (previewOpen ? '?spot=' + selected.id : '')}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d={expanded ? 'M3 8h5V3M16 3v5h5M21 16h-5v5M8 21v-5H3' : 'M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5'} />
+        </svg>
+      </Link>
+      <div className="zoom paper" role="group" aria-label="地圖縮放">
+        <span className="sr-only" role="status">地圖 {Math.round(camera.scale * 100)}%，顯示 {markers.length} 個小景點</span>
+        <button aria-label="放大地圖" disabled={camera.scale >= maxZoom} onClick={() => changeZoom(.5)}>＋</button>
+        <button aria-label="縮小地圖" disabled={!zoomed} onClick={() => changeZoom(-.5)}>−</button>
+      </div>
     </div>
-    {zoomed && <button className="reset paper" onClick={() => changeZoom(-maxZoom)}>重設</button>}
   </section>
 }

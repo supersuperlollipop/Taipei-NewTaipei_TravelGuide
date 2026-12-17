@@ -1,6 +1,6 @@
 .map-stage {
   container-type: size;
-  --edge: clamp(24px, 2.2vw, 46px);
+  --edge: clamp(24px, 2.5vw, 50px);
   position: relative;
   isolation: isolate;
   height: calc(100svh - var(--header));
@@ -19,6 +19,21 @@
 .world.dragging { cursor: grabbing; transition: none }
 .decor, .base { pointer-events: none }
 .decor img { position: absolute }
+/* 晴天海平線沿用底圖的山稜，淡入水面並跟著鏡頭移動。 */
+[data-scene=sun] .decor::before {
+  content: '';
+  position: absolute;
+  inset: 3% 0 auto auto;
+  width: 34%; height: 13%;
+  background:
+    linear-gradient(#93c8ff6b, #91bff496 62%, #fff9d9e0 74%, transparent 78%),
+    url('/art/map-base.webp') 59% top / 273% 380% no-repeat;
+  transform: scaleX(-1);
+  mask-image: linear-gradient(75deg, black 50%, transparent 93%), linear-gradient(transparent, black 18% 74%, transparent 83%);
+  mask-composite: intersect;
+  opacity: .78;
+  filter: blur(.65px);
+}
 .cloud { animation: drift 14s ease-in-out infinite alternate; width: 26% }
 .cloud.west { left: -14%; top: 54% }
 .cloud.east { right: -8%; top: 72% }
@@ -75,21 +90,26 @@
   left: 50%;
   top: 88%;
   translate: -50% 0;
-  font-size: clamp(14px, 1.17vw, 23px);
-  text-shadow: 0 1px #fff0c9;
+  font-size: clamp(14px, 1.22vw, 24px);
+  text-shadow: 0 1px #fff5d9, 0 0 3px #fff6dc;
   white-space: nowrap;
   line-height: 1.3;
-  padding: .17em .58em .21em;
-  rotate: -3deg;
-  filter: drop-shadow(0 2px 1px #623a2280);
+  padding: .08em .54em .13em;
+  border: 1px solid #9e5828;
+  border-radius: .72em;
+  background: linear-gradient(#fff4d2a6, #ffdfa385), url('/art/signpost.webp') 52% 44% / 136% 465%;
+  box-shadow: inset 0 1px 1px #fff7d0, inset 0 -2px 2px #c6784470, 0 1px #874623;
+  filter: drop-shadow(0 2px 1.5px #623a2266);
   z-index: 1;
 }
 .placard::before {
   content: '';
   position: absolute;
-  inset: -.25em -.24em -.95em;
-  z-index: -1;
-  background: url('/art/signpost.webp') 56% 51% / 122% 177% no-repeat;
+  top: calc(100% + 2px); left: 50%; translate: -50%;
+  width: .68em; height: .65em;
+  background: url('/art/signpost.webp') 52% 71% / 1100% 1150%;
+  box-shadow: inset 0 2px 3px #67341799;
+  border-radius: 0 0 2px 2px;
 }
 .beitou .placard { left: -11%; top: 75% }
 .landmark:is(.jiufen,.beitou) { z-index: 1 }
@@ -98,7 +118,7 @@
 .maokong .placard { top: 84% }
 .taipei-101 .placard { top: 90% }
 .landmark:is(:hover,:focus-visible) .placard { filter: drop-shadow(0 0 5px #ffef8b) }
-.map-search, .preview, .random, .map-mode, .zoom, .reset { position: absolute; z-index: 3 }
+.map-search, .preview, .random, .map-controls { position: absolute; z-index: 3 }
 /* 搜尋固定在地圖外框左上，與場景圖層、鏡頭的縮放和位移分開。 */
 .map-stage > .map-search {
   inset: clamp(17px, 1.4vw, 25px) auto auto clamp(10px, 1vw, 20px);
@@ -107,7 +127,7 @@
   z-index: 5;
 }
 .suggestions { width: min(94vw,350px) }
-.search-bar, .zoom, .reset {
+.search-bar, .map-mode, .zoom, .reset {
   border: 2px solid #e2b486;
   box-shadow: inset 0 0 0 3px #fffdf3,inset 0 -5px 10px #ffc98895, 0 3px #cb8959, var(--shadow);
   border-radius: 100px;
@@ -130,6 +150,7 @@
 .suggestions small { margin-left: auto; color: #784632; white-space: nowrap }
 .suggestions p { padding: 1em }
 .preview {
+  z-index: 4;
   display: flex;
   gap: .7em;
   align-items: stretch;
@@ -140,6 +161,12 @@
   border: 1px solid #e2bc94;
 }
 .preview::before { width: 22%; left: 10%; top: -.36em; height: 1.05em; background-size: 9px 9px, auto }
+.preview-close {
+  position: absolute; top: -10px; right: -9px; width: 32px; height: 32px;
+  border-radius: 50%; border: 1px solid #dd9568; box-shadow: var(--shadow);
+  font: bold 22px/1 sans-serif;
+}
+.preview-close:hover { color: #b13c29 }
 .preview::after {
   content: '';
   position: absolute;
@@ -166,12 +193,11 @@
 .view-place { gap: .38em; margin: .25em .25em .15em; padding: .2em .4em; font-size: 1.02em; color: white; text-shadow: 0 1px 2px #9e3622; box-shadow: inset 0 2px #ffb59b,0 2px #b84537,0 3px 4px #77331252 }
 .view-place span { font: bold 1.2em/1 sans-serif }
 .random {
-  left: 1%; bottom: 2.5%;
-  width: 14.2vw; height: 6.75vw;
-  min-width: 150px; min-height: 72px;
+  left: 2.3%; bottom: 2.6%;
+  width: clamp(135px, 12vw, 244px); aspect-ratio: 2 / 1;
   background: url('/art/signpost.webp') 56% 52% / 119% 182% no-repeat;
   filter: drop-shadow(0 3px 2px #63381b59);
-  font-size: clamp(17px,1.56vw,33px);
+  font-size: clamp(15px,1.34vw,27px);
   transition: rotate .2s;
 }
 .random:hover { rotate: -4deg }
@@ -179,26 +205,21 @@
 .random span img { width: 1.85em; rotate: -15deg; transition: rotate .4s }
 .random:hover span img { rotate: 35deg }
 .flowers { position: absolute; width: 33%; bottom: -6%; left: -7% }
-.map-mode {
-  bottom: 3.6%; left: 50%;
-  transform: translateX(-50%);
-  min-width: 10.2em;
-  padding: .13em 1em;
-  font-size: clamp(17px, 1.5vw, 28px);
-  gap: .32em;
-  letter-spacing: .05em;
-  background: url('./grain.svg'), linear-gradient(#ffb29f, #ff9285 88%, #f57469);
-  box-shadow: inset 0 3px 2px #ffdfc6, inset 0 -4px 4px #d9444360, 0 .2em #e26860,0 .25em #a94436,0 .32em .33em #6620086b;
-  white-space: nowrap;
+.map-controls {
+  --control: clamp(48px, 3.9vw, 72px);
+  bottom: 5%; right: var(--edge);
+  display: flex; flex-direction: column; align-items: center; gap: clamp(14px,1.55vw,26px);
+  color: #673417;
 }
-.map-mode::after { content: ''; position: absolute; inset: .16em; border-radius: 10em; border: 2px dashed #fff4df; pointer-events: none }
-.map-mode img { width: 2.1em; rotate: -6deg }
-.zoom { right: var(--edge); bottom: 5%; padding: .24em .22em; font: bold clamp(31px,3vw,55px)/1 sans-serif }
-.zoom button { display: block; width: 1.1em; height: 1.16em; color: #673417 }
+.map-mode { display: grid; place-items: center; width: var(--control); aspect-ratio: 1; transition: translate .2s }
+.map-mode svg { width: 54% }
+.map-mode:hover { translate: 0 -2px }
+.zoom { overflow: hidden; font: bold clamp(30px,2.6vw,48px)/1 sans-serif }
+.zoom button { display: block; width: var(--control); height: calc(var(--control) + 6px); outline-offset: -6px }
 .zoom button + button { border-top: 2px solid #d69a61 }
-.zoom button:enabled:hover { color: #d94535 }
-.reset { right: var(--edge); bottom: calc(5% + clamp(102px,9.4vw,170px)); font-size: 16px; padding: .4em .65em }
-.map-hint, .spot-list { display: none }
+.map-mode:hover, .reset:hover, .zoom button:enabled:hover { color: #bc402c }
+.reset { font-size: 15px; padding: .48em .65em }
+.spot-list { display: none }
 .viewport[data-zoomed=true] .placard { scale: calc(1 / var(--map-scale)); transform-origin: center top }
 .little-place {
   position: absolute; z-index: 2; translate: -50% -50%;
@@ -244,8 +265,8 @@
 @media (max-width: 900px), (max-aspect-ratio: 10/11) {
   .map-stage {
     --edge: 4vw;
-    --controls: 90px;
-    --post: 149px;
+    --controls: 96px;
+    --post: 0px;
     --bar: 77px;
     --scene: min(81vw, 68svh);
     height: calc(var(--bar) + var(--scene) + var(--post) + var(--controls));
@@ -253,9 +274,11 @@
     background: url('/art/map-base.webp') center top / 100% 100%;
   }
   .map-stage::before { content: ''; position: absolute; inset: 0; backdrop-filter: blur(15px); background: #b5e7ffdc }
+  .map-stage:has(.preview) { --post: 149px }
   .map-stage.expanded {
-    --scene: clamp(min(70vw, 60svh), calc(var(--map-height) - var(--bar) - var(--post) - var(--controls)), 98vw);
-    height: max(var(--map-height), calc(var(--bar) + var(--scene) + var(--post) + var(--controls)));
+    --list: 68px;
+    --scene: clamp(min(70vw, 60svh), calc(var(--map-height) - var(--bar) - var(--list) - var(--controls)), 98vw);
+    height: max(var(--map-height), calc(var(--bar) + var(--scene) + var(--post) + var(--list) + var(--controls)));
   }
   .viewport { top: var(--bar); height: var(--scene); mask-image: linear-gradient(transparent,#000 5% 97%,transparent) }
   .map-stage > .map-search { left: max(9px, 2.5vw); width: min(63%, 278px); top: 21px }
@@ -267,16 +290,14 @@
     transform: translateX(-50%); font-size: 16px;
   }
   .preview::after { display: none }
-  .map-hint { display: flex; align-items: center; justify-content: center; position: absolute; inset-inline: 0; top: calc(var(--bar) + var(--scene) + 7px); height: 130px; line-height: 2 }
-  .map-hint img { width: 86px }
-  .expanded { --post: 214px }
   .spot-list {
     position: absolute;
-    top: calc(var(--bar) + var(--scene) + 155px);
+    top: calc(var(--bar) + var(--scene) + var(--post));
     bottom: var(--controls);
     inset-inline: 0;
     padding: 0 var(--edge);
     display: flex;
+    justify-content: safe center;
     align-content: center;
     align-items: center;
     gap: 9px;
@@ -284,12 +305,17 @@
   }
   .spot-list button { border: 1px solid #d29a72; border-radius: 2em; padding: 9px 15px; white-space: nowrap; box-shadow: 0 2px 2px #88381138 }
   .spot-list button[aria-pressed=true] { background: #ffb29c }
-  .map-mode { left: auto; right: var(--edge); transform: none; font-size: clamp(14px,3.85vw,19px); bottom: 24px; min-width: 0; min-height: 42px; padding: .2em .82em }
-  .random { min-width: 0; min-height: 0; width: min(36vw,170px); height: min(17vw,81px); left: 1.5%; bottom: 12px; font-size: clamp(14px,3.8vw,20px) }
-  .zoom { display: flex; font-size: 27px; top: 21px; bottom: auto; right: 3%; padding: 4px; height: 45px; align-items: center }
-  .zoom button { width: 1.28em }
+  .random { width: min(36vw,160px); height: min(17vw,76px); left: 2.5%; bottom: 12px; font-size: clamp(14px,3.8vw,18px) }
+  .map-controls {
+    --control: 44px;
+    top: 21px; bottom: 24px; flex-direction: row; align-items: end; gap: 12px; pointer-events: none;
+  }
+  .map-controls > * { pointer-events: auto }
+  .map-mode { margin-bottom: 2px }
+  .zoom { display: flex; font-size: 27px }
+  .zoom button { height: var(--control) }
   .zoom button + button { border: 0; border-left: 1px solid #d69a61 }
-  .reset { bottom: auto; top: 78px; font-size: 14px }
+  .reset { position: absolute; top: 0; right: 0; font-size: 14px }
   .placard { font-size: clamp(11px,2.65vw,15px); padding-inline: .4em }
   .tamsui .placard { left: 45% }
   .jiufen .placard { left: 66% }
@@ -297,7 +323,7 @@
   .taipei-101 .building { width: 138%; left: -19% }
 }
 @media (max-width: 480px) and (min-height: 790px) {
-  .expanded { --post: 284px }
+  .map-stage.expanded { --list: 130px }
   .spot-list { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px 5px }
   .spot-list button { font-size: clamp(12px,3.3vw,15px); padding: 10px 0 }
 }
@@ -308,10 +334,9 @@
   .magnifier { font-size: 13px }
   .suggestions { width: 92vw }
   .preview { font-size: clamp(14px,4vw,16px) }
-  .map-mode { min-height: 42px; padding: .25em .73em }
 }
 @media (max-width: 380px) {
+  .themes .heading { font-size: 6.3vw }
   .magnifier { display: none }
-  .map-mode { font-size: 14px }
   .random { font-size: 14px }
 }
