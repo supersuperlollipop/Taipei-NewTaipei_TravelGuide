@@ -2,7 +2,7 @@ import React from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { foodById, foodByPlace, foods } from './food'
 import { byId, matches, matchesSearch, places, reviewedOn, themes } from './travel'
-import { Favorite, Picture, PlacePicture, useTravel } from './ui'
+import { art, Favorite, Picture, PlacePicture, useTravel } from './ui'
 import './guide.css'
 
 const cities = ['臺北市', '新北市']
@@ -10,6 +10,8 @@ const spotPath = id => '/attractions/' + id
 const foodPath = id => '/food/' + id
 const mapPath = id => '/map?spot=' + id
 const districtOf = place => place.area.split('・')[1]
+const foodArea = food => food.area || byId[food.placeId].area
+const foodTypeOptions = [...new Set(foods.map(food => food.type))]
 
 function useFilters() {
   const [params, setParams] = useSearchParams()
@@ -118,7 +120,15 @@ export function Attractions() {
 function FoodPicture({ food }) {
   const x = (food.artIndex % 2) * 100
   const y = Math.floor(food.artIndex / 2) * 100 / 3
-  return <div className="food-picture" aria-hidden="true" style={{ backgroundPosition: x + '% ' + y + '%' }} />
+  const backgroundImage = `url('${art(food.artSheet)}')`
+  return <div className="food-picture" aria-hidden="true"
+    style={{ backgroundImage, backgroundPosition: x + '% ' + y + '%' }} />
+}
+
+function FoodMapLink({ food, className }) {
+  const query = encodeURIComponent(`${food.address} ${food.name}`)
+  return <a className={className} href={`https://www.google.com/maps/search/?api=1&query=${query}`}
+    aria-label={`在地圖上找${food.name}`} target="_blank" rel="noreferrer">在地圖上找店家 ↗</a>
 }
 
 export function Food() {
@@ -126,29 +136,31 @@ export function Food() {
   const query = params.get('q') || ''
   const city = params.get('city') || ''
   const type = params.get('type') || ''
-  const types = [...new Set(foods.map(food => food.type))]
   const list = foods.filter(food => {
     const place = byId[food.placeId]
-    return place.area.startsWith(city) && (!type || food.type === type)
-      && matchesSearch([food.name, food.type, food.location, place.name, place.area, food.order], query)
+    const area = foodArea(food)
+    return area.startsWith(city) && (!type || food.type === type)
+      && matchesSearch([food.name, food.type, food.location, place?.name, area, food.order,
+        food.address, food.station], query)
   })
 
   return <section className="wrap page guide-page food-page">
-    <GuideTitle icon="pudding" title="在地美食">每個地標旁都留一個吃東西的理由。挑一道，順路排進旅程。</GuideTitle>
-    <GuideFilters query={query} setQuery={value => change('q', value)} queryLabel="搜尋美食" placeholder="小吃、茶飲或地點">
-      <FilterSelect title="城市" value={city} onChange={value => change('city', value)} all="雙北全區" options={cities} />
-      <FilterSelect title="美食類型" value={type} onChange={value => change('type', value)} all="全部類型" options={types} />
+    <GuideTitle icon="pudding" title="在地美食">從市場早餐到夜市小吃，用店名、招牌菜或捷運站找想吃的美食。</GuideTitle>
+    <GuideFilters query={query} setQuery={value => change('q', value)} queryLabel="搜尋美食" placeholder="店名、招牌菜或捷運站">
+      <FilterSelect title="縣市" value={city} onChange={value => change('city', value)} all="雙北全區" options={cities} />
+      <FilterSelect title="美食類型" value={type} onChange={value => change('type', value)} all="全部類型" options={foodTypeOptions} />
     </GuideFilters>
     <Results count={list.length} unit="項美食" filtered={Boolean(query || city || type)} reset={reset} />
     {list.length ? <div className="grid guide-grid food-grid">
       {list.map(food => <article key={food.id} className="postcard paper guide-card">
         <Link to={foodPath(food.id)} state={{ returnSearch: params.toString() }}>
           <FoodPicture food={food} />
-          <small>{byId[food.placeId].area}　{food.type}</small>
+          <small>{foodArea(food)}　{food.type}</small>
           <h2>{food.name}</h2>
           <p className="guide-card-summary">{food.intro}</p>
         </Link>
-        <Link className="inline-link" to={spotPath(food.placeId)}>順遊・{byId[food.placeId].name} →</Link>
+        {food.address ? <FoodMapLink food={food} className="inline-link" />
+          : <Link className="inline-link" to={spotPath(food.placeId)}>順遊・{byId[food.placeId].name} →</Link>}
       </article>)}
     </div> : <EmptyGuide>找不到符合條件的美食，試試其他關鍵字或清除篩選。</EmptyGuide>}
   </section>
@@ -177,10 +189,10 @@ function GuideDetail({ area, title, intro, parent, backLabel, illustration, acti
   </article>
 }
 
-function GuideSources({ links }) {
+function GuideSources({ links, checkedOn = reviewedOn }) {
   return <section className="guide-sources" aria-label="資料來源">
     <h2>資料來源</h2>
-    <p>資料查核 <time dateTime={reviewedOn}>{reviewedOn.replaceAll('-', '/')}</time>。營業、費用與臨時異動以官方或店家公告為準。</p>
+    <p>資料查核 <time dateTime={checkedOn}>{checkedOn.replaceAll('-', '/')}</time>。營業、費用與臨時異動以官方或店家公告為準。</p>
     <ul>{links.map(([name, url]) => <li key={url}>
       <a className="inline-link" href={url} target="_blank" rel="noreferrer">{name} ↗</a>
     </li>)}</ul>
@@ -244,20 +256,24 @@ export function FoodDetail() {
   const food = Object.hasOwn(foodById, id) ? foodById[id] : null
   if (!food) return <EmptyGuide to="/food" label="回到在地美食">找不到這項美食。</EmptyGuide>
   const place = byId[food.placeId]
+  const facts = [['哪裡找', food.location], ['地址', food.address], ['最近捷運', food.station],
+    ['營業時間', food.hours], ['每人預算', food.price], ['推薦點法', food.order]].filter(([, value]) => value)
 
-  return <GuideDetail area={place.area + ' ・ ' + food.type} title={food.name} intro={food.intro} parent="/food"
-    backLabel="在地美食" illustration={<FoodPicture food={food} />}>
+  return <GuideDetail area={foodArea(food) + ' ・ ' + food.type} title={food.name} intro={food.intro} parent="/food"
+    backLabel="在地美食" illustration={<FoodPicture food={food} />}
+    actions={food.address && <div className="actions guide-actions"><FoodMapLink food={food} className="peach" /></div>}>
+    {food.manualReview && <p className="guide-notice">待人工核實｜{food.manualReview}</p>}
     <section>
       <h2>怎麼吃</h2>
-      <GuideFacts items={[['哪裡找', food.location], ['推薦點法', food.order]]} />
+      <GuideFacts items={facts} />
       <p>{food.tip}</p>
     </section>
-    <section>
+    {place && <section>
       <h2>吃完接著玩</h2>
       <Link className="guide-pair" to={spotPath(place.id)}>
         <PlacePicture place={place} /><span>{place.name} →<small>{place.area}</small></span>
       </Link>
-    </section>
-    <GuideSources links={[[food.sourceName, food.source]]} />
+    </section>}
+    <GuideSources checkedOn={food.checkedOn} links={[[food.sourceName, food.source], ...(food.extraSources || [])]} />
   </GuideDetail>
 }

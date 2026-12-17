@@ -1,5 +1,7 @@
-// Artwork cells are ordered left to right, top to bottom in food-market.webp.
-export const foods = [
+import { taipeiFood } from './taipei-food.js'
+
+// 既有地標配對依 food-market.webp 由左至右、由上至下排列。
+const originalFoods = [
   {
     id: 'xiaolongbao', placeId: 'taipei-101', name: '信義小籠包', type: '鹹食小吃',
     location: '臺北 101 購物中心 B1・鼎泰豐 101 店',
@@ -65,7 +67,9 @@ export const foods = [
     tip: '現烤內餡可能燙口。停在安全處品嚐，保持鐵道通行空間。',
     source: 'https://newtaipei.travel/zh-tw/diary/detail/4063', sourceName: '新北市觀光旅遊網・十分美食',
   },
-].map((food, artIndex) => ({ ...food, artIndex }))
+].map((food, artIndex) => ({ ...food, artSheet: 'food-market', artIndex }))
+
+export const foods = [...originalFoods, ...taipeiFood]
 
 export const foodById = Object.fromEntries(foods.map(food => [food.id, food]))
-export const foodByPlace = Object.fromEntries(foods.map(food => [food.placeId, food]))
+export const foodByPlace = Object.fromEntries(originalFoods.map(food => [food.placeId, food]))
