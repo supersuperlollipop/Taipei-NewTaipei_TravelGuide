@@ -156,6 +156,20 @@
 .preview-title .favorite { font-size: 1.8em; width: 1.1em; height: 1.1em; background: none }
 .view-place { gap: .38em; margin: .25em .25em .15em; padding: .2em .4em; font-size: 1.02em; color: white; text-shadow: 0 1px 2px #9e3622; box-shadow: inset 0 2px #ffb59b,0 2px #b84537,0 3px 4px #77331252 }
 .view-place span { font: bold 1.2em/1 sans-serif }
+.preview-nearby { min-height: 34px; font-size: .86em; text-decoration: underline; text-underline-offset: .2em }
+.nearby-food-dialog {
+  width: min(92vw, 610px);
+  max-height: 86dvh;
+  padding: clamp(15px, 3.5vw, 28px);
+  border: 1px solid #deb28a;
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  color: var(--ink);
+}
+.nearby-food-dialog::backdrop { background: #381e1390 }
+.nearby-dialog-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px }
+.nearby-dialog-heading h2 { font-size: clamp(1.05rem, 3.5vw, 1.45rem) }
+.nearby-dialog-heading button { min-height: 40px; white-space: nowrap }
 .random {
   left: 1.9%; bottom: 3%;
   width: 16vw; height: 7.6vw;
@@ -198,7 +212,7 @@
   .map-stage {
     --edge: 4vw;
     --controls: 90px;
-    --post: 149px;
+    --post: 188px;
     --bar: 77px;
     --scene: min(81vw, 68svh);
     height: calc(var(--bar) + var(--scene) + var(--post) + var(--controls));
@@ -222,10 +236,10 @@
   .preview::after { display: none }
   .map-hint { display: flex; align-items: center; justify-content: center; position: absolute; inset-inline: 0; top: calc(var(--bar) + var(--scene) + 7px); height: 130px; line-height: 2 }
   .map-hint img { width: 86px }
-  .expanded { --post: 214px }
+  .expanded { --post: 253px }
   .spot-list {
     position: absolute;
-    top: calc(var(--bar) + var(--scene) + 155px);
+    top: calc(var(--bar) + var(--scene) + 194px);
     bottom: var(--controls);
     inset-inline: 0;
     padding: 0 var(--edge);
@@ -247,7 +261,7 @@
   .taipei-101 .building { width: 138%; left: -19% }
 }
 @media (max-width: 480px) and (min-height: 790px) {
-  .expanded { --post: 284px }
+  .expanded { --post: 323px }
   .spot-list { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px 5px }
   .spot-list button { font-size: clamp(12px,3.3vw,15px); padding: 10px 0 }
 }

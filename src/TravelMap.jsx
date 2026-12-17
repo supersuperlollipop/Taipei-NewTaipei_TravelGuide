@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { byId, places, matches } from './travel'
+import { nearbyByPlace } from './nearby'
+import { NearbyFoodList } from './NearbyFood'
 import { Favorite, Picture, PlacePicture } from './ui'
 
 const WIDTH = 1536
@@ -79,7 +81,7 @@ function MapDecor() {
   </div>
 }
 
-function Preview({ place, anchor }) {
+function Preview({ place, anchor, foodCount, onNearby }) {
   return <aside className={'preview paper ' + anchor.side} style={anchor.style} aria-live="polite">
     <Link to={'/attractions/' + place.id} className="preview-pic" aria-label={'查看' + place.name}><PlacePicture place={place} /></Link>
     <div className="preview-info">
@@ -89,6 +91,8 @@ function Preview({ place, anchor }) {
       </div>
       <small><Picture name="location" />{place.area}</small>
       <Link className="peach view-place" to={'/attractions/' + place.id}>查看景點 <span>→</span></Link>
+      {foodCount > 0 && <button type="button" className="inline-link preview-nearby" aria-haspopup="dialog"
+        onClick={onNearby}>附近小吃（{foodCount}）</button>}
     </div>
   </aside>
 }
@@ -176,12 +180,13 @@ function previewAnchor(place, camera, size) {
   const top = py - (w / HEIGHT) * size.h * camera.scale * (place.id === 'taipei-101' ? 1.42 : .86)
   const popupWidth = clamp(size.w * .267, 308, 418)
   const left = clamp(px - popupWidth / 2, 14, Math.max(14, size.w - popupWidth - 14))
-  const above = top > popupWidth * .44 + 32
+  const popupHeight = popupWidth * .44 + 34
+  const above = top > popupHeight + 32
   const atRight = place.id === 'jiufen' && camera.scale === 1
   const style = { left, width: popupWidth, '--tip': clamp(px - left, 34, popupWidth - 34) + 'px' }
   if (atRight) return { side: 'above featured', style: { ...style, top: '3.4%' } }
   if (above) style.bottom = size.h - top + 14
-  else style.top = Math.min(py + 15, size.h - popupWidth * .44 - 20)
+  else style.top = Math.min(py + 15, size.h - popupHeight - 20)
   return { side: above ? 'above' : 'below', style }
 }
 
@@ -189,8 +194,10 @@ export default function TravelMap({ expanded = false }) {
   const [params] = useSearchParams()
   const [selected, setSelected] = useState(() => places.find(p => p.id === params.get('spot')) || byId.jiufen)
   const viewport = useRef(null)
+  const foodDialog = useRef(null)
   const { size, camera, focus, dragging, handlers } = useCamera(viewport)
   const [showPreview, setShowPreview] = useState(true)
+  const nearby = nearbyByPlace[selected.id]
   const zoomed = camera.scale > 1
   useEffect(() => {
     if (dragging) setShowPreview(false)
@@ -205,7 +212,7 @@ export default function TravelMap({ expanded = false }) {
     choose(others[Math.floor(Math.random() * others.length)])
   }
 
-  return <section className={'map-stage' + (expanded ? ' expanded' : '')} aria-label="雙北手繪景點地圖"
+  return <><section className={'map-stage' + (expanded ? ' expanded' : '')} aria-label="雙北手繪景點地圖"
     onKeyDown={e => { if (e.key === 'Escape') setShowPreview(false) }}>
     <MapSearch onChoose={choose} />
     <div className="viewport" ref={viewport} data-zoomed={zoomed} {...handlers}
@@ -228,7 +235,8 @@ export default function TravelMap({ expanded = false }) {
         })}
       </div>
     </div>
-    {showPreview && !dragging ? <Preview place={selected} anchor={previewAnchor(selected, camera, size)} /> :
+    {showPreview && !dragging ? <Preview place={selected} anchor={previewAnchor(selected, camera, size)}
+      foodCount={nearby?.options.length ?? 0} onNearby={() => foodDialog.current.showModal()} /> :
       <div className="map-hint"><Picture name="wave" />
         <p>{zoomed ? '拖曳地圖，看看周圍有什麼。' : '點一下地標，看看景點介紹。'}<br />也可以試試「隨機旅行」！</p>
       </div>}
@@ -249,4 +257,12 @@ export default function TravelMap({ expanded = false }) {
     </div>
     {zoomed && <button className="reset paper" onClick={() => focus(null, 1)}>重設</button>}
   </section>
+    {nearby && <dialog ref={foodDialog} className="nearby-food-dialog paper" aria-labelledby="nearby-dialog-title">
+      <div className="nearby-dialog-heading">
+        <h2 id="nearby-dialog-title">{selected.name}・附近小吃</h2>
+        <form method="dialog"><button type="submit" className="outline">關閉</button></form>
+      </div>
+      <NearbyFoodList route={nearby} />
+    </dialog>}
+  </>
 }

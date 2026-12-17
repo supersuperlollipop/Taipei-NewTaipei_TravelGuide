@@ -1,6 +1,8 @@
 import React from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
-import { foodById, foodByPlace, foods } from './food'
+import { foodById, foods } from './food'
+import { nearbyByPlace, nextStops } from './nearby'
+import { mapSearchUrl, NearbyFoodList } from './NearbyFood'
 import { byId, matches, matchesSearch, places, reviewedOn, themes } from './travel'
 import { art, Favorite, Picture, PlacePicture, useTravel } from './ui'
 import './guide.css'
@@ -126,8 +128,7 @@ function FoodPicture({ food }) {
 }
 
 function FoodMapLink({ food, className }) {
-  const query = encodeURIComponent(`${food.address} ${food.name}`)
-  return <a className={className} href={`https://www.google.com/maps/search/?api=1&query=${query}`}
+  return <a className={className} href={mapSearchUrl(`${food.address} ${food.name}`)}
     aria-label={`在地圖上找${food.name}`} target="_blank" rel="noreferrer">在地圖上找店家 ↗</a>
 }
 
@@ -220,8 +221,9 @@ function AttractionActions({ place }) {
 export function AttractionDetail() {
   const { id } = useParams()
   const place = Object.hasOwn(byId, id) ? byId[id] : null
+  if (Object.hasOwn(nextStops, id)) return <NextStopDetail stop={nextStops[id]} />
   if (!place) return <EmptyGuide to="/attractions" label="回到探索景點">找不到這個景點。</EmptyGuide>
-  const food = foodByPlace[id]
+  const nearby = nearbyByPlace[id]
   const links = [['官方景點資訊', place.source]]
   if (place.extraSource) links.push(place.extraSource)
 
@@ -241,21 +243,36 @@ export function AttractionDetail() {
       <ol className="guide-stops">{place.stops.map(stop => <li key={stop}>{stop}</li>)}</ol>
       <p>{place.tip}</p>
     </section>
-    {food && <section>
+    {nearby && <section aria-label="順路吃一口">
       <h2>順路吃一口</h2>
-      <Link className="guide-pair" to={foodPath(food.id)}>
-        <FoodPicture food={food} /><span>{food.name} →<small>{food.location}</small></span>
-      </Link>
+      <NearbyFoodList route={nearby} />
     </section>}
     <GuideSources links={links} />
   </GuideDetail>
+}
+
+function NextStopDetail({ stop }) {
+  return <article className="wrap page guide-page guide-detail">
+    <Link className="inline-link guide-back" to={mapPath(stop.placeId)}>← 返回旅遊地圖</Link>
+    <GuideTitle icon="map" title={stop.name}>{stop.intro}</GuideTitle>
+    <div className="guide-detail-body paper">
+      <h2>怎麼去</h2>
+      <GuideFacts items={[
+        ['地址', stop.address], ['從哪裡走', stop.directions],
+      ]} />
+      <div className="actions guide-actions">
+        <a className="peach" href={mapSearchUrl(stop.address + ' ' + stop.name)} target="_blank" rel="noreferrer">在地圖上找下一站 ↗</a>
+        <a className="inline-link" href={stop.source} target="_blank" rel="noreferrer">官方景點資訊 ↗</a>
+      </div>
+    </div>
+  </article>
 }
 
 export function FoodDetail() {
   const { id } = useParams()
   const food = Object.hasOwn(foodById, id) ? foodById[id] : null
   if (!food) return <EmptyGuide to="/food" label="回到在地美食">找不到這項美食。</EmptyGuide>
-  const place = byId[food.placeId]
+  const next = nearbyByPlace[food.placeId]?.next
   const facts = [['哪裡找', food.location], ['地址', food.address], ['最近捷運', food.station],
     ['營業時間', food.hours], ['每人預算', food.price], ['推薦點法', food.order]].filter(([, value]) => value)
 
@@ -268,10 +285,10 @@ export function FoodDetail() {
       <GuideFacts items={facts} />
       <p>{food.tip}</p>
     </section>
-    {place && <section>
+    {next && <section aria-label="吃完接著玩">
       <h2>吃完接著玩</h2>
-      <Link className="guide-pair" to={spotPath(place.id)}>
-        <PlacePicture place={place} /><span>{place.name} →<small>{place.area}</small></span>
+      <Link className="guide-pair" to={spotPath(next.id)}>
+        <Picture name="map" /><span>{next.name} →<small>{next.directions}</small></span>
       </Link>
     </section>}
     <GuideSources checkedOn={food.checkedOn} links={[[food.sourceName, food.source], ...(food.extraSources || [])]} />
