@@ -87,6 +87,7 @@ function App() {
   const scene = useScene()
   const favorites = useCollection('shuangbei.favorites')
   const plan = useCollection('shuangbei.plan')
+  const savedFood = useCollection('shuangbei.food.favorites', foodById)
   const checkins = useCollection('shuangbei.food.checkins', foodById)
   const [toast, setToast] = useState(null)
   const location = useLocation()
@@ -110,6 +111,13 @@ function App() {
     const next = remove ? ids.filter(id => id !== place.id) : [...ids, place.id]
     save(key, next, place.name + (remove ? '已移出' : '已加入') + (key === 'favorites' ? '收藏' : '行程'))
   }
+  function toggleFood(food) {
+    const { ids } = savedFood
+    const remove = ids.includes(food.id)
+    const saved = savedFood.save(remove ? ids.filter(id => id !== food.id) : [food.id, ...ids])
+    const message = food.name + (remove ? '已移出美食收藏' : '已加入美食收藏')
+    setToast({ message: saved ? message : '無法儲存，這次變更只在本頁有效' })
+  }
   function checkIn(food) {
     const { ids } = checkins
     const cancel = ids.includes(food.id)
@@ -117,7 +125,7 @@ function App() {
     const message = food.name + (cancel ? '已取消打卡' : '打卡成功！')
     setToast({ message: saved ? message : '瀏覽器無法儲存打卡，重新整理後會失效' })
   }
-  return <TravelContext.Provider value={{ favorites, plan, save, toggle, scene, checkins, checkIn }}>
+  return <TravelContext.Provider value={{ favorites, plan, save, toggle, scene, checkins, checkIn, savedFood, toggleFood }}>
     {expanded ? <header className="map-toolbar paper"><Link to="/">← 雙北漫遊</Link><SceneSwitch scene={scene} /></header> : <Header />}
     <main>
       <Routes location={background}>
@@ -129,6 +137,7 @@ function App() {
         <Route path="/food/:id" element={<FoodDetail />} />
         <Route path="/favorites" element={<section className="wrap page">
           <h1 className="heading">我的收藏</h1>
+          <p className="note"><Link className="peach" to="/food?view=saved">美食收藏・{savedFood.ids.length} 家 →</Link></p>
           {favorites.ids.length ? <><p className="note">收藏保存在這個瀏覽器。</p>
             <PlaceGrid list={favorites.ids.map(id => byId[id])} /></> : <Empty>點選景點旁的愛心，就能在這裡找到它。</Empty>}
         </section>} />

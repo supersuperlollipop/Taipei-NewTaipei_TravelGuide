@@ -1,9 +1,21 @@
 import { foods, mustDishes } from './food.js'
 import { byId, matchesSearch } from './travel.js'
 
-export function findFood({ tab, dish, city = '', district, type, query = '', checked = [] }) {
+export const streetShops = [
+  ['famous', '著名餐廳'], ['local', '國民美食'], ['sweet', '甜點飲品'], ['gift', '伴手禮'],
+]
+
+export function drawFood(previous) {
+  const pool = previous ? foods.filter(shop => shop.id !== previous.id) : foods
+  return pool[Math.floor(Math.random() * pool.length)]
+}
+
+export function findFood({ tab, dish, city = '', district, type, query = '', checked = [], saved = [] }) {
   const terms = query.replaceAll('魯肉飯', '滷肉飯').replaceAll('割包', '刈包').replaceAll('芒果雪花冰', '芒果冰')
-  const list = (tab === 'book' ? checked : foods).filter(food => {
+  const source = tab === 'book' ? checked : tab === 'saved' ? saved : foods
+  const list = source.filter(food => {
+    if (tab === 'sweet' && !['甜品', '茶飲', '咖啡館'].includes(food.type)) return false
+    if (tab === 'gift' && food.type !== '糕餅伴手禮') return false
     if (tab === 'rank' && !food.rank) return false
     if (tab === 'must' && !(dish ? food.dish === dish : mustDishes.includes(food.dish))) return false
     if ((tab === 'local' || tab === 'famous') && !food.collections.includes(tab)) return false

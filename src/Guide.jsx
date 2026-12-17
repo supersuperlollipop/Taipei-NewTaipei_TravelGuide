@@ -1,9 +1,10 @@
 import React from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { foodById, foodByPlace, foods, mustDishes } from './food'
-import { findFood } from './food-explore'
+import { findFood, streetShops } from './food-explore'
 import { byId, matchesSearch, places, reviewedOn, searchPlaces, themes } from './travel'
-import { art, Favorite, Picture, PlacePicture, useTravel } from './ui'
+import { FoodStreet, FoodCheck, FoodHeart, FoodPicture } from './FoodStreet'
+import { Favorite, Picture, PlacePicture, useTravel } from './ui'
 import { StampButton } from './Passport'
 import { allStations, metroPath } from './metro-lines'
 import { stationForPlace } from './metro-trips'
@@ -126,14 +127,6 @@ export function Attractions() {
   </section>
 }
 
-function FoodPicture({ food }) {
-  const x = (food.artIndex % 2) * 100
-  const y = Math.floor(food.artIndex / 2) * 100 / 3
-  const backgroundImage = `url('${art(food.artSheet)}')`
-  return <div className="food-picture" aria-hidden="true"
-    style={{ backgroundImage, backgroundPosition: x + '% ' + y + '%' }} />
-}
-
 function FoodMapLink({ food, className }) {
   const query = encodeURIComponent(`${food.address} ${food.name}`)
   return <a className={className} href={`https://www.google.com/maps/search/?api=1&query=${query}`}
@@ -141,18 +134,9 @@ function FoodMapLink({ food, className }) {
 }
 
 const foodTabs = [
-  ['', '全部店家'], ['famous', '著名餐廳'], ['local', '國民美食'],
-  ['must', '來臺必吃'], ['rank', '餐廳排行榜'], ['book', '打卡手帳'],
+  ['all', '全部店家'], ...streetShops,
+  ['must', '來臺必吃'], ['rank', '餐廳排行榜'], ['book', '打卡手帳'], ['saved', '美食收藏'],
 ]
-
-function FoodCheck({ food }) {
-  const { checkins, checkIn } = useTravel()
-  const done = checkins.ids.includes(food.id)
-  return <button className="food-check" aria-pressed={done} onClick={() => checkIn(food)}
-    aria-label={food.name + (done ? '，取消打卡' : '，美食打卡')}>
-    {done ? '✓ 已打卡' : '＋ 打卡'}
-  </button>
-}
 
 function FoodJournal({ checked }) {
   return <section className="food-journal" aria-label="我的美食打卡進度">
@@ -174,14 +158,17 @@ function ShopCard({ food, returnSearch, ranked }) {
   const { checkins } = useTravel()
   return <article className="postcard paper guide-card shop-card">
     <Link to={foodPath(food.id)} state={{ returnSearch }}>
-      <FoodPicture food={food} />
-      {checkins.ids.includes(food.id) && <span className="taste-mark">已打卡</span>}
+      <div className="shop-picture">
+        <FoodPicture food={food} />
+        {checkins.ids.includes(food.id) && <span className="taste-mark">已打卡</span>}
+      </div>
       {ranked && <span className="food-rank" data-medal={food.rank <= 3}>第 {food.rank} 名</span>}
       <small>{food.area}　{food.type}</small>
       <h2>{food.name}</h2>
       <p className="guide-card-summary">{ranked ? food.reason : food.intro}</p>
       <p className="shop-price">{food.price}</p>
     </Link>
+    <FoodHeart food={food} />
     <div className="shop-actions">
       <FoodMapLink food={food} className="inline-link" />
       <FoodCheck food={food} />
@@ -190,21 +177,22 @@ function ShopCard({ food, returnSearch, ranked }) {
 }
 
 export function Food() {
-  const { checkins } = useTravel()
-  const { params, change, reset, setParams } = useFilters()
+  const { checkins, savedFood } = useTravel()
+  const { params, change, setParams } = useFilters()
   const query = params.get('q') || ''
   const city = params.get('city') || ''
   const district = params.get('district') || ''
   const type = params.get('type') || ''
-  const tab = foodTabs.find(([id]) => id === params.get('view'))?.[0] || ''
+  const tab = foodTabs.find(([id]) => id === params.get('view'))?.[0] || 'all'
   const dish = tab === 'must' && mustDishes.includes(params.get('dish')) ? params.get('dish') : ''
   const districts = [...new Set(foods.filter(food => food.area.startsWith(city)).map(districtOf))]
   const tasting = tab === 'must' && !dish
   const checked = checkins.ids.map(id => foodById[id])
+  const saved = savedFood.ids.map(id => foodById[id])
   const tried = new Set(checked.map(food => food.dish))
-  const { list, choices } = findFood({ tab, dish, city, district, type, query, checked })
+  const { list, choices } = findFood({ tab, dish, city, district, type, query, checked, saved })
   const filtered = Boolean(query || city || district || type)
-  const clear = () => setParams({ ...(tab && { view: tab }), ...(dish && { dish }) }, { replace: true })
+  const clear = () => setParams({ view: tab, ...(dish && { dish }) }, { replace: true })
   const intro = React.useRef(null)
   function chooseDish(name) {
     change('dish', name)
@@ -213,14 +201,16 @@ export function Food() {
   function switchTab(id) {
     const next = new URLSearchParams(params)
     next.delete('dish')
-    if (id) next.set('view', id)
-    else next.delete('view')
+    next.set('view', id)
     setParams(next)
   }
+  React.useEffect(() => { window.scrollTo(0, 0) }, [tab, params.size === 0])
+  if (!params.size) return <FoodStreet tried={tried} cities={cities} types={foodTypeOptions} />
   return <section className="wrap page guide-page food-page">
+    <Link className="inline-link guide-back" to="/food">← 回童話美食街</Link>
     <header className="food-header">
       <Picture name="pudding" />
-      <div><h1>美食探索</h1><p>跟著漫漫，從市場早餐吃到老街甜點。</p></div>
+      <h1>{foodTabs.find(([id]) => id === tab)[1]}</h1>
       <button className="food-book" onClick={() => setParams({ view: 'book' })}>
         <Picture name="notebook" /><span>我的美食足跡<strong>打卡 {checked.length} 家</strong></span>
       </button>
@@ -242,12 +232,14 @@ export function Food() {
       {tab === 'local' && <p>早起喝豆漿、午餐來碗滷肉飯，跟著在地人的日常口味逛雙北。</p>}
       {tasting && <p><b>必吃足跡　{mustDishes.filter(name => tried.has(name)).length} / {mustDishes.length} 道</b>　點料理找店，打卡就能留下足跡。</p>}
       {dish && <p><button className="inline-link" onClick={() => change('dish', '')}>← 返回必吃清單</button>　<b>{dish}</b></p>}
-      {!tab && <p>點插畫看營業時間與來源。價格以新臺幣計，打卡只存在這個瀏覽器。</p>}
+      {tab === 'saved' && <p>按愛心收藏想去的店，清單保存在這個瀏覽器。</p>}
+      {tab === 'all' && <p>點插畫看營業時間與來源。價格以新臺幣計，打卡只存在這個瀏覽器。</p>}
     </div>
     <Results count={tasting ? choices.length : list.length} unit={tasting ? '道料理' : '家店'} filtered={filtered} reset={clear} />
     {!list.length ? <EmptyGuide>
-      {tab === 'book' && !checked.length ? '手帳還是空的，到吃過的店按「＋ 打卡」吧！' : '找不到符合條件的店家，試試別的關鍵字。'}
-      <button className="peach" onClick={reset}>探索全部店家</button>
+      {tab === 'book' && !checked.length ? '手帳還是空的，到吃過的店按「＋ 打卡」吧！'
+        : tab === 'saved' && !saved.length ? '還沒有收藏，按店家插畫上的愛心試試看。' : '找不到符合條件的店家，試試別的關鍵字。'}
+      <button className="peach" onClick={() => setParams({ view: 'all' })}>探索全部店家</button>
     </EmptyGuide> : <div className="grid guide-grid food-grid">
       {tasting ? choices.map(({ name, shops }) => <button key={name} className="postcard paper dish-choice"
         onClick={() => chooseDish(name)}>
@@ -364,7 +356,7 @@ export function FoodDetail() {
 
   return <GuideDetail area={foodArea(food) + ' ・ ' + food.type} title={food.name} intro={food.intro} parent="/food"
     backLabel="美食探索" illustration={<FoodPicture food={food} />}
-    actions={<div className="actions guide-actions"><FoodMapLink food={food} className="peach" /><FoodCheck food={food} /></div>}>
+    actions={<div className="actions guide-actions"><FoodMapLink food={food} className="peach" /><FoodCheck food={food} /><FoodHeart food={food} /></div>}>
     {food.rank && <p className="guide-notice">漫漫私房榜第 {food.rank} 名・{food.reason}</p>}
     {food.manualReview && <p className="guide-notice">行前提醒｜{food.manualReview}</p>}
     <section>

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { existsSync } from 'node:fs'
 import { foods, foodById, foodByPlace, mustDishes } from '../src/food.js'
-import { findFood } from '../src/food-explore.js'
+import { findFood, streetShops, drawFood } from '../src/food-explore.js'
 import { byId, matches } from '../src/travel.js'
 
 test('雙北店家各有獨立識別碼、地址、時段、價目、插畫和查核連結', () => {
@@ -60,5 +60,29 @@ test('推薦榜保留全榜名次，手帳只顯示個人打卡且維持順序',
   for (const tab of ['local', 'famous']) {
     const shops = findFood({ tab }).list
     assert.ok(shops.length && shops.every(shop => shop.collections.includes(tab)))
+  }
+})
+
+test('街景招牌對應店家，甜點飲品與伴手禮可再依縣市篩選', () => {
+  for (const [tab] of streetShops) assert.ok(findFood({ tab }).list.length > 0)
+  for (const [tab, types] of [['sweet', ['甜品', '茶飲', '咖啡館']], ['gift', ['糕餅伴手禮']]]) {
+    for (const city of ['', '臺北市', '新北市']) {
+      assert.deepEqual(findFood({ tab, city }).list,
+        foods.filter(f => types.includes(f.type) && f.area.startsWith(city)))
+    }
+  }
+})
+
+test('收藏與打卡互相獨立，美食扭蛋重抽時避開上一家', () => {
+  const saved = [foods[3], foods[0]]
+  const checked = [foods[1]]
+  assert.deepEqual(findFood({ tab: 'saved', saved, checked }).list, saved)
+  assert.deepEqual(findFood({ tab: 'book', saved, checked }).list, checked)
+  assert.deepEqual(findFood({ tab: 'saved', saved, query: '小籠包' }).list, [foods[0]])
+  assert.ok(foods.includes(drawFood()))
+  for (const shop of foods) {
+    const picked = drawFood(shop)
+    assert.ok(foods.includes(picked))
+    assert.notEqual(picked.id, shop.id)
   }
 })
