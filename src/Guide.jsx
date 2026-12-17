@@ -4,6 +4,7 @@ import { foodById, foodByPlace, foods } from './food'
 import { byId, matches, matchesSearch, places, reviewedOn, themes } from './travel'
 import { art, Favorite, Picture, PlacePicture, useTravel } from './ui'
 import { StampButton } from './Passport'
+import { landmarkStations } from './metro-lines'
 import './guide.css'
 
 const cities = ['臺北市', '新北市']
@@ -209,9 +210,11 @@ function GuideFacts({ items }) {
 function AttractionActions({ place }) {
   const { plan, toggle } = useTravel()
   const added = plan.ids.includes(place.id)
+  const metro = landmarkStations[place.id]
   return <div className="actions guide-actions">
     <StampButton place={place} />
     <Link className="peach" to={mapPath(place.id)}>在地圖上看</Link>
+    {metro && <Link className="outline" to={'/metro?line=' + metro.line}>捷運線探索</Link>}
     <button className="outline" aria-pressed={added} onClick={() => toggle('plan', place)}>
       {added ? '移出行程' : '加入行程'}
     </button>

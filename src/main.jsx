@@ -5,6 +5,7 @@ import { places, themes, stories, byId } from './travel'
 import { TravelContext, useTravel, useCollection, Header, Footer, Picture, PlacePicture } from './ui'
 import TravelMap from './TravelMap'
 import { PassportProvider } from './Passport'
+import Metro from './Metro'
 import '@fontsource/noto-serif-tc/800.css'
 import './styles.css'
 import './map.css'
@@ -116,6 +117,7 @@ function App() {
           {favorites.ids.length ? <><p className="note">收藏保存在這個瀏覽器。</p>
             <PlaceGrid list={favorites.ids.map(id => byId[id])} /></> : <Empty>點選景點旁的愛心，就能在這裡找到它。</Empty>}
         </section>} />
+        <Route path="/metro" element={<Metro />} />
         <Route path="/planner" element={<Planner />} />
         <Route path="*" element={<Empty>找不到這個頁面。</Empty>} />
       </Routes>

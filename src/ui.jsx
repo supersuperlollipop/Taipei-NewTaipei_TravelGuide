@@ -55,6 +55,7 @@ export function Favorite({ place }) {
 const nav = [
   ['/', 'home', '首頁'], ['/attractions', 'binoculars', '探索景點'],
   ['/food', 'pudding', '在地美食'], ['/map', 'map', '旅遊地圖'],
+  ['/metro', 'metro', '捷運線探索'],
   ['/planner', 'notebook', '行程規劃'], ['/favorites', 'backpack', '我的收藏'],
 ]
 
