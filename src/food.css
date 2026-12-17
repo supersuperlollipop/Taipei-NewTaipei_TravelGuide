@@ -1,0 +1,127 @@
+.food-header, .food-book, .shop-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.food-header { justify-content: center; gap: clamp(14px, 3vw, 40px) }
+.food-header > img { width: clamp(92px, 11vw, 140px) }
+.food-header h1 { font-size: clamp(30px, 4vw, 48px); line-height: 1.25 }
+.food-header p, .food-intro p {
+  font: 500 1rem/1.7 system-ui, 'Microsoft JhengHei', sans-serif;
+  color: var(--brown);
+  margin-top: 8px;
+}
+.food-book {
+  background: #fff3d4;
+  border: 2px dashed #cf8962;
+  border-radius: 18px;
+  padding: 8px 20px 8px 10px;
+  box-shadow: 0 4px #efd0a6;
+  rotate: 2deg;
+  text-align: left;
+  font-size: .84rem;
+}
+.food-book img { width: 66px }
+.food-book strong { display: block; color: #923f2b; font-size: 1.2rem }
+.food-book:hover { rotate: 0deg }
+.food-tabs { justify-content: center; margin: 24px 0 }
+.food-tabs button { box-shadow: 0 3px #edd1aa; padding-inline: clamp(14px, 2vw, 30px) }
+.food-tabs button[aria-pressed=true] { color: #803620; box-shadow: 0 3px #ce8161 }
+.food-intro { scroll-margin-top: 115px; margin-top: 18px; text-align: center }
+.food-intro b { color: #8d3c2b }
+.shop-card > a { position: relative }
+.shop-card .shop-price { color: #913b29; font-size: .9rem; line-height: 1.6 }
+.food-journal {
+  margin: 0 auto 12px;
+  max-width: 520px;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+.food-journal img { width: clamp(54px, 10vw, 84px) }
+.food-journal div { flex: 1 }
+.food-journal label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  font-size: .9rem;
+  margin: 7px 0;
+}
+.food-journal progress {
+  width: 0;
+  flex: 1;
+  height: 14px;
+  accent-color: #be503e;
+}
+.food-journal span { min-width: 5em; text-align: right }
+.taste-mark {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  border: 4px double currentColor;
+  border-radius: 50%;
+  background: #fff3dcf0;
+  color: #a13928;
+  font-size: .9rem;
+  line-height: 1;
+  width: 62px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  rotate: 14deg;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .taste-mark { animation: taste-print .3s ease-out }
+  @keyframes taste-print {
+    from { opacity: 0; scale: 1.6 }
+    70% { opacity: 1; scale: .92 }
+  }
+}
+.food-rank {
+  position: absolute;
+  top: 10px;
+  left: -6px;
+  background: #943e31;
+  color: white;
+  border-radius: 0 24px 24px 0;
+  padding: 6px 16px;
+  box-shadow: 0 2px 4px #5a2d1b35;
+}
+.food-rank[data-medal=true] { background: #ffe398; color: #71301c }
+.shop-actions { margin-top: auto; justify-content: space-between; gap: 6px; flex-wrap: wrap }
+.shop-actions .inline-link { display: inline-flex; align-items: center; min-height: 44px; font-size: .88rem }
+.food-check {
+  min-height: 44px;
+  padding: 7px 13px;
+  color: #89361f;
+  border-radius: 28px;
+  border: 1px solid #d48062;
+  background: #ffdeca;
+  box-shadow: 0 3px #e9a886;
+  font-size: .92rem;
+}
+.food-check[aria-pressed=true] { background: #993e30; color: white; box-shadow: 0 3px #742e22 }
+.food-check:active { translate: 0 2px }
+.dish-choice strong { display: block; margin: .65em 0 .25em; font-size: 1.25rem }
+.dish-choice span { color: #963f30; font-size: .92rem }
+@media (max-width: 760px) {
+  .food-page { padding-top: 22px }
+  .food-header { flex-wrap: wrap; gap: 10px }
+  .food-header > div { flex: 1 }
+  .food-header p, .food-intro p { font-size: .9rem }
+  .food-book { justify-content: center; width: 100%; padding: 2px; rotate: 0deg; gap: 6px }
+  .food-book img { width: 44px }
+  .food-book strong { display: inline; font-size: .95rem; margin-left: 1em }
+  .food-tabs { display: grid; grid-template-columns: repeat(3, 1fr); margin: 18px 0 }
+  .food-tabs button { font-size: clamp(12px, 3.7vw, 15px); padding-inline: 2px }
+  .food-page .guide-filters { padding: 12px }
+  .food-page .guide-fields { gap: 8px }
+  .food-page .guide-fields label > span { font-size: .8rem; margin-bottom: 3px }
+  .food-intro { scroll-margin-top: 82px }
+  .food-page .guide-results { margin: 4px 0 }
+  .food-page .dish-choice { padding: 7px }
+  .food-page .food-grid:has(.dish-choice) { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px 10px }
+  .dish-choice strong { font-size: 1rem }
+  .dish-choice span { font-size: .8rem }
+  .food-intro { text-align: left }
+}

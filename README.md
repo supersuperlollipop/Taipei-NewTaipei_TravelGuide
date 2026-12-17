@@ -20,7 +20,7 @@ pnpm dev
 - `src/TravelMap.jsx` 管理地圖操作和預覽。透過 `/map?spot=jiufen` 可直接開啟指定景點。
 - `src/Guide.jsx` 提供景點與美食的探索、篩選和詳細頁。網址為 `/attractions`、`/attractions/:id`、`/food` 和 `/food/:id`。
 - `src/travel.js` 管理八大地標、主題、手帳及搜尋，並匯入 `src/attractions.js` 的其他景點。地標位置依 1536 × 1024 底圖標記，依序為圖片底部中心的水平座標、垂直座標與圖寬。其他景點不使用插畫座標，從地圖搜尋選取後會直接開啟景點頁。
-- `src/food.js` 管理美食、所對應的景點與資料來源。AI 生成的手繪風美食插圖 `public/art/food-market.webp` 依陣列順序從左至右、從上到下排列。
+- `src/food.js` 整合店家、24 道來臺必吃和漫漫私房榜。店家分別收在 `src/food-shops.js` 和 `src/taipei-food.js`，搜尋與篩選在 `src/food-explore.js`。詳見[美食查核紀錄](docs/美食查核.md)。
 - `public/art/` 放網站直接使用的 WebP 圖片，啟動網站不需要解壓縮原始美術包。
 
 ## 旅行護照

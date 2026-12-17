@@ -12,6 +12,7 @@ import './styles.css'
 import './map.css'
 import './passport.css'
 import './scene.css'
+import { foodById } from './food'
 import { Attractions, AttractionDetail, Food, FoodDetail, PlaceGrid } from './Guide'
 
 const detail = place => '/attractions/' + place.id
@@ -86,6 +87,7 @@ function App() {
   const scene = useScene()
   const favorites = useCollection('shuangbei.favorites')
   const plan = useCollection('shuangbei.plan')
+  const checkins = useCollection('shuangbei.food.checkins', foodById)
   const [toast, setToast] = useState(null)
   const { pathname } = useLocation()
   const expanded = pathname === '/map'
@@ -105,7 +107,14 @@ function App() {
     const next = remove ? ids.filter(id => id !== place.id) : [...ids, place.id]
     save(key, next, place.name + (remove ? '已移出' : '已加入') + (key === 'favorites' ? '收藏' : '行程'))
   }
-  return <TravelContext.Provider value={{ favorites, plan, save, toggle, scene }}>
+  function checkIn(food) {
+    const { ids } = checkins
+    const cancel = ids.includes(food.id)
+    const saved = checkins.save(cancel ? ids.filter(id => id !== food.id) : [food.id, ...ids])
+    const message = food.name + (cancel ? '已取消打卡' : '打卡成功！')
+    setToast({ message: saved ? message : '瀏覽器無法儲存打卡，重新整理後會失效' })
+  }
+  return <TravelContext.Provider value={{ favorites, plan, save, toggle, scene, checkins, checkIn }}>
     {expanded ? <header className="map-toolbar paper"><Link to="/">← 雙北漫遊</Link><SceneSwitch scene={scene} /></header> : <Header />}
     <main>
       <Routes>

@@ -7,11 +7,11 @@ export const art = name => '/art/' + name + '.webp'
 export const TravelContext = createContext(null)
 export const useTravel = () => useContext(TravelContext)
 
-export function useCollection(key) {
+export function useCollection(key, index = byId) {
   const read = () => {
     try {
       const values = JSON.parse(localStorage.getItem(key))
-      return Array.isArray(values) ? [...new Set(values.filter(id => Object.hasOwn(byId, id)))] : []
+      return Array.isArray(values) ? [...new Set(values.filter(id => typeof id === 'string' && Object.hasOwn(index, id)))] : []
     } catch {
       return []
     }
@@ -23,7 +23,7 @@ export function useCollection(key) {
     }
     window.addEventListener('storage', sync)
     return () => window.removeEventListener('storage', sync)
-  }, [key])
+  }, [key, index])
   function save(next) {
     setIds(next)
     try {
@@ -55,7 +55,7 @@ export function Favorite({ place }) {
 
 const nav = [
   ['/', 'home', '首頁'], ['/attractions', 'binoculars', '探索景點'],
-  ['/food', 'pudding', '在地美食'], ['/map', 'map', '旅遊地圖'],
+  ['/food', 'pudding', '美食探索'], ['/map', 'map', '旅遊地圖'],
   ['/metro', 'metro', '捷運線探索'],
   ['/planner', 'notebook', '行程規劃'], ['/favorites', 'backpack', '我的收藏'],
 ]

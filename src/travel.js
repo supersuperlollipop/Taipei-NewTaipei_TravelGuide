@@ -134,7 +134,7 @@ export function matchesSearch(fields, query) {
 export function matches(place, query) {
   const food = foodByPlace[place.id]
   return matchesSearch([place.name, place.area, place.address, place.mapName, place.station, place.keywords, place.type,
-    food?.name, ...place.themes, ...place.stops], query)
+    food?.name, food?.dish, food?.location, ...place.themes, ...place.stops], query)
 }
 
 export function searchPlaces(list, query) {
