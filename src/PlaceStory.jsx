@@ -4,10 +4,18 @@ import { metroPath } from './metro-lines'
 import { stationForPlace, tripsAt } from './metro-trips'
 import { StampButton } from './Passport'
 import { placePhotos } from './place-photos'
+import { storyArt, storyIcons } from './story-art'
 import { Picture, useTravel } from './ui'
 import './place-story.css'
 
-// 不同視角的照片在窄幅對照時，優先留下地標主體。
+function StoryIcon({ name }) {
+  const index = storyIcons.indexOf(name)
+  if (index === -1) return <Picture name={name} className="story-icon" />
+  return <span className="story-icon" aria-hidden="true"
+    style={{ backgroundPosition: (index % 5) * 25 + '% ' + Math.floor(index / 5) * 25 + '%' }} />
+}
+
+// 相簿裁切時優先留下地標主體，放大後顯示完整照片。
 const focus = {
   'taipei-101': '15% 22%', yangmingshan: '30% 66%', xiangshan: '32% 55%',
   'four-four': '29% 30%', miramar: '70% 42%', 'childrens-park': '69% 42%',
@@ -48,7 +56,7 @@ function Album({ place }) {
     const dx = event.clientX - start.current
     start.current = null
     dragged.current = Math.abs(dx) > 10
-    if (Math.abs(dx) > 32) setIndex(dx < 0 ? 1 : 0)
+    if (Math.abs(dx) > 32) setIndex(i => 1 - i)
   }
   function retry() {
     setStatus('loading')
@@ -57,8 +65,10 @@ function Album({ place }) {
 
   return <section className="story-album" aria-label={place.name + '相簿'}
     onKeyDown={e => {
-      if (e.key === 'ArrowLeft') setIndex(0)
-      if (e.key === 'ArrowRight') setIndex(1)
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault()
+        setIndex(i => 1 - i)
+      }
     }}>
     <div className="album-frame">
       <button className="album-track" aria-label={index ? '切回童話插畫' : '查看真實照片'}
@@ -77,25 +87,26 @@ function Album({ place }) {
           <a className="inline-link" href={photo.source} target="_blank" rel="noreferrer">查看原始照片 ↗</a>
         </>}
       </div>}
-      <button className="album-arrow prev" aria-label="上一張" disabled={!index} onClick={() => setIndex(0)}>‹</button>
-      <button className="album-arrow next" aria-label="下一張" disabled={!!index} onClick={() => setIndex(1)}>›</button>
+      <button className="album-arrow prev" aria-label="上一張" onClick={() => setIndex(1 - index)}>‹</button>
+      <button className="album-arrow next" aria-label="下一張" onClick={() => setIndex(1 - index)}>›</button>
       {(!index || status === 'ready') && <button className="album-expand" aria-label={'放大' + caption}
         onClick={() => dialog.current.showModal()}>⤢</button>}
     </div>
-    <div className="album-tabs">
+    <div className="album-tabs" role="group" aria-label="切換圖片">
       {['童話插畫', '真實照片'].map((name, i) => <button key={name} aria-pressed={index === i}
         onClick={() => setIndex(i)}>{name}</button>)}
     </div>
     <dialog className="story-dialog" ref={dialog} aria-label={index ? photo.alt : label}
       onClick={e => { if (e.target === dialog.current) dialog.current.close() }}>
       <form method="dialog"><button>關閉 ×</button></form>
-      {index ? <><img src={src} alt={photo.alt} /><p>{photo.alt}</p><Credit place={place} /></>
+      {index ? <><img src={src} alt={photo.alt} /><p>{photo.alt}</p></>
         : <Picture name={art} alt={label} />}
+      {(index || place.id === 'jiufen') && <Credit place={place} />}
     </dialog>
   </section>
 }
 
-function Notebook({ place, address, directions }) {
+function Notebook({ place, address, directions, title }) {
   const { favorites, plan, toggle } = useTravel()
   const added = plan.ids.includes(place.id)
   const saved = favorites.ids.includes(place.id)
@@ -103,19 +114,23 @@ function Notebook({ place, address, directions }) {
   const metro = stationForPlace(place.id, state?.metroFrom)
   const transfer = metro && tripsAt(metro).find(trip => trip.id === place.id)
   return <section className="story-notes">
-    <h2 className="sr-only">旅行筆記</h2>
+    <header className="story-header">
+      <div><h1><span>{place.name}</span></h1><StoryIcon name={title} /></div>
+      <p>{place.area}・{place.type}</p>
+    </header>
     <p>{place.intro}</p>
     {place.notice && (!place.noticeUntil || Date.now() < Date.parse(place.noticeUntil + 'T23:59:59.999+08:00')) &&
       <p className="story-alert">{place.notice}</p>}
     <ul>
-      <li><Picture name="story/pin" /><div>{address}</div></li>
+      <li><Picture name="story/pin" /><div className="story-location">{address}
+        <a href={directions} target="_blank" rel="noopener noreferrer" aria-label="Google 地圖導航">Google 地圖 ↗</a>
+      </div></li>
       <li><Picture name="story/watch" />建議停留 {place.duration}</li>
-      <li><Picture name="story/bus" /><div>{place.station}
+      <li><Picture name="story/bus" /><div className="story-location">{place.station}
         {metro && <Link className="inline-link" to={metroPath(metro)}>捷運・從{metro.name}{transfer?.mode === '步行' ? '步行' : '出發'} →</Link>}
       </div></li>
     </ul>
     <div className="story-actions">
-      <a href={directions} target="_blank" rel="noopener noreferrer" aria-label="Google 地圖導航">Google 地圖 ↗</a>
       <button className="peach" aria-pressed={added} onClick={() => toggle('plan', place)}>
         {added ? '移出行程' : '＋ 加入行程'}
       </button>
@@ -123,37 +138,55 @@ function Notebook({ place, address, directions }) {
         <span aria-hidden="true">{saved ? '♥' : '♡'}</span>{saved ? '已收藏' : '收藏'}
       </button>
       <StampButton place={place} compact />
-      {added && <Link className="inline-link" to="/planner">查看行程 →</Link>}
     </div>
+    {added && <Link className="inline-link story-plan" to="/planner">查看行程 →</Link>}
   </section>
 }
 
-function Walk({ place }) {
+function Walk({ place, icons }) {
   const jiufen = place.id === 'jiufen'
   const steps = jiufen ? ['基山街吃芋圓', '豎崎路拍燈籠', '茶樓看山海'] : place.stops
   return <section className="story-walk">
-    <h2><Picture name="story/note" />散步路線</h2>
+    <h2><Picture name="story/note" /><span>散步路線</span></h2>
     <ol>{steps.map((stop, i) => <li key={stop}>
+      <StoryIcon name={icons[i]} />
       <div><span>{i + 1}</span>{stop}</div>
     </li>)}</ol>
   </section>
 }
 
-export function PlaceStory({ place, back, address, directions, children }) {
-  return <article className="place-story wrap">
-    <header className="story-header">
-      {back}
-      <div><h1>{place.name}</h1><p>{place.area}・{place.type}</p></div>
-    </header>
-    <div className="story-spread">
-      <Album place={place} />
-      <Notebook place={place} address={address} directions={directions} />
+function StoryInfo({ place, food, hours }) {
+  const [active, setActive] = useState(null)
+  const sections = [
+    ['開放時間與費用', hours],
+    ['旅行提醒', <p>{place.tip}</p>],
+    ['順路美食', food],
+    ['影像來源', <Credit place={place} />],
+  ].filter(([, content]) => content)
+  return <section className="story-info" aria-label="旅行資訊">
+    <div className="info-links">
+      {sections.map(([name], i) => <button key={name} aria-expanded={active === name}
+        aria-controls={'story-panel-' + i} onClick={() => setActive(active === name ? null : name)}>
+        {name}
+      </button>)}
     </div>
-    <Walk place={place} />
-    <details className="story-info">
-      <summary>開放時間、費用與旅行提醒{React.Children.toArray(children).length > 1 && '・順路美食'}</summary>
-      <div>{children}</div>
-    </details>
-    <Credit place={place} />
+    {sections.map(([name, content], i) => <div key={name} id={'story-panel-' + i} className="info-panel"
+      hidden={active !== name} role="region" aria-label={name}>{content}</div>)}
+  </section>
+}
+
+export function PlaceStory({ place, back, address, directions, hours, food }) {
+  const { stops, title, bear } = storyArt(place)
+  return <article className="place-story">
+    <div className="story-page">
+      {back}
+      <div className="story-spread">
+        <Album place={place} />
+        <Notebook place={place} address={address} directions={directions} title={title} />
+      </div>
+      <Walk place={place} icons={stops} />
+      <StoryInfo place={place} hours={hours} food={food} />
+    </div>
+    <div className="story-shore" aria-hidden="true"><StoryIcon name={bear} /></div>
   </article>
 }

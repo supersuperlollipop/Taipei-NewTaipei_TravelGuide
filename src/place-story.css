@@ -1,87 +1,186 @@
-.place-story { max-width: 1160px; padding-block: clamp(16px,2vw,30px) }
-.story-header { margin-bottom: 16px }
-.story-header .guide-back { color: var(--brown); font-size: 14px }
-.story-header > div, .story-actions, .story-notes li, .story-walk, .story-walk h2,
-.story-walk ol, .story-walk li, .story-walk li div, .album-tabs, .story-credit {
+.place-story {
+  --rule: #d696604f;
+  --gutter: max(4.3vw, (100% - 1540px) / 2);
+  position: relative;
+  isolation: isolate;
+  background: var(--paper);
+  padding: clamp(14px,1.2vw,22px) var(--gutter) 0;
+}
+.story-page > .guide-back {
+  margin: 0 0 clamp(14px,1.7vw,30px) 4px;
+  color: #774631; font-size: clamp(14px,1.06vw,18px);
+}
+.story-spread {
+  display: grid; grid-template-columns: minmax(0,1.27fr) minmax(0,1fr);
+  gap: 4%; align-items: start;
+}
+.story-header > div, .story-location, .story-notes li, .album-tabs, .story-walk, .story-walk h2,
+.story-walk ol, .story-walk li, .story-walk li div, .info-links, .story-credit {
   display: flex; align-items: center;
 }
-.story-header > div { flex-wrap: wrap; gap: 4px 16px }
-.story-header h1 { font-size: clamp(25px,2.3vw,34px); line-height: 1.3 }
-.story-header p { color: var(--brown); font-size: 15px }
-.story-spread { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); gap: 3.5%; align-items: start }
-.story-album { min-width: 0 }
+.story-icon { display: block; flex: none; aspect-ratio: 1; object-fit: contain }
+span.story-icon { background: url('/art/story/walk.webp') no-repeat; background-size: 500% }
+
+/* 相簿的紙框與膠帶固定，切換時只有圖片滑動。 */
 .album-frame {
-  position: relative; isolation: isolate; border-radius: 19px; background: #ffebcf;
-  border: 5px solid #fffcf3; box-shadow: 0 0 0 1px #d7ad80, var(--shadow);
+  position: relative; border-radius: clamp(18px,1.8vw,32px); background: #ffebcf;
+  border: clamp(5px,.53vw,9px) solid #fffcf3;
+  box-shadow: 0 0 0 1px #deb98e, 0 4px 4px #9c592c38, 0 9px 18px #9351271a;
 }
-.album-track { width: 100%; display: block; border-radius: 14px; overflow: hidden; touch-action: pan-y pinch-zoom }
-.album-track span { display: flex; aspect-ratio: 1.55; transition: transform .38s ease; pointer-events: none }
+.album-frame::after {
+  content: ''; position: absolute; width: 18%; aspect-ratio: 5; left: 1%; top: -3%;
+  rotate: -13deg; pointer-events: none;
+  background: url('/art/blossom.webp') center / auto 72% repeat-x, #ffa483de;
+  background-blend-mode: screen;
+  clip-path: polygon(0 0,100% 0,98% 25%,100% 50%,98% 75%,100% 100%,0 100%,2% 75%,0 50%,2% 25%);
+}
+.album-track {
+  width: 100%; display: block; border-radius: clamp(13px,1.3vw,24px);
+  overflow: hidden; touch-action: pan-y pinch-zoom; user-select: none;
+}
+.album-track span { display: flex; aspect-ratio: 1.68; transition: transform .38s ease; pointer-events: none }
 .album-track img { flex: none; width: 100%; height: 100%; object-fit: cover }
 .album-arrow, .album-expand {
-  position: absolute; display: grid; place-items: center; background: #fff9ebef; border-radius: 50%;
-  box-shadow: 0 2px 6px #44190547; width: 40px; aspect-ratio: 1; font: bold 32px/1 system-ui;
+  position: absolute; display: grid; place-items: center; background: #fff9ebf5; border-radius: 50%;
+  box-shadow: 0 2px 6px #44190547; width: clamp(40px,3vw,52px); aspect-ratio: 1; font: bold 32px/1 system-ui;
+  transition: scale .18s;
 }
 .album-arrow { top: 50%; translate: 0 -50%; padding-bottom: 5px }
-.album-arrow.prev { left: 10px }
-.album-arrow.next { right: 10px }
-.album-arrow:disabled { visibility: hidden }
-.album-expand { right: 10px; bottom: 10px; width: 36px; font-size: 22px }
-.album-frame button:hover:not(.album-track) { background: #fff }
+.album-arrow.prev { left: 1.8% }
+.album-arrow.next { right: 1.8% }
+.album-expand { right: 1.8%; bottom: 2.8%; font-size: 24px }
+.album-frame :is(.album-arrow,.album-expand):hover { background: white; scale: 1.06 }
 .album-error { position: absolute; inset: 0; display: grid; place-content: center; gap: 10px; text-align: center; background: var(--paper); border-radius: 14px }
-.album-tabs { justify-content: center; margin-top: 9px; gap: 14px }
-.album-tabs button { color: var(--brown); font-size: 14px; min-height: 38px }
-.album-tabs button::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: #d9baa1 }
-.album-tabs [aria-pressed=true] { color: #9c3927 }
+.album-tabs { justify-content: center; margin-top: .45em; gap: 1.55em }
+.album-tabs button { color: var(--brown); font-size: clamp(15px,1.14vw,19px); min-height: 40px }
+.album-tabs button::before { content: ''; display: inline-block; width: .6em; height: .6em; margin-right: .55em; border-radius: 50%; background: #d9baa1 }
+.album-tabs [aria-pressed=true] { color: #963e28 }
 .album-tabs [aria-pressed=true]::before { background: var(--coral); box-shadow: 0 0 0 3px #ffdbc3 }
 .story-dialog { max-width: 95vw; max-height: 95dvh; color: var(--ink); text-align: center; background: var(--paper); border: 0; border-radius: 16px }
 .story-dialog::backdrop { background: #301911bb }
 .story-dialog img { max-height: 72dvh; margin: auto; object-fit: contain }
 .story-dialog form { position: sticky; top: 0; text-align: right }
 .story-dialog button { background: #fff5e4; padding: .6em 1em; border-radius: 2em }
+.story-dialog .story-credit { margin-top: 12px; justify-content: center }
 body:has(.story-dialog[open]) { overflow: hidden }
 
-.story-notes { font-size: clamp(16px,1.25vw,18px); padding-block: 6px; line-height: 1.7 }
-.story-notes > p, .story-info dd { font: 500 16px/1.8 system-ui, 'Microsoft JhengHei',sans-serif }
-.story-notes ul { list-style: none; padding: 0; margin-block: 12px 18px }
-.story-notes li { gap: 12px; padding-block: 8px; border-bottom: 1px dashed #cc98725e }
-.story-notes li img, .story-walk img { width: 28px; height: 28px; object-fit: contain; mix-blend-mode: multiply; filter: brightness(1.08) }
-.story-notes li a[href^="/metro"] { display: block; color: #99402c; font-size: 14px }
-.story-alert { background: #ffdfc6; border-left: 3px solid #ad5040; margin-top: 8px; padding: 8px }
-.story-actions { flex-wrap: wrap; gap: 9px; font-size: 15px }
-.story-actions > * { flex: auto; text-align: center; justify-content: center; white-space: nowrap; min-height: 41px; padding: .35em .72em; margin: 0 }
-.story-actions > :not(.peach,.stamp-button,.inline-link) {
-  border: 1px solid #c59469; border-radius: 40px; background: #fff9ed; box-shadow: 0 2px #e8cba7;
+.story-notes { font-size: clamp(16px,1.27vw,21px); line-height: 1.65 }
+.story-header > div { gap: .9em; position: relative; margin-bottom: .95em }
+.story-header h1 {
+  font-size: clamp(32px,3.65vw,62px); line-height: 1.24;
+  letter-spacing: .035em; text-wrap: balance;
 }
-.story-actions span { color: #bc3a24; margin-right: .25em }
-.story-walk { margin: 18px 0; gap: 2em; padding-block: 12px; border-block: 1px solid #c594694d }
-.story-walk h2, .story-info h2 { font-size: 18px }
-.story-walk h2 { gap: .4em; flex: none }
-.story-walk img { width: 35px; height: auto }
-.story-walk ol { list-style: none; padding: 0; gap: 1em; flex-wrap: wrap }
-.story-walk li, .story-walk li div { gap: 9px }
-.story-walk li + li::before { content: '→'; color: #b9784e; margin-right: .5em }
-.story-walk li span { flex: none; display: grid; place-content: center; width: 25px; aspect-ratio: 1; background: #ffd9b2; border-radius: 50%; font-size: 14px }
-.story-info summary { cursor: pointer; padding: 6px 0 }
-.story-info > div { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 12px }
-.story-info section { flex: 1 1 330px }
-.story-info h2 { margin-bottom: 8px }
-.story-credit { flex-wrap: wrap; gap: .25em 1em; overflow-wrap: anywhere; padding: 16px 0 0; font: 500 13px/1.6 system-ui; color: #754732 }
+.story-header h1 span, .story-walk h2 span {
+  padding-bottom: .12em;
+  background: url('./underline.svg') center bottom / 100% .22em no-repeat;
+}
+.story-header .story-icon { width: 21%; margin-block: -5.5% }
+.story-header p { font-size: .93em; color: #72442e; margin-bottom: .55em }
+.story-notes > p { font-size: .98em; line-height: 1.8; text-wrap: pretty; font-weight: 500; font-family: 'Microsoft JhengHei',system-ui,sans-serif }
+.story-notes .story-alert { background: #ffdfc6; border-left: 3px solid #ad5040; margin-top: 8px; padding: 8px; font-size: 15px }
+.story-notes ul { list-style: none; padding: 0; margin-block: .8em 1.25em }
+.story-notes li { gap: .75em; padding-block: .5em; border-bottom: 1px dashed #cc987276 }
+.story-notes li img, .story-walk h2 img { width: 1.65em; height: 1.65em; object-fit: contain; mix-blend-mode: multiply; filter: brightness(1.08) }
+.story-location { gap: .15em 1.15em; flex-wrap: wrap }
+.story-location a:not(.story-address) { font-size: max(.84em,14px); white-space: nowrap; color: #953e2a }
+.story-location a:not(.inline-link,.story-address), .story-address:hover { text-decoration: underline; text-underline-offset: .24em }
+.story-actions { display: grid; grid-template-columns: 1.45fr 1fr 1.08fr; gap: 4% }
+.story-actions button {
+  display: flex; align-items: center; justify-content: center; white-space: nowrap;
+  min-height: max(46px,2.8em); padding: .25em; margin: 0; border-radius: 40px;
+}
+.story-actions button:hover { translate: 0 -2px }
+.story-actions .peach { color: #fff; text-shadow: 0 1px 3px #91240e }
+.story-actions button:not(.peach,.stamp-button) {
+  border: 1px solid #ce9063; background: #fff9ed; box-shadow: inset 0 0 0 3px #fffdf4, 0 3px #dcab81, var(--shadow);
+}
+.story-actions button[aria-pressed=true]:not(.peach) { background: #ffe6d6 }
+.story-actions span { font: 1.25em/1 'Segoe UI Symbol',sans-serif; color: #cb4534; margin-right: .18em }
+.story-plan { display: inline-block; margin-top: 12px; font-size: 15px }
+
+.story-walk {
+  margin-top: clamp(14px,1.55vw,28px); gap: 2.5%;
+  padding: .35em 8% .35em 0; border-block: 1px solid var(--rule);
+  font-size: clamp(16px,1.32vw,22px);
+}
+.story-walk h2 { font-size: 1.1em; gap: .48em; flex: none }
+.story-walk h2 img { width: 2.45em; height: auto }
+.story-walk ol { flex: 1; list-style: none; padding: 0; justify-content: space-between; gap: .5em }
+.story-walk li, .story-walk li div { gap: .4em }
+.story-walk .story-icon { width: clamp(64px,6.65vw,112px) }
+.story-walk li + li::before { content: '⤏'; color: #c87b44; margin-inline: .28em; font: 1.45em/1 'Segoe UI Symbol',sans-serif }
+@media (min-width: 1081px) {
+  .story-walk li + li { flex: auto }
+  .story-walk li + li::before { flex: 1; text-align: center }
+}
+.story-walk li span:not(.story-icon) {
+  flex: none; display: grid; place-content: center; width: 1.52em; aspect-ratio: 1;
+  background: #ffdfb8; border: 1px solid #e3a364; border-radius: 50%; font-size: .91em;
+}
+.story-info { padding: .6em 0; width: 82% }
+.info-links { flex-wrap: wrap; gap: 0 clamp(16px,2.5vw,45px) }
+.info-links button { font-size: clamp(15px,1.17vw,20px); min-height: 44px }
+.info-links button::before {
+  content: ''; display: inline-block; margin-right: .6em; border: .33em solid transparent;
+  border-left: .53em solid; border-right: none; transition: rotate .2s;
+}
+.info-links button[aria-expanded=true]::before { rotate: 90deg }
+.info-links button:hover, .info-links button[aria-expanded=true] { color: #aa442b }
+.info-panel { margin: 6px 0 12px; padding: 14px 18px; border-left: 3px solid #ec9970; background: #fffbf2d9; border-radius: 4px 16px 16px 4px }
+.info-panel > p { font: 500 16px/1.8 system-ui,sans-serif }
+.info-panel .guide-pair { border: none; padding: 0 }
+.story-credit { flex-wrap: wrap; gap: .4em 1em; overflow-wrap: anywhere; font: 500 14px/1.6 system-ui; color: #754732 }
 .story-credit a, .album-error :is(a,button) { text-decoration: underline; text-underline-offset: 3px }
+.story-shore { height: clamp(90px,7.5vw,160px); pointer-events: none }
+.story-shore::before {
+  content: ''; position: absolute; z-index: -1; inset: auto 0 0; height: clamp(210px,29vw,530px);
+  background: url('/art/story/bay.webp') center bottom / 100% 100% no-repeat;
+  mask-image: linear-gradient(transparent 52%, black 74%);
+}
+.story-shore .story-icon {
+  position: absolute; bottom: 1.6vw; right: 2.8%; width: clamp(110px,12.5vw,226px);
+  filter: drop-shadow(0 4px 2px #54250540);
+}
+.story-shore span.story-icon { transform: scaleX(-1) }
 main:has(.place-story) + footer .station { display: none }
-@media (max-width: 950px) {
-  .story-actions > * { flex: 1 0 40% }
-  .story-walk { gap: 10px; flex-wrap: wrap }
+
+@media (max-width: 1080px) {
+  .story-spread { grid-template-columns: minmax(0,1.03fr) minmax(0,1fr); gap: 3.5% }
   .album-track span { aspect-ratio: 1.18 }
+  .story-walk { padding-right: 0 }
+  .story-walk li + li::before { display: none }
+  .story-actions { gap: 8px }
+}
+@media (max-width: 900px) {
+  .story-walk { display: block }
+  .story-walk ol { margin: 8px 0; align-items: start }
+  .story-walk li { flex: 1; flex-direction: column }
+  .story-walk li div { text-align: center; text-wrap: balance }
+  .story-info { width: 76% }
+  .story-notes li { padding-block: 6px }
+  .story-location { column-gap: 10px }
 }
 @media (max-width: 760px) {
+  .place-story { --gutter: 5vw; padding-top: 12px }
   .story-spread { display: block }
-  .story-header { margin-bottom: 12px }
+  .album-track span { aspect-ratio: 1.55 }
+  .album-tabs { margin-top: 3px }
+  .story-notes { padding-top: 8px }
+  .story-header > div { margin-bottom: 12px }
+  .story-header .story-icon { width: min(20%,86px); margin-block: -12px }
   .story-header p { font-size: 14px }
-  .album-track span { aspect-ratio: 1.6 }
-  .story-notes { padding-top: 10px }
-  .story-notes ul { margin: 6px 0 12px }
-  .story-walk ol { width: 100%; gap: 8px; align-items: start; justify-content: space-between }
-  .story-walk li { flex: 1; justify-content: center }
-  .story-walk li div { flex-direction: column; text-align: center; font-size: 14px; text-wrap: balance; gap: 5px }
-  .story-walk li + li::before { display: none }
+  .story-notes ul { margin: 6px 0 14px }
+  .story-walk { margin-top: 24px; padding-top: 12px }
+  .story-info { width: 100% }
+  .story-shore::before { background-size: max(100%,600px) 100%; background-position: right bottom }
+  .story-shore .story-icon { width: 94px; bottom: 5px }
+}
+@media (max-width: 540px) {
+  .story-header h1 { font-size: 28px }
+  .story-actions { font-size: clamp(14px,4vw,16px) }
+  .story-actions .stamp-button { gap: .15em }
+  .story-walk li div { flex-direction: column; font-size: 14px }
+  .info-links { display: grid; grid-template-columns: 1.35fr 1fr; gap: 0 6px }
+  .info-links button { text-align: left }
+  .info-panel { padding: 10px }
 }

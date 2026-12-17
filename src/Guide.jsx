@@ -303,23 +303,16 @@ export function AttractionDetail() {
   const place = Object.hasOwn(byId, id) ? byId[id] : null
   if (!place) return <EmptyGuide to="/attractions" label="回到探索景點">找不到這個景點。</EmptyGuide>
   const food = foodByPlace[id]
-  const address = <a className="inline-link" href={googleMaps(place)} target="_blank" rel="noopener noreferrer">
-    {place.mapName && <>{place.mapName}<br /></>}{place.address} ↗
+  const address = <a className="story-address" href={googleMaps(place)} target="_blank" rel="noopener noreferrer">
+    {place.mapName && <>{place.mapName}<br /></>}{place.address}
   </a>
 
   return <PlaceStory key={place.id} place={place} address={address} directions={googleMaps(place, true)}
-    back={<GuideBack parent="/attractions" backLabel="探索景點" />}>
-    <section>
-      <h2>出發前看這裡</h2>
-      <GuideFacts items={[['開放資訊', place.hours], ['費用', place.fee], ['漫漫提醒', place.tip]]} />
-    </section>
-    {food && <section>
-      <h2>順路吃一口</h2>
-      <Link className="guide-pair" to={foodPath(food.id)}>
-        <FoodPicture food={food} /><span>{food.name} →<small>{food.location}</small></span>
-      </Link>
-    </section>}
-  </PlaceStory>
+    back={<GuideBack parent="/attractions" backLabel="探索景點" />}
+    hours={<GuideFacts items={[['開放資訊', place.hours], ['費用', place.fee]]} />}
+    food={food && <Link className="guide-pair" to={foodPath(food.id)}>
+      <FoodPicture food={food} /><span>{food.name} →<small>{food.location}</small></span>
+    </Link>} />
 }
 
 export function FoodDetail() {
