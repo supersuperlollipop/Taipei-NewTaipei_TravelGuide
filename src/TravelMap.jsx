@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { byId, places, matches } from './travel'
 import { Favorite, Picture, PlacePicture } from './ui'
+import { PassportButton, StampButton } from './Passport'
 
 const WIDTH = 1536
 const HEIGHT = 1024
@@ -81,7 +82,10 @@ function MapDecor() {
 
 function Preview({ place, anchor }) {
   return <aside className={'preview paper ' + anchor.side} style={anchor.style} aria-live="polite">
-    <Link to={'/attractions/' + place.id} className="preview-pic" aria-label={'查看' + place.name}><PlacePicture place={place} /></Link>
+    <div className="preview-pic">
+      <Link to={'/attractions/' + place.id} aria-label={'查看' + place.name}><PlacePicture place={place} /></Link>
+      <StampButton place={place} compact />
+    </div>
     <div className="preview-info">
       <div className="preview-title">
         <h2 className={place.name.length > 5 ? 'long' : ''}>{place.name}</h2>
@@ -236,6 +240,7 @@ export default function TravelMap({ expanded = false }) {
       {places.map(p => <button key={p.id} className="paper" onClick={() => choose(p)}
         aria-pressed={selected === p && showPreview}>{p.name}</button>)}
     </div>}
+    <PassportButton />
     <button className="random" onClick={random}>
       <Picture name="wildflowers" className="flowers" />
       <span><Picture name="dice" />隨機旅行</span>

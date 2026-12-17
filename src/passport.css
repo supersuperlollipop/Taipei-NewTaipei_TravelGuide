@@ -1,0 +1,210 @@
+.passport-entry {
+  position: absolute;
+  bottom: calc(4% + max(81px,7.6vw));
+  left: 2.7%;
+  width: clamp(100px,9.5vw,176px);
+  filter: drop-shadow(0 4px 3px #582c2770);
+  transition: transform .2s;
+  z-index: 2;
+}
+.passport-entry:hover { transform: translateY(-4%) rotate(-4deg) }
+.passport-entry img:first-child { position: absolute; width: 145%; max-width: none; bottom: -4%; left: -22%; z-index: -1 }
+.passport-entry img:nth-child(2) { width: 84%; margin: auto }
+.passport-entry span {
+  position: absolute; right: 0; top: 0; padding: .1em .43em .15em;
+  font-size: clamp(16px,1.38vw,26px); line-height: 1.4;
+  border: 2px solid #ffda89; border-radius: 100px; color: #fff9e5;
+  background: linear-gradient(#ff8561,#c23525); box-shadow: 0 2px 3px #733322a6;
+  text-shadow: 0 1px 2px #902918;
+}
+.preview-pic > a { display: block; height: 100%; position: relative }
+.stamp-button {
+  display: inline-flex; align-items: center; gap: .38em;
+  padding: .45em 1em; margin: .5em 0;
+  color: #682614; background: url('./grain.svg'), linear-gradient(#fff9e8,#ffdc9c);
+  box-shadow: inset 0 0 0 2px #fff8dc,0 2px #bf692d,0 3px 5px #60371f4d;
+  border: 1px solid #d58446; border-radius: 2em;
+}
+.stamp-button:is(:hover,:focus-visible) { filter: brightness(1.07) }
+.stamp-button img, .preview-pic .stamp-button img { position: static; width: 1.45em; height: 1.55em; object-fit: contain; rotate: -12deg }
+.preview-pic .stamp-button {
+  position: absolute; left: 5px; bottom: 6px; margin: 0;
+  padding: .25em .7em .25em .35em; gap: .18em; font-size: max(14px,.79em);
+}
+@media (max-width: 900px), (max-aspect-ratio: 10/11) {
+  .passport-entry { left: 2%; width: clamp(65px,17vw,110px); bottom: auto; top: calc(var(--bar) + var(--scene) - clamp(65px,17vw,110px)) }
+  .passport-entry span { font-size: 12px; border-width: 1px; right: -4% }
+}
+
+html:has(.passport-dialog[open]) { overflow: hidden }
+html:has(.passport-dialog[open]) .preview { opacity: 0 }
+.passport-dialog {
+  --top: 0px;
+  position: fixed; inset: var(--top) 0 0; width: 100%; height: calc(100dvh - var(--top));
+  max-width: none; max-height: none; padding: 0; margin: 0; border: 0;
+  background: #29182a73; backdrop-filter: blur(4px); color: var(--ink);
+  overscroll-behavior: contain;
+}
+.passport-dialog::backdrop { background: transparent }
+.passport-dialog[open] { display: flex; align-items: safe center; justify-content: center; overflow-x: hidden }
+@media (min-width: 901px) and (min-height: 690px) {
+  .passport-dialog.with-header { --top: calc(var(--header) + 7px) }
+}
+.passport-panel, .passport-reward {
+  position: relative;
+  width: min(89vw, calc((100dvh - var(--top)) * 1.134), 1340px);
+  container-type: inline-size;
+  animation: open-passport .36s cubic-bezier(.22,.85,.28,1.13);
+}
+@keyframes open-passport { from { opacity: 0; transform: translateY(6%) scale(.86) } }
+.passport-panel { display: flow-root }
+.passport-book {
+  position: relative; margin-top: 7cqw; aspect-ratio: 1.5;
+  background: url('/art/passport/book.webp') center / 100% 100% no-repeat;
+  filter: drop-shadow(0 .8cqw .7cqw #39141285);
+  display: flex; justify-content: space-between; padding: 4.2% 7.6% 11.1%;
+}
+.book-title, .book-bear, .passport-close, .book-celebration img { position: absolute }
+.book-title { width: 33%; left: 33.5%; top: -9.5%; filter: drop-shadow(0 .3cqw .15cqw #561602a8) }
+.book-bear { width: 14%; left: 11.5%; top: -10.5%; animation: bear-peek .5s ease-out }
+@keyframes bear-peek { from { transform: translateY(12%) rotate(-12deg) scale(.6) } }
+.passport-close {
+  z-index: 4; right: 2.2%; top: 5.5%; width: 6.5%; min-width: 40px;
+  border-radius: 50%; background: #ffd78b; padding: .23cqw;
+  box-shadow: 0 .3cqw .4cqw #79311eb8; transition: transform .18s;
+}
+.passport-close:hover { transform: rotate(10deg) scale(1.07) }
+.passport-close img { width: 100%; filter: saturate(1.3) contrast(1.16) }
+.stamp-page {
+  width: 46.5%; display: grid; justify-content: space-between;
+  grid-template-columns: repeat(2,48%);
+  grid-template-rows: 10% 43% 43%; align-content: space-between;
+}
+.city-tabs { display: none }
+.stamp-page h2 {
+  grid-column: 1/-1; align-self: center; justify-self: center; position: relative;
+  font-size: 3.75cqw; letter-spacing: .12em; line-height: 1.3; padding: 0 .75em;
+  color: #442214; text-shadow: 0 1px 0 #fff8e9;
+}
+.stamp-page h2::before, .stamp-slot > span::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  clip-path: polygon(0 40%,4% 25%,3% 15%,14% 8%,29% 11%,34% 3%,59% 6%,71% 0,89% 10%,94% 9%,100% 31%,96% 46%,100% 63%,95% 74%,98% 83%,88% 90%,80% 87%,70% 99%,28% 94%,20% 100%,6% 89%,7% 76%,0 62%,3% 53%);
+  background: url('./grain.svg'), linear-gradient(10deg,#85c6fa99,#c6e6ff,#7dbfff96);
+}
+.stamp-page:last-child h2::before { background: url('./grain.svg'), linear-gradient(15deg,#bb99e7ad,#eedbff,#bf95f08c) }
+.stamp-page h2::after {
+  content: ''; position: absolute; top: 49%; left: -21%; width: 142%; height: .09em;
+  color: #a6cfee; background: linear-gradient(to right,currentColor 11%, transparent 12% 88%,currentColor 89%);
+  border-radius: 100%;
+}
+.stamp-page:last-child h2 { translate: -5% }
+.stamp-page:last-child h2::after { color: #cbb3eb; width: 116% }
+.stamp-slot {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border-radius: 9%; transition: transform .2s;
+}
+.stamp-slot:is(:hover,:focus-visible) { transform: translateY(-2%) scale(1.04); z-index: 1 }
+.stamp-art { position: relative; width: 100%; aspect-ratio: 1 }
+.stamp-art img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+.stamp-art .stamp-check { inset: 1% 1% auto auto; width: 23%; height: auto; filter: drop-shadow(0 .22cqw .13cqw #883809a6) }
+.stamp-slot > span {
+  position: relative; isolation: isolate; flex: none; font-size: 2.43cqw; line-height: 1.35;
+  white-space: nowrap; padding: 0 .68em; min-width: 74%; text-align: center;
+}
+.stamp-slot > span::before { background: url('./grain.svg'), #ffe5bf; inset: 3% 0 0 }
+.stamp-page:first-of-type .stamp-slot:nth-of-type(3) > span { translate: 10% }
+.stamp-page:last-of-type .stamp-slot:last-child > span { translate: -7% }
+.stamp-art .wood-stamp {
+  width: 50%; height: auto; inset: auto 25% 45%; opacity: 0; z-index: 2;
+  transform-origin: 50% 100%; animation: press-seal 1.18s ease-in-out;
+}
+.stamp-art .stamp-stars {
+  width: 125%; height: 122%; inset: -11% -12.5%; max-width: none;
+  opacity: 0; animation: burst .8s .65s ease-out;
+}
+.newly-stamped .ink, .newly-stamped .stamp-check { animation: print-seal .4s .65s backwards }
+.newly-stamped .stamp-check { animation-delay: .82s }
+.newly-stamped .sketch { opacity: 0; animation: fade-sketch .67s step-end }
+@keyframes press-seal {
+  0%,25% { opacity: 0; transform: translateY(-67%) rotate(14deg) }
+  36% { opacity: 1 }
+  55%,63% { opacity: 1; transform: scale(1.05,.9) }
+  100% { opacity: 0; transform: translateY(-80%) rotate(-15deg) }
+}
+@keyframes fade-sketch { from { opacity: 1 } }
+@keyframes print-seal { from { opacity: 0; transform: scale(.84) } 60% { opacity: 1; transform: scale(1.07) } }
+@keyframes burst { from { transform: scale(.5) } 38% { opacity: 1 } to { transform: scale(1.2) rotate(9deg) } }
+.completed .book-bear { width: 20%; left: -18%; top: -7%; animation: cheer .7s ease-in-out infinite alternate }
+@keyframes cheer { to { transform: translateY(-6%) rotate(6deg) } }
+.book-celebration img { width: 12%; pointer-events: none; animation: drift 2s ease-in-out infinite alternate }
+.book-celebration img:nth-child(1) { top: 37%; left: -15% }
+.book-celebration img:nth-child(2) { top: 65%; left: -14% }
+.book-celebration img:nth-child(3) { top: 54%; right: -14% }
+.book-celebration img:nth-child(4) { top: 20%; right: -12% }
+.book-celebration { position: absolute; inset: 0; pointer-events: none }
+@media (max-aspect-ratio: 3/2) {
+  .completed .book-bear { width: 13%; left: 12%; top: -12%; rotate: -12deg }
+}
+.passport-actions {
+  display: flex; align-items: stretch; justify-content: center; gap: 2cqw;
+  margin-top: .6cqw; font-size: 2.65cqw; white-space: nowrap;
+}
+.passport-actions > * {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: .22em 1em .26em; border-radius: 3em;
+  box-shadow: inset 0 2px 2px #fffc,0 3px #a54d33,0 6px 9px #47210d73;
+}
+.passport-actions .paper { border: 2px solid #edb079; box-shadow: inset 0 0 0 3px #fff,0 3px #cb8758,0 6px 9px #47210d73 }
+.passport-actions .peach { font-size: 1.09em; color: #fffdf2; text-shadow: 0 2px 2px #ad3823; min-width: 9em }
+.passport-actions .peach::before { content: ''; position: absolute; inset: .16em; border: 1.5px dashed #fff4d7; border-radius: inherit }
+.stamp-track {
+  margin-left: .6em; width: 21cqw; height: .83em; background: #f8d8b8;
+  box-shadow: inset 0 1px 3px #8d4a27; border-radius: 1em;
+}
+.stamp-track span { display: block; height: 100%; border-radius: inherit; transition: width .38s; background: linear-gradient(#ffdb4b,#ffa008); box-shadow: inset 0 0 0 1px #d77900,inset 0 0 0 2px #fff8ac }
+.passport-note { position: absolute; width: 100%; text-align: center; color: #fff; text-shadow: 0 1px 3px #321708,0 1px 5px #321708; font-size: clamp(13px,1.6cqw,20px); margin-top: .55em }
+.passport-reward { width: min(88vw, calc((100dvh - var(--top)) * 1.15),1100px) }
+.passport-reward .passport-close { right: -3%; top: -4% }
+.souvenir { border-radius: .9cqw; box-shadow: 0 8px 25px #28140780 }
+.passport-reward .passport-actions { margin-top: 2.5cqw; font-size: clamp(15px,2.6cqw,25px) }
+@media (max-aspect-ratio: 1/1), (max-width: 740px) and (min-height: 540px) {
+  .passport-panel { width: min(94vw,54dvh,510px) }
+  .passport-book {
+    margin-top: 15%; aspect-ratio: .79; padding: 22% 11% 18%;
+    background: none;
+  }
+  .passport-book::before,
+  .passport-book::after {
+    content: ''; position: absolute; inset: 0 0 0 50%; z-index: -1;
+    background: url('/art/passport/book.webp') right top / 355% 105% no-repeat;
+  }
+  .passport-book::before { inset: 0 49.8% 0 0; background-position: left top }
+  .passport-close { width: 11%; right: 2%; top: 6.6% }
+  .book-title { width: 57%; left: 23%; top: -9% }
+  .book-bear, .completed .book-bear { left: 2%; width: 22%; top: -9%; rotate: -12deg }
+  .completed .book-bear { width: 17%; top: -11% }
+  .city-tabs { display: flex; position: absolute; inset: 6% 12% auto; justify-content: center; gap: 3% }
+  .city-tabs button { border-radius: 2em; font-size: 4.5cqw; color: #7d5142; background: #fff3daed; padding: .34em .6em; white-space: nowrap; min-height: 39px }
+  .city-tabs button[aria-pressed=true] { background: url('./grain.svg'),#b6dfff; color: #402012; box-shadow: inset 0 -2px 0 #5e70b550 }
+  .city-tabs button:last-child[aria-pressed=true] { background-color: #dcc4fa }
+  .city-tabs small { font-size: .8em }
+  .stamp-page:not(.current), .stamp-page h2 { display: none }
+  .stamp-page { width: 100%; grid-template-rows: 49% 49%; align-self: stretch }
+  .stamp-page .stamp-slot:nth-of-type(3) > span { translate: 11% }
+  .stamp-page .stamp-slot:last-child > span { translate: -10% }
+  .stamp-slot > span { font-size: 4.95cqw }
+  .passport-actions { font-size: 4.5cqw; margin-top: 1cqw; gap: 2.5cqw }
+  .passport-actions > * { min-height: 44px; padding: .38em .85em }
+  .passport-actions .peach { min-width: 0 }
+  .stamp-count { flex-direction: column; gap: .25em; min-width: 43% }
+  .stamp-track { width: 100%; height: .48em; margin: 0 }
+  .passport-note { font-size: 3.7cqw }
+  .passport-reward .passport-actions { font-size: 4.7cqw; margin-top: 6cqw }
+}
+@media (max-height: 539px) and (orientation: landscape) {
+  .passport-panel { width: min(90vw,110dvh); min-width: 340px }
+  .passport-close { top: 2%; right: 0 }
+  .passport-actions { font-size: 3.35cqw }
+  .passport-actions > * { padding-block: .4em }
+  .passport-note { display: block; position: static; font-size: 12px }
+}

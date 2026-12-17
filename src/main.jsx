@@ -4,9 +4,11 @@ import { BrowserRouter, Routes, Route, Link, useParams, useLocation, useSearchPa
 import { places, themes, stories, byId, matches } from './travel'
 import { TravelContext, useTravel, useCollection, Header, Footer, Picture, PlacePicture, Favorite } from './ui'
 import TravelMap from './TravelMap'
+import { PassportProvider, StampButton } from './Passport'
 import '@fontsource/noto-serif-tc/800.css'
 import './styles.css'
 import './map.css'
+import './passport.css'
 
 const detail = place => '/attractions/' + place.id
 const onMap = place => '/map?spot=' + place.id
@@ -105,6 +107,7 @@ function Detail() {
     <div>
       <small>{place.area}</small>
       <h1>{place.name}</h1>
+      <StampButton place={place} />
       <p>{place.intro}</p>
       <h2>散步路線</h2>
       <p>{place.stops.join(' → ')}</p>
@@ -203,4 +206,6 @@ function App() {
   </TravelContext.Provider>
 }
 
-createRoot(document.getElementById('root')).render(<BrowserRouter><App /></BrowserRouter>)
+createRoot(document.getElementById('root')).render(
+  <BrowserRouter><PassportProvider><App /></PassportProvider></BrowserRouter>
+)
