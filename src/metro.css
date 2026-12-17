@@ -1,11 +1,7 @@
-.metro-page { padding: clamp(28px, 3vw, 52px) 0 36px; max-width: 1200px }
-.metro-heading, .metro-heading header, .metro-lines, .metro-line-btn, .station-search, .station-options button,
+.metro-lines, .metro-line-btn, .station-search, .station-options button,
 .station-index, .metro-station, .metro-transfer, .station-group h3 { display: flex; align-items: center }
-.metro-heading, .station-index { justify-content: space-between }
-.metro-heading header { gap: 12px }
-.metro-heading header img { width: clamp(82px, 9vw, 112px) }
-.metro-heading h1 { font-size: clamp(29px, 3.2vw, 43px); letter-spacing: .04em }
-.metro-heading p, .station-guide p, .station-index span, .station-group small,
+.station-index { justify-content: space-between }
+.station-guide p, .station-index span, .station-group small,
 .metro-station small, .station-options small, .metro-local small, .metro-trip small {
   font: 500 15px/1.7 system-ui, 'Microsoft JhengHei', sans-serif;
   color: var(--brown);
@@ -131,7 +127,6 @@
   .metro-fork { flex: none; display: grid; place-items: center; max-width: 110px; border-block: 0; border-inline: 1px dashed #d7a371 }
 }
 @media (max-width: 620px) {
-  .metro-heading { flex-direction: column; gap: 15px }
   .station-search { width: 100% }
   .metro-lines { gap: 8px; margin: 18px 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)) }
   .metro-line-btn { font-size: clamp(11px, 3.1vw, 14px); padding: 6px 2px; gap: 3px }

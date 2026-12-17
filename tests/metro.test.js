@@ -3,6 +3,7 @@ import { readFileSync, existsSync } from 'node:fs'
 import test from 'node:test'
 import { allStations, lines, metroPath, transfersAt } from '../src/metro-lines.js'
 import { isNearby, stationForPlace, tripsAt } from '../src/metro-trips.js'
+import { networkStops, tracks, outsidePairs, lineEnds } from '../src/metro-map.js'
 import { places, byId } from '../src/travel.js'
 
 const station = code => allStations.find(s => s.code === code)
@@ -60,4 +61,32 @@ test('步行與轉乘分開，易混淆的支線與景點正確對應', () => {
   assert.ok(!isNearby(at('BR02', 'shifen')))
   assert.ok(!isNearby(at('R16', 'palace-museum')))
   assert.ok(!isNearby(at('G01', 'wulai')))
+})
+
+test('全線圖涵蓋每個路線站點，車站都有步行或站內看點', () => {
+  assert.deepEqual(Object.keys(tracks).sort(), lines.map(l => l.id).sort())
+  assert.equal(networkStops.length, 131)
+  assert.equal(new Set(networkStops.map(p => p.x + ',' + p.y)).size, networkStops.length)
+  const drawn = networkStops.flatMap(p => p.stops)
+  assert.equal(new Set(drawn.map(s => s.code)).size, 148)
+  assert.deepEqual(drawn.map(metroPath).sort(), allStations.map(metroPath).sort())
+  for (const { code, stops, x, y, tx, ty } of networkStops) {
+    assert.ok(stops.every(s => s.name === station(code).name && tripsAt(s).some(isNearby)), code)
+    assert.ok([x, tx].every(value => value > 20 && value < 1980))
+    assert.ok([y, ty].every(value => value > 0 && value < 1540))
+  }
+})
+
+test('站外換乘保留獨立圓點，兩支線起點共站，橘線涵蓋兩個方向', () => {
+  assert.deepEqual(outsidePairs.map(pair => pair.map(p => p.code)), [['BL08','Y17'], ['BL07','Y16']])
+  for (const [a, b] of outsidePairs) {
+    assert.equal(a.stops.length, 1)
+    assert.equal(b.stops.length, 1)
+    assert.ok(transfersAt(a.stops[0]).includes(b.stops[0]))
+  }
+  for (const [code, ids] of [['G03', ['G','G-3']], ['R22', ['R','R-3']], ['BL01', ['BL','LB']]]) {
+    assert.deepEqual(networkStops.find(p => p.code === code).stops.map(s => s.line.id), ids)
+  }
+  assert.equal(lineEnds(station('O12').line), '南勢角 ⇄ 迴龍、蘆洲')
+  assert.equal(lineEnds(station('R01').line), '淡水 ⇄ 廣慈/奉天宮')
 })

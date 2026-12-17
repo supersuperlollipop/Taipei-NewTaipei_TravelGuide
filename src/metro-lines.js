@@ -1,7 +1,7 @@
 // 路線、站名及轉乘查核紀錄見 docs/捷運查核.md。
 export const lines = [
   {
-    id: 'BR', name: '文湖線', english: 'Wenhu Line', color: '#b57a25',
+    id: 'BR', name: '文湖線', english: 'Wenhu Line', color: '#a76c37',
     stations: [
       { code: 'BR01', name: '動物園' },
       { code: 'BR02', name: '木柵' },
@@ -30,7 +30,7 @@ export const lines = [
     ],
   },
   {
-    id: 'R', name: '淡水信義線', english: 'Tamsui-Xinyi Line', color: '#d90023',
+    id: 'R', name: '淡水信義線', english: 'Tamsui-Xinyi Line', color: '#da2340',
     stations: [
       { code: 'R01', name: '廣慈/奉天宮' },
       { code: 'R02', name: '象山' },
@@ -63,7 +63,7 @@ export const lines = [
     ],
   },
   {
-    id: 'G', name: '松山新店線', english: 'Songshan-Xindian Line', color: '#107547',
+    id: 'G', name: '松山新店線', english: 'Songshan-Xindian Line', color: '#14865b',
     stations: [
       { code: 'G01', name: '新店' },
       { code: 'G02', name: '新店區公所' },
@@ -87,7 +87,7 @@ export const lines = [
     ],
   },
   {
-    id: 'O', name: '中和新蘆線', english: 'Zhonghe-Xinlu Line', color: '#f5a818',
+    id: 'O', name: '中和新蘆線', english: 'Zhonghe-Xinlu Line', color: '#f69a1b',
     stations: [
       { code: 'O01', name: '南勢角' },
       { code: 'O02', name: '景安' },
@@ -123,7 +123,7 @@ export const lines = [
     },
   },
   {
-    id: 'BL', name: '板南線', english: 'Bannan Line', color: '#0a59ae',
+    id: 'BL', name: '板南線', english: 'Bannan Line', color: '#1862b8',
     stations: [
       { code: 'BL01', name: '頂埔' },
       { code: 'BL02', name: '永寧' },
@@ -151,7 +151,7 @@ export const lines = [
     ],
   },
   {
-    id: 'Y', name: '環狀線', english: 'Circular Line', color: '#ffda25',
+    id: 'Y', name: '環狀線', english: 'Circular Line', color: '#f5c71a',
     stations: [
       { code: 'Y07', name: '大坪林' },
       { code: 'Y08', name: '十四張' },
@@ -170,7 +170,7 @@ export const lines = [
     ],
   },
   {
-    id: 'LB', name: '三鶯線', english: 'Sanying Line', color: '#70c9df',
+    id: 'LB', name: '三鶯線', english: 'Sanying Line', color: '#47b9db',
     stations: [
       { code: 'LB01', name: '頂埔' },
       { code: 'LB02', name: '媽祖田' },
@@ -187,14 +187,14 @@ export const lines = [
     ],
   },
   {
-    id: 'R-3', name: '新北投支線', english: 'Xinbeitou Branch Line', color: '#ef9298',
+    id: 'R-3', name: '新北投支線', english: 'Xinbeitou Branch Line', color: '#ee8aa9',
     stations: [
       { code: 'R22', name: '北投' },
       { code: 'R22A', name: '新北投' },
     ],
   },
   {
-    id: 'G-3', name: '小碧潭支線', english: 'Xiaobitan Branch Line', color: '#d2de1a',
+    id: 'G-3', name: '小碧潭支線', english: 'Xiaobitan Branch Line', color: '#a5c349',
     stations: [
       { code: 'G03', name: '七張' },
       { code: 'G03A', name: '小碧潭' },

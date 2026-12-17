@@ -1,10 +1,11 @@
 import React, { useLayoutEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { lines, allStations, metroPath, transfersAt } from './metro-lines'
+import { lines, allStations, transfersAt } from './metro-lines'
 import { tripsAt, isNearby } from './metro-trips'
 import { byId, matchesSearch } from './travel'
 import { Picture, Favorite } from './ui'
 import './metro.css'
+import MetroNetwork from './MetroNetwork'
 
 const defaults = { BR: 'BR01', R: 'R03', G: 'G01', O: 'O07', BL: 'BL10', LB: 'LB09', Y: 'Y08', 'R-3': 'R22A', 'G-3': 'G03A' }
 const stationName = s => s.name.endsWith('站') ? s.name : s.name + '站'
@@ -161,29 +162,54 @@ function StationGuide({ station, onPick }) {
 
 export default function Metro() {
   const [params, setParams] = useSearchParams()
+  const [preview, setPreview] = useState(() => lines.find(l => l.id === 'R'))
+  const memory = useRef({ zoom: 0, top: 0, left: 0 })
   const spread = useRef(null)
-  const line = lines.find(l => l.id === params.get('line')) || lines.find(l => l.id === 'R')
+  const line = lines.find(l => l.id === params.get('line'))
+  const overview = !line
+  const previous = useRef(overview)
+  useLayoutEffect(() => {
+    if (previous.current !== overview) {
+      window.scrollTo(0, overview ? memory.current.scrollY || 0 : 0)
+      previous.current = overview
+    }
+  }, [overview])
   const stations = allStations.filter(s => s.line === line)
-  const selected = stations.find(s => s.code === params.get('station')) || stations.find(s => s.code === defaults[line.id]) || stations[0]
+  const selected = stations.find(s => s.code === params.get('station'))
+    || stations.find(s => s.code === defaults[line.id]) || stations[0]
   function pick(s) {
-    setParams({ line: s.line.id, station: s.code }, { replace: true })
-    if (spread.current.getBoundingClientRect().top < 0) spread.current.scrollIntoView({ block: 'start' })
+    if (overview) memory.current.scrollY = window.scrollY
+    setParams({ line: s.line.id, station: s.code }, { replace: !overview })
+    if (spread.current && spread.current.getBoundingClientRect().top < 0) spread.current.scrollIntoView({ block: 'start' })
   }
-  return <section className="wrap page metro-page" style={lineStyle(line)}>
-    <div className="metro-heading">
-      <header><Picture name="metro" /><div><h1>捷運線探索</h1><p>選一站，跟著漫漫出發。</p></div></header>
+  return <section className="metro-page" style={lineStyle(line || preview)}
+    onClickCapture={() => { if (overview) memory.current.scrollY = window.scrollY }}>
+    <header className="rail-banner">
+      <h1 className="sr-only">雙北捷運探索</h1>
       <StationSearch onPick={pick} />
+    </header>
+    <div className="rail-paper">
+      <div className="metro-lines" role="group" aria-label="捷運路線">
+        {lines.map(l => <Link className="metro-line-btn" key={l.id} style={lineStyle(l)}
+          aria-current={line === l ? 'page' : undefined}
+          data-preview={overview && preview === l}
+          onMouseEnter={() => setPreview(l)} onFocus={() => setPreview(l)}
+          to={'/metro?line=' + l.id} replace={!overview}>
+          <Badge line={l} />{l.name}
+        </Link>)}
+      </div>
+      {overview ? <MetroNetwork active={preview} onPreview={setPreview} memory={memory} /> :
+        <div className="rail-detail">
+          <Link className="inline-link rail-return" to="/metro" replace>← 回全線地圖</Link>
+          <div className="metro-spread" ref={spread}>
+            <StationList stations={stations} selected={selected} onPick={pick} />
+            <StationGuide station={selected} onPick={pick} />
+          </div>
+        </div>}
     </div>
-    <div className="metro-lines" role="group" aria-label="捷運路線">
-      {lines.map(l => <Link className="metro-line-btn" key={l.id} style={lineStyle(l)}
-        aria-current={line === l ? 'true' : undefined}
-        to={metroPath(allStations.find(s => s.line === l && s.code === defaults[l.id]))} replace>
-        <Badge line={l} />{l.name}
-      </Link>)}
-    </div>
-    <div className="metro-spread" ref={spread}>
-      <StationList stations={stations} selected={selected} onPick={pick} />
-      <StationGuide station={selected} onPick={pick} />
+    <div className="rail-platform">
+      <Picture name="metro/platform" alt="站長漫漫揮旗，邀請你搭捷運探索雙北" />
+      <button type="button" aria-label="回到捷運頁頂端" onClick={() => window.scrollTo(0, 0)} />
     </div>
   </section>
 }
