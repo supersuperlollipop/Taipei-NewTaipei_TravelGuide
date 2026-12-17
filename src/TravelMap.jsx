@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
-import { byId, places, matches } from './travel'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
+import { byId, landmarks, places, searchPlaces } from './travel'
 import { Favorite, Picture, PlacePicture, useTravel } from './ui'
 import { PassportButton, StampButton } from './Passport'
 import RandomTrip from './RandomTrip'
@@ -15,7 +15,7 @@ function MapSearch({ onChoose }) {
   const [open, setOpen] = useState(false)
   const [cursor, setCursor] = useState(0)
   const field = useRef(null)
-  const results = places.filter(place => matches(place, query))
+  const results = query.trim() ? searchPlaces(places, query) : landmarks
   function choose(place) {
     if (!place) return
     setOpen(false)
@@ -56,7 +56,7 @@ function MapSearch({ onChoose }) {
       {results.map((p, i) => <button type="button" key={p.id} id={'result-' + i}
         role="option" aria-selected={i === cursor} onClick={() => choose(p)}
         onMouseDown={e => e.preventDefault()} onMouseEnter={() => setCursor(i)}>
-        <Picture name={p.id} />{p.name}<small>{p.area.split('・')[1]}</small>
+        <Picture name={p.position ? p.id : p.view} loading="lazy" />{p.name}<small>{p.area.split('・')[1]}</small>
       </button>)}
       {!results.length && <p role="status">找不到符合的景點，試試「淡水」或「茶園」。</p>}
     </div>}
@@ -191,9 +191,16 @@ function previewAnchor(place, camera, size) {
 }
 
 export default function TravelMap({ expanded = false }) {
-  const { scene: { mode } } = useTravel()
   const [params] = useSearchParams()
-  const [selected, setSelected] = useState(() => places.find(p => p.id === params.get('spot')) || byId.jiufen)
+  const requested = places.find(p => p.id === params.get('spot'))
+  if (requested && !requested.position) return <Navigate replace to={'/attractions/' + requested.id} />
+  return <IllustratedMap expanded={expanded} initialPlace={requested || byId.jiufen} />
+}
+
+function IllustratedMap({ expanded, initialPlace }) {
+  const { scene: { mode } } = useTravel()
+  const navigate = useNavigate()
+  const [selected, setSelected] = useState(initialPlace)
   const viewport = useRef(null)
   const { size, camera, focus, dragging, handlers } = useCamera(viewport)
   const [showPreview, setShowPreview] = useState(true)
@@ -202,6 +209,7 @@ export default function TravelMap({ expanded = false }) {
     if (dragging) setShowPreview(false)
   }, [dragging])
   function choose(place) {
+    if (!place.position) return navigate('/attractions/' + place.id)
     setSelected(place)
     setShowPreview(true)
     if (zoomed) focus(place, Math.min(camera.scale, 1.7))
@@ -224,7 +232,7 @@ export default function TravelMap({ expanded = false }) {
         <Picture name="map-base" className="base" fetchPriority="high" />
         {mode !== 'sun' && <Picture key={mode} name={'journey/' + mode} className="base scene-base" fetchPriority="high" />}
         <MapDecor />
-        {places.map(place => {
+        {landmarks.map(place => {
           const [x, y, w] = place.position
           const active = selected === place && showPreview && !dragging
           return <button key={place.id} className={'landmark ' + place.id} aria-label={place.name}
@@ -248,7 +256,7 @@ export default function TravelMap({ expanded = false }) {
         <p>{zoomed ? '拖曳地圖，看看周圍有什麼。' : '點一下地標，看看景點介紹。'}<br />也可以試試「隨機旅行」！</p>
       </div>}
     {expanded && <div className="spot-list" role="group" aria-label="快速選擇景點">
-      {places.map(p => <button key={p.id} className="paper" onClick={() => choose(p)}
+      {landmarks.map(p => <button key={p.id} className="paper" onClick={() => choose(p)}
         aria-pressed={selected === p && showPreview}>{p.name}</button>)}
     </div>}
     <PassportButton />

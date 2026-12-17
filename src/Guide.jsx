@@ -1,7 +1,7 @@
 import React from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { foodById, foodByPlace, foods } from './food'
-import { byId, matches, matchesSearch, places, reviewedOn, themes } from './travel'
+import { byId, matchesSearch, places, reviewedOn, searchPlaces, themes } from './travel'
 import { art, Favorite, Picture, PlacePicture, useTravel } from './ui'
 import { StampButton } from './Passport'
 import { landmarkStations } from './metro-lines'
@@ -10,7 +10,11 @@ import './guide.css'
 const cities = ['臺北市', '新北市']
 const spotPath = id => '/attractions/' + id
 const foodPath = id => '/food/' + id
-const mapPath = id => '/map?spot=' + id
+function googleMaps(place, directions = false) {
+  const destination = encodeURIComponent((place.mapName || place.name) + ' ' + place.address)
+  const path = directions ? 'dir/?api=1&destination=' : 'search/?api=1&query='
+  return 'https://www.google.com/maps/' + path + destination
+}
 const districtOf = place => place.area.split('・')[1]
 const foodArea = food => food.area || byId[food.placeId].area
 const foodTypeOptions = [...new Set(foods.map(food => food.type))]
@@ -75,7 +79,7 @@ export function PlaceGrid({ list, returnSearch }) {
   return <div className="grid guide-grid">
     {list.map(place => <article key={place.id} className="postcard paper guide-card">
       <Link to={spotPath(place.id)} state={returnSearch ? { returnSearch } : undefined}>
-        <PlacePicture place={place} />
+        <PlacePicture place={place} loading="lazy" />
         <small>{place.area}</small>
         <h2>{place.name}</h2>
         <p className="guide-card-summary">{place.intro}</p>
@@ -98,13 +102,13 @@ export function Attractions() {
   const cityPlaces = places.filter(place => place.area.startsWith(city))
   const districts = [...new Set(cityPlaces.map(districtOf))]
   const types = [...new Set(places.map(place => place.type))]
-  const list = cityPlaces.filter(place => (!district || districtOf(place) === district)
-    && (!type || place.type === type) && (!theme || place.themes.includes(theme)) && matches(place, query))
+  const list = searchPlaces(cityPlaces, query).filter(place => (!district || districtOf(place) === district)
+    && (!type || place.type === type) && (!theme || place.themes.includes(theme)))
 
   return <section className="wrap page guide-page">
     <GuideTitle icon="binoculars" title="探索景點">從山城老街走到城市地標，找一站開始雙北散步。</GuideTitle>
     <GuideFilters query={query} setQuery={value => change('q', value)} queryLabel="搜尋景點"
-      placeholder="景點、美食或車站">
+      placeholder="景點、地址、美食或車站">
       <FilterSelect title="城市" value={city} onChange={value => change('city', value)} all="雙北全區" options={cities} />
       <FilterSelect title="行政區" value={district} onChange={value => change('district', value)} all="全部行政區" options={districts} />
       <FilterSelect title="景點類型" value={type} onChange={value => change('type', value)} all="全部類型" options={types} />
@@ -213,7 +217,7 @@ function AttractionActions({ place }) {
   const metro = landmarkStations[place.id]
   return <div className="actions guide-actions">
     <StampButton place={place} />
-    <Link className="peach" to={mapPath(place.id)}>在地圖上看</Link>
+    <a className="peach" href={googleMaps(place, true)} target="_blank" rel="noopener noreferrer">Google 地圖導航 ↗</a>
     {metro && <Link className="outline" to={'/metro?line=' + metro.line}>捷運線探索</Link>}
     <button className="outline" aria-pressed={added} onClick={() => toggle('plan', place)}>
       {added ? '移出行程' : '加入行程'}
@@ -227,17 +231,19 @@ export function AttractionDetail() {
   const place = Object.hasOwn(byId, id) ? byId[id] : null
   if (!place) return <EmptyGuide to="/attractions" label="回到探索景點">找不到這個景點。</EmptyGuide>
   const food = foodByPlace[id]
-  const links = [['官方景點資訊', place.source]]
-  if (place.extraSource) links.push(place.extraSource)
+  const address = <a className="inline-link" href={googleMaps(place)} target="_blank" rel="noopener noreferrer">
+    {place.mapName && <>{place.mapName}<br /></>}{place.address} ↗
+  </a>
 
   return <GuideDetail area={place.area + ' ・ ' + place.type} title={place.name} intro={place.intro} parent="/attractions"
     backLabel="探索景點" illustration={<><PlacePicture place={place} /><Favorite place={place} /></>}
     actions={<AttractionActions place={place} />}>
-    {place.notice && <p className="guide-notice">{place.notice}</p>}
+    {place.notice && (!place.noticeUntil || Date.now() < Date.parse(place.noticeUntil + 'T23:59:59.999+08:00')) &&
+      <p className="guide-notice">{place.notice}</p>}
     <section>
       <h2>出發前看這裡</h2>
       <GuideFacts items={[
-        ['地址', place.address], ['交通參考', place.station], ['建議停留', place.duration],
+        [place.mapName ? '導航起點' : '地址', address], ['交通參考', place.station], ['建議停留', place.duration],
         ['開放資訊', place.hours], ['費用', place.fee],
       ]} />
     </section>
@@ -252,7 +258,6 @@ export function AttractionDetail() {
         <FoodPicture food={food} /><span>{food.name} →<small>{food.location}</small></span>
       </Link>
     </section>}
-    <GuideSources links={links} />
   </GuideDetail>
 }
 

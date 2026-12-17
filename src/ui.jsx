@@ -40,8 +40,8 @@ export function Picture({ name, className, ...props }) {
   return <img src={art(name)} alt="" draggable="false" className={className} {...props} />
 }
 
-export function PlacePicture({ place }) {
-  return <Picture name={place.view || place.id} className={place.view ? 'scenic' : 'cutout'} />
+export function PlacePicture({ place, loading }) {
+  return <Picture name={place.view || place.id} loading={loading} className={place.view ? 'scenic' : 'cutout'} />
 }
 
 export function Favorite({ place }) {

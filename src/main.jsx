@@ -70,7 +70,7 @@ function Planner() {
     <ol>{plan.ids.map((id, i) => {
       const place = byId[id]
       return <li key={id} className="paper">
-        <Link to={detail(place)}><Picture name={id} /><div><h2>{i + 1}．{place.name}</h2>
+        <Link to={detail(place)}><Picture name={place.position ? id : place.view} /><div><h2>{i + 1}．{place.name}</h2>
           <small>{place.stops.join(' → ')}</small></div></Link>
         <div className="order">
           <button aria-label={'上移' + place.name} disabled={!i} onClick={() => move(i, -1)}>↑</button>

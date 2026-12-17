@@ -1,6 +1,6 @@
 # Taipei-NewTaipei_TravelGuide
 
-「雙北漫遊」使用 React、Vite 與 React Router。首頁的手繪地圖包含臺北和新北各四個地標。插畫位置經過編排，實際交通請參考景點頁的官方連結。
+「雙北漫遊」使用 React、Vite 與 React Router。首頁手繪地圖保留雙北八景，搜尋與探索景點涵蓋臺北、新北各 30 站。點景點頁的地址可在 Google 地圖查看位置，點「Google 地圖導航」可規劃路線。各站資料與入口選擇見[景點查核紀錄](docs/景點查核.md)。
 
 ## 本機開發
 
@@ -19,7 +19,7 @@ pnpm dev
 - `src/ui.jsx` 提供導覽列、頁尾、圖片與收藏按鈕。
 - `src/TravelMap.jsx` 管理地圖操作和預覽。透過 `/map?spot=jiufen` 可直接開啟指定景點。
 - `src/Guide.jsx` 提供景點與美食的探索、篩選和詳細頁。網址為 `/attractions`、`/attractions/:id`、`/food` 和 `/food/:id`。
-- `src/travel.js` 集中管理景點、主題、手帳與景點資料來源。地標位置依 1536 × 1024 底圖標記，依序為圖片底部中心的水平座標、垂直座標與圖寬。
+- `src/travel.js` 管理八大地標、主題、手帳及搜尋，並匯入 `src/attractions.js` 的其他景點。地標位置依 1536 × 1024 底圖標記，依序為圖片底部中心的水平座標、垂直座標與圖寬。其他景點不使用插畫座標，從地圖搜尋選取後會直接開啟景點頁。
 - `src/food.js` 管理美食、所對應的景點與資料來源。AI 生成的手繪風美食插圖 `public/art/food-market.webp` 依陣列順序從左至右、從上到下排列。
 - `public/art/` 放網站直接使用的 WebP 圖片，啟動網站不需要解壓縮原始美術包。
 

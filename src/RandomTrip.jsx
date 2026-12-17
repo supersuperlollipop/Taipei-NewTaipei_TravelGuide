@@ -1,11 +1,11 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { places } from './travel'
+import { landmarks } from './travel'
 import { Picture } from './ui'
 import './draw.css'
 
 function draw(previous) {
-  const options = places.filter(place => place !== previous)
+  const options = landmarks.filter(place => place !== previous)
   return options[Math.floor(Math.random() * options.length)]
 }
 

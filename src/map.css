@@ -117,8 +117,8 @@
 .suggestions { padding: .45em; border-radius: 20px; box-shadow: var(--shadow); margin-top: 9px; max-height: 47vh; overflow: auto; border: 1px solid #e2b486 }
 .suggestions button { display: flex; align-items: center; gap: .75em; padding: .3em .65em; border-radius: 14px; width: 100% }
 .suggestions button[aria-selected=true] { background: #ffdebd }
-.suggestions img { width: 44px; height: 44px; object-fit: contain }
-.suggestions small { margin-left: auto; color: #784632 }
+.suggestions img { width: 44px; height: 44px; object-fit: contain; border-radius: 12px; flex: none }
+.suggestions small { margin-left: auto; color: #784632; white-space: nowrap }
 .suggestions p { padding: 1em }
 .preview {
   display: flex;
