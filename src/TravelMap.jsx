@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { byId, landmarks, places, searchPlaces } from './travel'
 import { Favorite, Picture, PlacePicture, useTravel } from './ui'
 import { PassportButton, StampButton } from './Passport'
+import { WeatherNote } from './Scene'
 import RandomTrip from './RandomTrip'
 import { WIDTH, HEIGHT, mapPoints, mapPosition, maxZoom, visiblePoints } from './map-points'
 
@@ -35,7 +36,7 @@ function MapSearch({ onChoose }) {
   }}>
     <div className="search-bar paper">
       <span className="magnifier" aria-hidden="true" />
-      <input ref={field} value={query} placeholder="搜尋景點、美食或捷運站" aria-label="搜尋景點、美食或捷運站"
+      <input ref={field} value={query} placeholder="景點、美食、捷運站" aria-label="搜尋景點、美食或捷運站"
         role="combobox" autoComplete="off" aria-expanded={open} aria-controls="suggestions"
         aria-activedescendant={open && results.length ? 'result-' + cursor : undefined}
         onFocus={() => setOpen(true)} onClick={() => setOpen(true)}
@@ -219,11 +220,15 @@ function previewAnchor(place, camera, size) {
 export default function TravelMap({ expanded = false }) {
   const [params] = useSearchParams()
   const requested = places.find(p => p.id === params.get('spot'))
-  return <IllustratedMap key={requested?.id} expanded={expanded} initialPlace={requested || byId.jiufen} />
+  const { scene } = useTravel()
+  return <>
+    <IllustratedMap key={requested?.id} expanded={expanded} initialPlace={requested || byId.jiufen} scene={scene} />
+    <WeatherNote scene={scene} />
+  </>
 }
 
-function IllustratedMap({ expanded, initialPlace }) {
-  const { scene: { mode } } = useTravel()
+function IllustratedMap({ expanded, initialPlace, scene: { mode, wetNight } }) {
+  const background = wetNight ? 'night' : mode
   const [selected, setSelected] = useState(initialPlace)
   const viewport = useRef(null)
   const { size, camera, focus, zoom, dragging, handlers } = useCamera(viewport, expanded)
@@ -257,7 +262,7 @@ function IllustratedMap({ expanded, initialPlace }) {
     choose(place)
   }
 
-  return <section className={'map-stage' + (expanded ? ' expanded' : '')} data-scene={mode} aria-label="雙北手繪景點地圖"
+  return <section className={'map-stage' + (expanded ? ' expanded' : '')} data-scene={mode} data-wet-night={wetNight} aria-label="雙北手繪景點地圖"
     onKeyDown={e => { if (e.key === 'Escape') setShowPreview(false) }}>
     <MapSearch onChoose={choose} />
     <div className="viewport" ref={viewport} data-zoomed={zoomed} {...handlers}
@@ -268,7 +273,7 @@ function IllustratedMap({ expanded, initialPlace }) {
         transform: 'translate(' + camera.x + 'px,' + camera.y + 'px) scale(' + camera.scale + ')',
       }}>
         <Picture name="map-base" className="base" fetchPriority="high" />
-        {mode !== 'sun' && <Picture key={mode} name={'journey/' + mode} className="base scene-base" fetchPriority="high" />}
+        {background !== 'sun' && <Picture key={background} name={'journey/' + background} className="base scene-base" fetchPriority="high" />}
         <MapDecor />
         {landmarks.map(place => {
           const [x, y, w] = place.position

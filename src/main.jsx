@@ -84,7 +84,6 @@ function Planner() {
 }
 
 function App() {
-  const scene = useScene()
   const favorites = useCollection('shuangbei.favorites')
   const plan = useCollection('shuangbei.plan')
   const savedFood = useCollection('shuangbei.food.favorites', foodById)
@@ -95,6 +94,7 @@ function App() {
   // 開啟護照時保持地圖元件掛載，關閉後仍在原來的縮放和位置。
   const background = passport ? location.state?.map || { pathname: '/' } : location
   const expanded = background.pathname === '/map'
+  const scene = useScene(background.pathname === '/' || expanded)
   useEffect(() => { window.scrollTo(0, 0) }, [background.pathname])
   useEffect(() => {
     if (!toast) return

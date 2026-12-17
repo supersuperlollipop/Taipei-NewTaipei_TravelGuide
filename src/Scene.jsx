@@ -1,21 +1,81 @@
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
+import { automaticScene, weatherUrl } from './scene-weather'
 
 const modes = { sun: '晴天', sunset: '夕陽', night: '夜晚', rain: '雨天' }
 const key = 'shuangbei.scene'
 
-export function useScene() {
-  const [mode, setMode] = useState(() => {
+export function useScene(onMap) {
+  const [choice, setChoice] = useState(() => {
     try {
       const saved = localStorage.getItem(key)
       if (Object.hasOwn(modes, saved)) return saved
     } catch { /* 停用儲存時仍能切換 */ }
-    return 'sun'
+    return 'auto'
   })
+  const [now, setNow] = useState(Date.now)
+  const [forecast, setForecast] = useState(null)
+  const nextUpdate = useRef(0)
+  const auto = choice === 'auto'
+
+  useEffect(() => {
+    if (!onMap || !auto) return
+    let stopped = false
+    let request
+    async function update() {
+      if (document.hidden) return
+      const time = Date.now()
+      setNow(time)
+      if (request || time < nextUpdate.current) return
+
+      request = new AbortController()
+      const timeout = setTimeout(() => request.abort(), 10_000)
+      try {
+        const response = await fetch(weatherUrl, { signal: request.signal, referrerPolicy: 'no-referrer' })
+        if (!response.ok) throw new Error('天氣服務暫時無法使用')
+        const data = await response.json()
+        if (!Array.isArray(data) || !automaticScene(Date.now(), data).weather) throw new Error('沒有近期天氣')
+        if (request.signal.aborted) return
+        setForecast(data)
+        nextUpdate.current = Date.now() + 15 * 60_000
+      } catch {
+        if (stopped) return
+        // 保留尚在有效期內的上一筆天氣，超時的雨況會由 automaticScene 排除。
+        setForecast(previous => previous ?? [])
+        nextUpdate.current = Date.now() + 3 * 60_000
+      } finally {
+        clearTimeout(timeout)
+        request = null
+      }
+    }
+    update()
+    const timer = setInterval(update, 30_000)
+    document.addEventListener('visibilitychange', update)
+    return () => {
+      stopped = true
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange', update)
+      request?.abort()
+    }
+  }, [onMap, auto])
+
   function select(value) {
-    setMode(value)
+    setChoice(value)
     try { localStorage.setItem(key, value) } catch { /* 只在本次瀏覽生效 */ }
   }
-  return { mode, select }
+  const scene = auto ? automaticScene(now, forecast) : { mode: choice }
+  const label = scene.wetNight ? '雨夜' : modes[scene.mode]
+  const status = scene.weather || (forecast ? '暫無近期天氣，依臺灣時間切換' : '正在取得雙北天氣…')
+  return { ...scene, auto, select, description: '自動・' + label + '　' + status }
+}
+
+export function WeatherNote({ scene }) {
+  if (!scene.auto) return null
+  return <div className="weather-note">
+    <span role="status">{scene.description}</span>
+    <span>天氣估算取自 <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>
+      {' · '}<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>
+    </span>
+  </div>
 }
 
 function Icon({ mode }) {
@@ -38,8 +98,11 @@ function Icon({ mode }) {
 
 export function SceneSwitch({ scene }) {
   return <div className="scene-switch" role="group" aria-label="地圖場景">
+    <button type="button" className="scene-auto" aria-pressed={scene.auto}
+      title={scene.auto ? scene.description : '依臺灣時間和雙北天氣切換'} onClick={() => scene.select('auto')}>自動</button>
     {Object.entries(modes).map(([id, label]) => <button key={id} type="button" title={label}
-      aria-label={label} aria-pressed={scene.mode === id} onClick={() => scene.select(id)}>
+      aria-label={label} aria-pressed={!scene.auto && scene.mode === id}
+      data-current={scene.auto && scene.mode === id} onClick={() => scene.select(id)}>
       <Icon mode={id} />
     </button>)}
   </div>

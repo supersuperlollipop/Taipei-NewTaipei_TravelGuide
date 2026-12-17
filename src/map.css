@@ -97,20 +97,23 @@
 .maokong .placard { top: 64%; left: 79% }
 .placard.fixed, .expanded .placard, .landmark:is(:hover,:focus-visible) .placard { display: block }
 .map-search, .preview, .random, .map-mode, .zoom, .reset { position: absolute; z-index: 3 }
-.map-search { left: 1.6%; top: 3.2%; width: clamp(272px, 22vw, 370px); z-index: 5 }
-@media (min-width: 901px) {
-  .map-search .search-bar { gap: .7em; font-size: clamp(15px,1.12vw,19px) }
-  .suggestions { width: max(100%,350px) }
+/* 搜尋固定在地圖外框左上，與場景圖層、鏡頭的縮放和位移分開。 */
+.map-stage > .map-search {
+  inset: clamp(17px, 1.4vw, 25px) auto auto clamp(10px, 1vw, 20px);
+  width: clamp(218px, 17.6vw, 286px);
+  margin: 0;
+  z-index: 5;
 }
+.suggestions { width: min(94vw,350px) }
 .search-bar, .zoom, .reset {
   border: 2px solid #e2b486;
   box-shadow: inset 0 0 0 3px #fffdf3,inset 0 -5px 10px #ffc98895, 0 3px #cb8959, var(--shadow);
   border-radius: 100px;
 }
 .search-bar {
-  display: flex; align-items: center; gap: 1em;
-  padding: .25em .56em .28em 1em;
-  font-size: clamp(16px, 1.38vw, 28px);
+  display: flex; align-items: center; gap: .55em;
+  padding: .2em .42em .25em .76em;
+  font-size: clamp(14px, 1.04vw, 17px);
 }
 .search-bar:focus-within { outline: 2px solid #cb6244 }
 .search-bar input { flex: 1; min-width: 0; outline: none }
@@ -255,8 +258,8 @@
     height: max(var(--map-height), calc(var(--bar) + var(--scene) + var(--post) + var(--controls)));
   }
   .viewport { top: var(--bar); height: var(--scene); mask-image: linear-gradient(transparent,#000 5% 97%,transparent) }
-  .map-search { left: var(--edge); width: min(75%,435px); top: 21px }
-  .search-bar { gap: .75em; padding: .32em .38em .4em .7em }
+  .map-stage > .map-search { left: max(9px, 2.5vw); width: min(63%, 278px); top: 21px }
+  .search-bar { min-height: 44px; font-size: 15px; padding: .28em .36em .32em .7em }
   .search-bar input { font-size: 16px }
   .preview {
     inset: calc(var(--bar) + var(--scene) + 7px) auto auto 50% !important;
@@ -296,8 +299,8 @@
   .spot-list button { font-size: clamp(12px,3.3vw,15px); padding: 10px 0 }
 }
 @media (max-width: 480px) {
-  .map-search { width: calc(93% - 91px) }
-  .search-bar { gap: 10px; padding-left: 12px }
+  .search-bar { gap: 7px; padding-left: 10px }
+  .search-bar input::placeholder { font-size: 14px }
   .search-bar button { width: 1.5em }
   .magnifier { font-size: 13px }
   .suggestions { width: 92vw }
@@ -305,7 +308,6 @@
   .map-mode { min-height: 48px; padding: .25em .73em }
 }
 @media (max-width: 380px) {
-  .search-bar input::placeholder { font-size: 14px }
   .magnifier { display: none }
   .map-mode { font-size: 14px }
   .random { font-size: 14px }

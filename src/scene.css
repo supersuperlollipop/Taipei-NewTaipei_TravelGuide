@@ -9,6 +9,26 @@
 }
 .scene-switch button:hover { transform: translateY(-2px) }
 .scene-switch button[aria-pressed=true] { background: #fff8de; box-shadow: inset 0 0 0 2px #ee8355,0 2px 3px #a85c3896 }
+.scene-switch .scene-auto {
+  width: auto; aspect-ratio: auto; padding: 0 .62em; min-height: clamp(30px,2.5vw,42px);
+  font-size: clamp(13px,1vw,17px); border-radius: 2em; white-space: nowrap;
+}
+.scene-switch .scene-auto[aria-pressed=true] {
+  background: url('./grain.svg'), linear-gradient(#ffa187,#f87966);
+  box-shadow: inset 0 -2px #ca5744,0 1px 3px #a85c3866;
+  color: #542313;
+}
+.scene-switch [data-current=true] { position: relative; background: #fff9eb }
+.scene-switch [data-current=true]::after {
+  content: ''; position: absolute; bottom: -1px; left: 50%; translate: -50% 0;
+  width: 6px; height: 6px; border-radius: 50%; background: var(--coral); box-shadow: 0 0 0 1px #fff5df;
+}
+.weather-note {
+  display: flex; justify-content: center; align-items: center; gap: .25em 1em; flex-wrap: wrap;
+  padding: 12px 10px 4px; text-align: center; color: var(--brown); font: 500 13px/1.5 system-ui,sans-serif;
+}
+.weather-note span:first-child { font: 800 14px/1.5 var(--serif) }
+.weather-note a { text-decoration: underline; text-underline-offset: 2px }
 .scene-switch svg { width: 100%; display: block }
 @media (min-width: 901px) {
   .masthead { gap: 1vw; padding-inline: 1.2vw }
@@ -37,7 +57,15 @@
   .masthead .brand { font-size: 5.15vw }
   .masthead .logo-bear { width: 15vw; height: 12vw }
   .masthead .menu-toggle { width: 9vw; font-size: 24px }
-  .masthead .scene-switch button { width: min(9vw,39px) }
+  .masthead .scene-switch button:not(.scene-auto) { width: min(8.6vw,39px) }
+  .scene-switch .scene-auto { padding-inline: .46em }
+  .map-toolbar button:not(.scene-auto) { width: min(11vw,40px) }
+}
+@media (max-width: 370px) {
+  .masthead .brand { font-size: 4.9vw }
+  .masthead .logo-bear { width: 13vw }
+  .masthead .scene-switch { margin-right: 0 }
+  .map-toolbar { padding-inline: 2vw; font-size: 14px }
 }
 .manman { position: absolute; pointer-events: none; filter: drop-shadow(0 3px 2px #46231d40) }
 @media (min-width: 901px) and (min-aspect-ratio: 10/11) {
@@ -57,6 +85,8 @@
 [data-scene=night] .decor, [data-scene=rain] .decor { filter: brightness(.82) }
 :is([data-scene=night],[data-scene=rain]) :is(.butterfly,.gull,.petals) { display: none }
 [data-scene=rain] .lantern { display: none }
+.map-stage[data-wet-night=true] { --water: #283465; --light: brightness(.73) saturate(.8) drop-shadow(0 1px 4px #ffc67288) }
+[data-wet-night=true] .map-hint { color: #fff3db }
 [data-scene=night] .manman::after {
   content: ''; position: absolute; inset: 28% 56% 22% -27%;
   background: radial-gradient(circle,#ffef91b0,transparent 65%); animation: shimmer 2s linear alternate infinite;
