@@ -1,0 +1,268 @@
+.map-stage {
+  container-type: size;
+  --edge: clamp(24px, 2.2vw, 46px);
+  position: relative;
+  isolation: isolate;
+  height: calc(100svh - var(--header));
+  min-height: max(565px, 43vw);
+  max-height: 77vw;
+  background: #bceaff;
+  overflow: hidden;
+  box-shadow: 0 5px 16px #633b1e27;
+}
+.map-stage.expanded { height: 100svh; max-height: none }
+.viewport, .world, .base, .decor { position: absolute; inset: 0; width: 100%; height: 100% }
+.viewport { overflow: hidden; touch-action: pan-y; user-select: none }
+.expanded .viewport, .viewport[data-zoomed=true] { touch-action: none }
+.viewport[data-zoomed=true] { cursor: grab }
+.world { transition: transform .38s ease-out }
+.world.dragging { cursor: grabbing; transition: none }
+.decor, .base { pointer-events: none }
+.decor img { position: absolute }
+.cloud { animation: drift 14s ease-in-out infinite alternate; width: 26% }
+.cloud.west { left: -14%; top: 54% }
+.cloud.east { right: -8%; top: 72% }
+.cloud.north { right: -11%; top: 8%; width: 21% }
+.boat { width: 5%; animation: bob 3.7s ease-in-out infinite alternate }
+.boat-b { left: 79%; top: 73% }
+.butterfly { width: 3.4%; left: 15%; top: 74%; animation: flutter 6s ease-in-out infinite }
+.gull { width: 6%; left: 61%; top: 2%; animation: drift 7s ease-in-out infinite alternate-reverse }
+.steam { width: 6%; left: 44%; top: 5%; animation: rise 5s ease-out infinite }
+.train { width: 10.5%; height: 13%; left: 39%; top: 48.7%; rotate: 14deg; animation: rail 14s ease-in-out infinite alternate }
+.tourist { width: 2.8%; left: 53.8%; top: 72% }
+.walkers { width: 4%; left: 28%; top: 61% }
+.lantern { width: 3.5%; animation: rise 8s ease-out infinite; filter: drop-shadow(0 0 6px #ffc343) }
+.fly-0 { left: 72%; top: 29% }
+.fly-1 { left: 74%; top: 27%; animation-delay: -4.3s }
+.fly-2 { left: 70%; top: 32%; animation-delay: -2s; width: 2.3% }
+.glint { left: 71%; top: 82%; width: 7%; animation: shimmer 3s ease-in-out infinite alternate }
+.petals { left: 10%; top: 40%; width: 6%; animation: drift 8s ease-in-out infinite alternate }
+@keyframes drift { to { transform: translate(22%,-7%) } }
+@keyframes bob { to { transform: translate(5%,6%) rotate(5deg) } }
+@keyframes shimmer { to { opacity: .35 } }
+@keyframes rail { from { translate: 10% -3% } to { translate: -55% 8% } }
+@keyframes flutter { 35% { transform: translate(90%,-30%) rotate(25deg) } 68% { transform: translate(30%,-64%) rotate(-20deg) } }
+@keyframes rise {
+  from { transform: translate(0,15%) scale(.8); opacity: 0 }
+  24%, 62% { opacity: 1 }
+  to { transform: translate(22%,-95%); opacity: 0 }
+}
+.landmark {
+  position: absolute;
+  transform: translate(-50%,-100%);
+  transform-origin: center bottom;
+  border-radius: 40%;
+}
+.building { width: 100%; height: 100%; position: relative; transition: transform .25s; transform-origin: center 80% }
+.taipei-101 .building { height: 156%; width: 125%; max-width: none; top: -51%; left: -12.5%; pointer-events: none }
+.taipei-101::after { content: ''; position: absolute; inset: -46% 38% 0 }
+.landmark:focus-visible, .landmark:hover { z-index: 2 }
+.landmark:is(:hover,:focus-visible) .building { transform: translateY(-3%) scale(1.065) }
+.landmark[aria-pressed=true]::before {
+  content: '';
+  position: absolute;
+  inset: 45% -3% 8%;
+  border-radius: 50%;
+  border: clamp(2px,.18vw,4px) solid #fffddc;
+  box-shadow: 0 0 4px 2px #ffb600, inset 0 0 4px 2px #ffb600, 0 0 22px 5px #ffdf2a, inset 0 0 25px #ffb700;
+  animation: gleam 2s ease-in-out infinite alternate;
+}
+.landmark[aria-pressed=true] .building { filter: drop-shadow(0 0 6px #ffe058) }
+@keyframes gleam { to { transform: scale(1.055); filter: brightness(1.25) } }
+.placard {
+  position: absolute;
+  width: max-content;
+  left: 91%;
+  top: 40%;
+  font-size: clamp(17px, 1.6vw, 34px);
+  white-space: nowrap;
+  line-height: 1.3;
+  padding: .25em .85em .32em;
+  rotate: -3deg;
+  filter: drop-shadow(0 2px 1px #623a2280);
+  display: none;
+}
+.placard::before {
+  content: '';
+  position: absolute;
+  inset: -.3em -.3em -1.22em;
+  z-index: -1;
+  background: url('/art/signpost.webp') 56% 51% / 122% 177% no-repeat;
+}
+.tamsui .placard { top: 29%; left: 85% }
+.taipei-101 .placard { left: 69%; top: 37% }
+.wulai .placard { top: 28%; left: 85% }
+.jiufen .placard { left: auto; right: 90% }
+.beitou .placard { left: 99% }
+.maokong .placard { top: 64%; left: 79% }
+.placard.fixed, .expanded .placard, .landmark:is(:hover,:focus-visible) .placard { display: block }
+.map-search, .preview, .random, .map-mode, .zoom, .reset { position: absolute; z-index: 3 }
+.map-search { left: var(--edge); top: 3.9%; width: clamp(322px, 26.7vw, 520px); z-index: 5 }
+.search-bar, .zoom, .reset {
+  border: 2px solid #e2b486;
+  box-shadow: inset 0 0 0 3px #fffdf3,inset 0 -5px 10px #ffc98895, 0 3px #cb8959, var(--shadow);
+  border-radius: 100px;
+}
+.search-bar {
+  display: flex; align-items: center; gap: 1em;
+  padding: .25em .56em .28em 1em;
+  font-size: clamp(16px, 1.38vw, 28px);
+}
+.search-bar:focus-within { outline: 2px solid #cb6244 }
+.search-bar input { flex: 1; min-width: 0; outline: none }
+.search-bar input::placeholder { color: #694332; opacity: 1 }
+.search-bar button { padding: 0; width: 1.8em; height: 1.4em; color: white; font: bold 1.3em/1 sans-serif; text-shadow: 0 1px 2px #932c13; box-shadow: 0 2px #ba463e, inset 0 2px #ffc1a1 }
+.magnifier { position: relative; width: 1.18em; height: 1.18em; border: .16em solid #7e4629; border-radius: 50%; translate: 0 -.11em }
+.magnifier::after { content: ''; position: absolute; width: .64em; height: .18em; background: #7e4629; top: 105%; left: 78%; rotate: 45deg; border-radius: 4px }
+.suggestions { padding: .45em; border-radius: 20px; box-shadow: var(--shadow); margin-top: 9px; max-height: 47vh; overflow: auto; border: 1px solid #e2b486 }
+.suggestions button { display: flex; align-items: center; gap: .75em; padding: .3em .65em; border-radius: 14px; width: 100% }
+.suggestions button[aria-selected=true] { background: #ffdebd }
+.suggestions img { width: 44px; height: 44px; object-fit: contain }
+.suggestions small { margin-left: auto; color: #784632 }
+.suggestions p { padding: 1em }
+.preview {
+  display: flex;
+  gap: .7em;
+  align-items: stretch;
+  padding: .73em;
+  font-size: clamp(16px, 1.38vw, 22px);
+  border-radius: 1em .9em 1em .8em;
+  filter: drop-shadow(0 4px 4px #6d381e60);
+  border: 1px solid #e2bc94;
+}
+.preview::before { width: 22%; left: 10%; top: -.36em; height: 1.05em; background-size: 9px 9px, auto }
+.preview::after {
+  content: '';
+  position: absolute;
+  left: var(--tip);
+  top: calc(100% - 1px);
+  translate: -50%;
+  background: var(--paper);
+  width: 1.5em;
+  height: 1.45em;
+  clip-path: polygon(0 0,100% 0,55% 100%);
+}
+.preview.below::after { top: auto; bottom: calc(100% - 1px); rotate: 180deg }
+.preview-pic { width: 45%; position: relative; border-radius: .58em; overflow: hidden }
+.preview-pic img { position: absolute; inset: 0; transition: scale .3s }
+.preview-pic:hover img { scale: 1.06 }
+.preview-info { flex: 1; padding: .25em 0; display: grid; gap: .25em }
+.preview-title, .preview-info small { display: flex; align-items: center; white-space: nowrap }
+.preview-title { justify-content: space-between }
+.preview-title h2 { font-size: 1.51em; line-height: 1.28 }
+.preview-title h2.long { font-size: 1.18em }
+.preview-info small { font-size: .89em; gap: .15em }
+.preview-info small img { width: 1.25em; height: 1.25em }
+.preview-title .favorite { font-size: 1.8em; width: 1.1em; height: 1.1em; background: none }
+.view-place { gap: .38em; margin: .25em .25em .15em; padding: .2em .4em; font-size: 1.02em; color: white; text-shadow: 0 1px 2px #9e3622; box-shadow: inset 0 2px #ffb59b,0 2px #b84537,0 3px 4px #77331252 }
+.view-place span { font: bold 1.2em/1 sans-serif }
+.random {
+  left: 1.9%; bottom: 3%;
+  width: 16vw; height: 7.6vw;
+  min-width: 170px; min-height: 81px;
+  background: url('/art/signpost.webp') 56% 52% / 119% 182% no-repeat;
+  filter: drop-shadow(0 3px 2px #63381b59);
+  font-size: clamp(19px,1.78vw,38px);
+  transition: rotate .2s;
+}
+.random:hover { rotate: -4deg }
+.random span { display: flex; justify-content: center; align-items: center; position: absolute; top: 10%; width: 100%; height: 56%; gap: .16em }
+.random span img { width: 1.85em; rotate: -15deg; transition: rotate .4s }
+.random:hover span img { rotate: 35deg }
+.flowers { position: absolute; width: 33%; bottom: -6%; left: -7% }
+.map-mode {
+  bottom: 3.6%; left: 50%;
+  transform: translateX(-50%);
+  min-width: 11.5em;
+  padding: .13em 1em;
+  font-size: clamp(22px, 2.15vw, 40px);
+  gap: .32em;
+  letter-spacing: .05em;
+  background: url('./grain.svg'), linear-gradient(#ffb29f, #ff9285 88%, #f57469);
+  box-shadow: inset 0 3px 2px #ffdfc6, inset 0 -4px 4px #d9444360, 0 .2em #e26860,0 .25em #a94436,0 .32em .33em #6620086b;
+  white-space: nowrap;
+}
+.map-mode::after { content: ''; position: absolute; inset: .16em; border-radius: 10em; border: 2px dashed #fff4df; pointer-events: none }
+.map-mode img { width: 2.35em; rotate: -6deg }
+.zoom { right: var(--edge); bottom: 5%; padding: .24em .22em; font: bold clamp(31px,3vw,55px)/1 sans-serif }
+.zoom button { display: block; width: 1.1em; height: 1.16em; color: #673417 }
+.zoom button + button { border-top: 2px solid #d69a61 }
+.zoom button:enabled:hover { color: #d94535 }
+.reset { right: var(--edge); bottom: calc(5% + clamp(102px,9.4vw,170px)); font-size: 16px; padding: .4em .65em }
+.map-hint, .spot-list { display: none }
+@media (min-width: 901px) {
+  .preview.featured { font-size: clamp(15px, min(2.4cqh, 1.42vw), 22px); padding: .62em }
+  .preview.featured::after { height: 1.32em }
+}
+@media (max-width: 900px), (max-aspect-ratio: 10/11) {
+  .map-stage {
+    --edge: 4vw;
+    --controls: 90px;
+    --post: 149px;
+    --bar: 77px;
+    --scene: min(81vw, 68svh);
+    height: calc(var(--bar) + var(--scene) + var(--post) + var(--controls));
+    min-height: 0; max-height: none;
+    background: url('/art/map-base.webp') center top / 100% 100%;
+  }
+  .map-stage::before { content: ''; position: absolute; inset: 0; backdrop-filter: blur(15px); background: #b5e7ffdc }
+  .map-stage.expanded {
+    --scene: clamp(min(70vw, 60svh), calc(100svh - var(--bar) - var(--post) - var(--controls)), 98vw);
+    height: max(100svh, calc(var(--bar) + var(--scene) + var(--post) + var(--controls)));
+  }
+  .viewport { top: var(--bar); height: var(--scene); mask-image: linear-gradient(transparent,#000 5% 97%,transparent) }
+  .map-search { width: min(75%,435px); top: 21px }
+  .search-bar { gap: .75em; padding: .32em .38em .4em .7em }
+  .search-bar input { font-size: 16px }
+  .preview {
+    inset: calc(var(--bar) + var(--scene) + 7px) auto auto 50% !important;
+    width: min(92%, 385px) !important;
+    transform: translateX(-50%); font-size: 16px;
+  }
+  .preview::after { display: none }
+  .map-hint { display: flex; align-items: center; justify-content: center; position: absolute; inset-inline: 0; top: calc(var(--bar) + var(--scene) + 7px); height: 130px; line-height: 2 }
+  .map-hint img { width: 86px }
+  .expanded { --post: 214px }
+  .spot-list {
+    position: absolute;
+    top: calc(var(--bar) + var(--scene) + 155px);
+    bottom: var(--controls);
+    inset-inline: 0;
+    padding: 0 var(--edge);
+    display: flex;
+    align-content: center;
+    align-items: center;
+    gap: 9px;
+    overflow-x: auto;
+  }
+  .spot-list button { border: 1px solid #d29a72; border-radius: 2em; padding: 9px 15px; white-space: nowrap; box-shadow: 0 2px 2px #88381138 }
+  .spot-list button[aria-pressed=true] { background: #ffb29c }
+  .map-mode { left: auto; right: var(--edge); transform: none; font-size: clamp(16px,4.35vw,23px); bottom: 24px; min-width: 0; padding: .26em .98em }
+  .random { min-width: 0; min-height: 0; width: min(40vw,190px); height: min(19vw,90px); left: 3%; bottom: 9px; font-size: clamp(15px,4.25vw,22px) }
+  .zoom { display: flex; font-size: 27px; top: 21px; bottom: auto; right: 3%; padding: 4px; height: 45px; align-items: center }
+  .zoom button { width: 1.28em }
+  .zoom button + button { border: 0; border-left: 1px solid #d69a61 }
+  .reset { bottom: auto; top: 78px; font-size: 14px }
+  .placard { font-size: clamp(11px,2.2vw,15px) }
+  .taipei-101 .building { width: 138%; left: -19% }
+}
+@media (max-width: 480px) and (min-height: 790px) {
+  .expanded { --post: 284px }
+  .spot-list { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px 5px }
+  .spot-list button { font-size: clamp(12px,3.3vw,15px); padding: 10px 0 }
+}
+@media (max-width: 480px) {
+  .map-search { width: calc(93% - 91px) }
+  .search-bar { gap: 10px; padding-left: 12px }
+  .search-bar button { width: 1.5em }
+  .magnifier { font-size: 13px }
+  .suggestions { width: 92vw }
+  .preview { font-size: clamp(14px,4vw,16px) }
+  .map-mode { min-height: 48px; padding: .25em .73em }
+}
+@media (max-width: 380px) {
+  .search-bar input::placeholder { font-size: 14px }
+  .magnifier { display: none }
+  .map-mode { font-size: 14px }
+  .random { font-size: 14px }
+}
