@@ -1,7 +1,4 @@
-// 台北捷運路線與車站資料
-// 資料來源：臺北大眾捷運股份有限公司（data.taipei 開放資料，2026-09 更新）
-// 路線色彩：data.taipei 路線車站資料集
-
+// 路線、站名及轉乘查核紀錄見 docs/捷運查核.md。
 export const lines = [
   {
     id: 'BR', name: '文湖線', english: 'Wenhu Line', color: '#b57a25',
@@ -115,7 +112,7 @@ export const lines = [
       { code: 'O21', name: '迴龍' },
     ],
     branch: {
-      name: '大橋頭支線',
+      name: '大橋頭分岔・往蘆洲',
       stations: [
         { code: 'O50', name: '三重國小' },
         { code: 'O51', name: '三和國中' },
@@ -154,6 +151,42 @@ export const lines = [
     ],
   },
   {
+    id: 'Y', name: '環狀線', english: 'Circular Line', color: '#ffda25',
+    stations: [
+      { code: 'Y07', name: '大坪林' },
+      { code: 'Y08', name: '十四張' },
+      { code: 'Y09', name: '秀朗橋' },
+      { code: 'Y10', name: '景平' },
+      { code: 'Y11', name: '景安' },
+      { code: 'Y12', name: '中和' },
+      { code: 'Y13', name: '橋和' },
+      { code: 'Y14', name: '中原' },
+      { code: 'Y15', name: '板新' },
+      { code: 'Y16', name: '板橋' },
+      { code: 'Y17', name: '新埔民生' },
+      { code: 'Y18', name: '頭前庄' },
+      { code: 'Y19', name: '幸福' },
+      { code: 'Y20', name: '新北產業園區' },
+    ],
+  },
+  {
+    id: 'LB', name: '三鶯線', english: 'Sanying Line', color: '#70c9df',
+    stations: [
+      { code: 'LB01', name: '頂埔' },
+      { code: 'LB02', name: '媽祖田' },
+      { code: 'LB03', name: '長壽山' },
+      { code: 'LB04', name: '橫溪' },
+      { code: 'LB05', name: '龍埔' },
+      { code: 'LB06', name: '三峽' },
+      { code: 'LB07', name: '臺北大學' },
+      { code: 'LB08', name: '鶯歌車站' },
+      { code: 'LB09', name: '陶瓷老街' },
+      { code: 'LB10', name: '國華' },
+      { code: 'LB11', name: '永吉公園' },
+      { code: 'LB12', name: '鶯桃福德' },
+    ],
+  },
+  {
     id: 'R-3', name: '新北投支線', english: 'Xinbeitou Branch Line', color: '#ef9298',
     stations: [
       { code: 'R22', name: '北投' },
@@ -169,17 +202,6 @@ export const lines = [
   },
 ]
 
-// 地標與捷運站的對應
-// 根據 travel.js 中每個地標的 station 欄位，匹配所屬捷運線與車站
-export const landmarkStations = {
-  tamsui: { line: 'R', station: 'R28' },
-  beitou: { line: 'R-3', station: 'R22A' },
-  maokong: { line: 'BR', station: 'BR01' },
-  'taipei-101': { line: 'R', station: 'R03' },
-  'memorial-hall': { line: 'R', station: 'R08' },
-  wulai: { line: 'G', station: 'G01' },
-}
-
 // 取得某條路線的所有車站（含支線）
 export function getLineStations(lineId) {
   const line = lines.find(l => l.id === lineId)
@@ -189,9 +211,16 @@ export function getLineStations(lineId) {
     : line.stations
 }
 
-// 取得某車站在所有路線中的出現（轉乘站）
-export function getStationLines(stationName) {
-  return lines
-    .filter(line => getLineStations(line.id).some(s => s.name === stationName))
-    .map(line => ({ id: line.id, name: line.name, color: line.color }))
+// 同一站的不同路線以站名共用資料。新埔、新埔民生是兩站，須步行換乘。
+export const allStations = lines.flatMap(line =>
+  getLineStations(line.id).map(station => ({ ...station, line })))
+
+export function transfersAt(station) {
+  const outside = { 新埔: '新埔民生', 新埔民生: '新埔' }
+  return allStations.filter(s => s.line.id !== station.line.id &&
+    (s.name === station.name || s.name === outside[station.name]))
+}
+
+export function metroPath(station) {
+  return '/metro?line=' + station.line.id + '&station=' + station.code
 }

@@ -4,7 +4,8 @@ import { foodById, foodByPlace, foods } from './food'
 import { byId, matchesSearch, places, reviewedOn, searchPlaces, themes } from './travel'
 import { art, Favorite, Picture, PlacePicture, useTravel } from './ui'
 import { StampButton } from './Passport'
-import { landmarkStations } from './metro-lines'
+import { allStations, metroPath } from './metro-lines'
+import { stationForPlace } from './metro-trips'
 import './guide.css'
 
 const cities = ['臺北市', '新北市']
@@ -174,9 +175,13 @@ export function Food() {
 
 function GuideDetail({ area, title, intro, parent, backLabel, illustration, actions, children }) {
   const { state } = useLocation()
+  const from = state?.metroFrom
+  const station = from && allStations.find(s => s.code === from.code && s.line.id === from.line)
   const listLink = state?.returnSearch ? parent + '?' + state.returnSearch : parent
   return <article className="wrap page guide-page guide-detail">
-    <Link className="inline-link guide-back" to={listLink}>← {backLabel}</Link>
+    <Link className="inline-link guide-back" to={station ? metroPath(station) : listLink}>
+      ← {station ? '捷運線探索・' + station.name : backLabel}
+    </Link>
     <header className="guide-detail-heading">
       <p>{area}</p>
       <h1>{title}</h1>
@@ -214,11 +219,12 @@ function GuideFacts({ items }) {
 function AttractionActions({ place }) {
   const { plan, toggle } = useTravel()
   const added = plan.ids.includes(place.id)
-  const metro = landmarkStations[place.id]
+  const { state } = useLocation()
+  const metro = stationForPlace(place.id, state?.metroFrom)
   return <div className="actions guide-actions">
     <StampButton place={place} />
     <a className="peach" href={googleMaps(place, true)} target="_blank" rel="noopener noreferrer">Google 地圖導航 ↗</a>
-    {metro && <Link className="outline" to={'/metro?line=' + metro.line}>捷運線探索</Link>}
+    {metro && <Link className="outline" to={metroPath(metro)}>捷運線探索・{metro.name}</Link>}
     <button className="outline" aria-pressed={added} onClick={() => toggle('plan', place)}>
       {added ? '移出行程' : '加入行程'}
     </button>
