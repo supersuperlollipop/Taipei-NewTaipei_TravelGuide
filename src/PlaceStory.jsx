@@ -3,7 +3,6 @@ import { Link, useLocation } from 'react-router-dom'
 import { metroPath } from './metro-lines'
 import { stationForPlace, tripsAt } from './metro-trips'
 import { StampButton } from './Passport'
-import { stampArt } from './passport-data'
 import { placePhotos } from './place-photos'
 import { Picture, useTravel } from './ui'
 import './place-story.css'
@@ -15,8 +14,6 @@ const focus = {
   'astronomy-museum': '22% 55%', fugui: '65% 70%', 'dadaocheng-wharf': '70% 65%',
 }
 
-const modes = [['art', '童話插畫'], ['compare', '左右對照'], ['photo', '真實照片']]
-
 function Credit({ place }) {
   const photo = placePhotos[place.id]
   return <div className="story-credit">
@@ -27,69 +24,75 @@ function Credit({ place }) {
   </div>
 }
 
-function StoryViewer({ place, back }) {
-  const [mode, setMode] = useState('art')
-  const [split, setSplit] = useState(53)
-  const [status, setStatus] = useState('idle')
+function Album({ place }) {
+  const [index, setIndex] = useState(0)
+  const [status, setStatus] = useState('loading')
+  const [attempt, setAttempt] = useState(0)
   const dialog = useRef(null)
+  const start = useRef(null)
+  const dragged = useRef(false)
   const photo = placePhotos[place.id]
   const src = '/photos/' + place.id + '.webp'
   const art = place.id === 'jiufen' ? 'story/jiufen' : place.view || 'journey/' + place.id
-  const comparing = mode === 'compare'
-  const showPhoto = mode !== 'art' && status === 'ready'
   const label = place.name + '童話插畫'
+  const caption = index ? '真實照片' : '童話插畫'
 
-  function select(next) {
-    setMode(next)
-    if (next !== 'art' && status !== 'ready') setStatus('loading')
+  function begin(event) {
+    if (!event.isPrimary || event.button !== 0) return
+    dragged.current = false
+    start.current = event.clientX
+    event.currentTarget.setPointerCapture(event.pointerId)
+  }
+  function end(event) {
+    if (!event.isPrimary || start.current === null) return
+    const dx = event.clientX - start.current
+    start.current = null
+    dragged.current = Math.abs(dx) > 10
+    if (Math.abs(dx) > 32) setIndex(dx < 0 ? 1 : 0)
+  }
+  function retry() {
+    setStatus('loading')
+    setAttempt(attempt + 1)
   }
 
-  return <>
-    <header className="story-header story-width">
-      <div className="story-title">
-        <Picture name="story/lanterns" />
-        <h1>{place.name}</h1>
-        <div>{back}<p>{place.area}</p></div>
-      </div>
-      <div className="story-modes" role="group" aria-label="景點圖片模式">
-        {modes.map(([id, text]) => <button key={id} aria-pressed={mode === id}
-          onClick={() => select(id)}>{text}</button>)}
-      </div>
-    </header>
-    <div className="story-view" data-side-by-side={showPhoto && comparing && place.id !== 'jiufen'}
-      style={{ '--split': split + '%' }}>
-      <Picture name={art} className="story-image" alt={label} aria-hidden={showPhoto && !comparing} fetchPriority="high" />
-      {status !== 'idle' && status !== 'error' &&
-        <img src={src} className="story-image story-photo" alt={photo.alt} hidden={!showPhoto}
-          style={{ objectPosition: focus[place.id], clipPath: comparing && place.id === 'jiufen' ? 'inset(0 0 0 var(--split))' : undefined }}
-          onLoad={() => setStatus('ready')} onError={() => setStatus('error')} draggable="false" />}
-      {showPhoto && comparing && <>
-        <span className="story-tag">童話插畫</span>
-        <span className="story-tag right">真實照片</span>
-        <input type="range" min="0" max="100" value={split}
-          aria-label="拖曳分隔線調整插畫與照片比例" aria-valuetext={'插畫 ' + split + '%，照片 ' + (100 - split) + '%'}
-          onChange={e => setSplit(e.target.valueAsNumber)} />
-        <div className="story-divider" aria-hidden="true"><span>‹ ›</span></div>
-      </>}
-      <button className="story-expand" onClick={() => dialog.current.showModal()}>
-        <span aria-hidden="true">⤢</span> 看完整{showPhoto ? '照片' : '插畫'}
+  return <section className="story-album" aria-label={place.name + '相簿'}
+    onKeyDown={e => {
+      if (e.key === 'ArrowLeft') setIndex(0)
+      if (e.key === 'ArrowRight') setIndex(1)
+    }}>
+    <div className="album-frame">
+      <button className="album-track" aria-label={index ? '切回童話插畫' : '查看真實照片'}
+        onPointerDown={begin} onPointerUp={end} onPointerCancel={() => { start.current = null }}
+        onClick={e => { if (!e.detail || !dragged.current) setIndex(1 - index) }}>
+        <span style={{ transform: 'translateX(-' + index * 100 + '%)' }}>
+          <Picture name={art} alt={label} aria-hidden={index === 1} fetchPriority="high" />
+          <img key={attempt} src={src} alt={photo.alt} draggable="false" aria-hidden={index === 0}
+            style={{ objectPosition: focus[place.id] }} onLoad={() => setStatus('ready')} onError={() => setStatus('error')} />
+        </span>
       </button>
-      {mode !== 'art' && status === 'loading' && <p role="status">照片載入中…</p>}
+      {index === 1 && status !== 'ready' && <div className="album-error" role="status">
+        {status === 'loading' ? '照片載入中…' : <>
+          照片暫時無法顯示
+          <button className="inline-link" onClick={retry}>重新載入</button>
+          <a className="inline-link" href={photo.source} target="_blank" rel="noreferrer">查看原始照片 ↗</a>
+        </>}
+      </div>}
+      <button className="album-arrow prev" aria-label="上一張" disabled={!index} onClick={() => setIndex(0)}>‹</button>
+      <button className="album-arrow next" aria-label="下一張" disabled={!!index} onClick={() => setIndex(1)}>›</button>
+      {(!index || status === 'ready') && <button className="album-expand" aria-label={'放大' + caption}
+        onClick={() => dialog.current.showModal()}>⤢</button>}
     </div>
-    {mode !== 'art' && status === 'error' && <p className="story-error" role="alert">
-      照片暫時無法顯示，目前是童話插畫。<button onClick={() => select(mode)}>重新載入</button>
-      <a href={photo.source} target="_blank" rel="noreferrer">查看原始照片 ↗</a>
-    </p>}
-    <dialog className="story-dialog" ref={dialog} aria-label={showPhoto ? photo.alt : label}
+    <div className="album-tabs">
+      {['童話插畫', '真實照片'].map((name, i) => <button key={name} aria-pressed={index === i}
+        onClick={() => setIndex(i)}>{name}</button>)}
+    </div>
+    <dialog className="story-dialog" ref={dialog} aria-label={index ? photo.alt : label}
       onClick={e => { if (e.target === dialog.current) dialog.current.close() }}>
       <form method="dialog"><button>關閉 ×</button></form>
-      {showPhoto ? <>
-        <img src={src} alt={photo.alt} />
-        <p>{photo.alt}</p>
-        <Credit place={place} />
-      </> : <Picture name={art} alt={label} />}
+      {index ? <><img src={src} alt={photo.alt} /><p>{photo.alt}</p><Credit place={place} /></>
+        : <Picture name={art} alt={label} />}
     </dialog>
-  </>
+  </section>
 }
 
 function Notebook({ place, address, directions }) {
@@ -100,7 +103,7 @@ function Notebook({ place, address, directions }) {
   const metro = stationForPlace(place.id, state?.metroFrom)
   const transfer = metro && tripsAt(metro).find(trip => trip.id === place.id)
   return <section className="story-notes">
-    <h2><Picture name="story/note" />{place.id === 'jiufen' ? '山城散步筆記' : '漫漫旅行筆記'}</h2>
+    <h2 className="sr-only">旅行筆記</h2>
     <p>{place.intro}</p>
     {place.notice && (!place.noticeUntil || Date.now() < Date.parse(place.noticeUntil + 'T23:59:59.999+08:00')) &&
       <p className="story-alert">{place.notice}</p>}
@@ -119,19 +122,9 @@ function Notebook({ place, address, directions }) {
       <button aria-label={'收藏' + place.name} aria-pressed={saved} onClick={() => toggle('favorites', place)}>
         <span aria-hidden="true">{saved ? '♥' : '♡'}</span>{saved ? '已收藏' : '收藏'}
       </button>
+      <StampButton place={place} compact />
       {added && <Link className="inline-link" to="/planner">查看行程 →</Link>}
     </div>
-  </section>
-}
-
-function PassportCard({ place }) {
-  return <section className="story-card">
-    <h2>旅行護照</h2>
-    <div>
-      <Picture className="story-stamp" name={place.id === 'jiufen' ? 'story/seal' : stampArt(place)} />
-      <Picture name="story/bear" />
-    </div>
-    <StampButton place={place} />
   </section>
 }
 
@@ -139,33 +132,28 @@ function Walk({ place }) {
   const jiufen = place.id === 'jiufen'
   const steps = jiufen ? ['基山街吃芋圓', '豎崎路拍燈籠', '茶樓看山海'] : place.stops
   return <section className="story-walk">
-    <h2>{jiufen ? '跟著漫漫逛九份' : '跟著漫漫走一趟'}</h2>
-    {jiufen && <Picture name="story/stops" loading="lazy" />}
+    <h2><Picture name="story/note" />散步路線</h2>
     <ol>{steps.map((stop, i) => <li key={stop}>
-      {!jiufen && <Picture name={['passport/compass', 'camera', 'notebook'][i]} loading="lazy" />}
       <div><span>{i + 1}</span>{stop}</div>
     </li>)}</ol>
   </section>
 }
 
 export function PlaceStory({ place, back, address, directions, children }) {
-  return <article className="place-story">
-    <StoryViewer place={place} back={back} />
-    <div className="story-width">
-      <div className="story-spread">
-        <Notebook place={place} address={address} directions={directions} />
-        <PassportCard place={place} />
-      </div>
-      <Walk place={place} />
-      <details className="story-info">
-        <summary>開放時間、費用與旅行提醒{React.Children.toArray(children).length > 1 && '・順路美食'}</summary>
-        <div>{children}</div>
-      </details>
+  return <article className="place-story wrap">
+    <header className="story-header">
+      {back}
+      <div><h1>{place.name}</h1><p>{place.area}・{place.type}</p></div>
+    </header>
+    <div className="story-spread">
+      <Album place={place} />
+      <Notebook place={place} address={address} directions={directions} />
     </div>
-    <div className="story-coast">
-      <Picture name="story/coast" loading="lazy" />
-      <button aria-label="回到頁首" onClick={() => window.scrollTo(0, 0)} />
-    </div>
+    <Walk place={place} />
+    <details className="story-info">
+      <summary>開放時間、費用與旅行提醒{React.Children.toArray(children).length > 1 && '・順路美食'}</summary>
+      <div>{children}</div>
+    </details>
     <Credit place={place} />
   </article>
 }

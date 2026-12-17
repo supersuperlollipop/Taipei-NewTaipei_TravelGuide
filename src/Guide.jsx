@@ -111,7 +111,7 @@ export function Attractions() {
   return <section className="wrap page guide-page">
     <GuideTitle icon="binoculars" title="探索景點">從山城老街走到城市地標，找一站開始雙北散步。</GuideTitle>
     <GuideFilters query={query} setQuery={value => change('q', value)} queryLabel="搜尋景點"
-      placeholder="景點、地址、美食或車站">
+      placeholder="名稱或地點">
       <FilterSelect title="城市" value={city} onChange={value => change('city', value)} all="雙北全區" options={cities} />
       <FilterSelect title="行政區" value={district} onChange={value => change('district', value)} all="全部行政區" options={districts} />
       <FilterSelect title="景點類型" value={type} onChange={value => change('type', value)} all="全部類型" options={types} />

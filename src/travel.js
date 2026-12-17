@@ -114,13 +114,6 @@ export const places = [
   ...additionalPlaces.map(place => ({ ...place, view: 'spots/' + place.id })),
 ]
 
-export const stories = [
-  { id: 'jiufen', title: '九份山城，等燈亮起', time: '午後到入夜' },
-  { id: 'tamsui', title: '沿著淡水河追夕陽', time: '傍晚半日' },
-  { id: 'beitou', title: '走進北投的溫泉霧裡', time: '悠閒半日' },
-  { id: 'maokong', title: '搭纜車去貓空喝茶', time: '午後半日' },
-]
-
 export const byId = Object.fromEntries(places.map(place => [place.id, place]))
 
 const normalize = text => text.toLowerCase().replaceAll('台', '臺').replace(/[\s／/・，、-]+/g, '')

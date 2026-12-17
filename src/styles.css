@@ -98,7 +98,7 @@ nav a.active span::after {
 }
 .menu-toggle, .scrim { display: none }
 .wrap { width: min(90%, 1260px); margin: auto }
-.themes, .journal, .page { padding-top: clamp(50px, 5vw, 88px) }
+.themes, .page { padding-top: clamp(50px, 5vw, 88px) }
 .heading { display: flex; align-items: center; gap: .55em; justify-content: center; font-size: clamp(26px, 2.4vw, 40px); letter-spacing: .07em; margin-bottom: 1.25em }
 .heading::before, .heading::after { content: ''; width: 1.25em; aspect-ratio: 1; background: url('/art/blossom.webp') center / contain no-repeat; rotate: -22deg }
 .heading::after { rotate: 30deg }
@@ -113,7 +113,6 @@ nav a.active span::after {
   background: url('/art/signpost.webp') 57% 43% / 124% 420% no-repeat;
   filter: drop-shadow(0 3px 2px #ac71374a);
 }
-.journal { padding-bottom: 50px }
 .grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 30px 22px }
 .postcard, .photo, .planner li {
   position: relative;
@@ -134,8 +133,6 @@ img.cutout { object-fit: contain !important; background: radial-gradient(#fff8e8
 .postcard :is(h2,h3) { font-size: clamp(18px,1.45vw,23px) }
 .postcard p, .detail p, .note, .empty p { font-family: 'Microsoft JhengHei', sans-serif; font-weight: 500; line-height: 1.85; margin-top: .6em; color: #71482e }
 .postcard .inline-link { display: inline-block; margin: 16px 4px 0 }
-.journal .postcard:nth-child(odd) { rotate: -1.7deg }
-.journal .postcard:nth-child(even) { rotate: 1.5deg }
 .taped::before, .preview::before {
   content: '';
   position: absolute;

@@ -206,6 +206,15 @@ function PageControls({ page, pages, turn }) {
   </div>
 }
 
+function StampPage({ list, side, active, counts, view, fresh, empty }) {
+  return <section aria-label={cities[side]} data-side={side}
+    className={'stamp-page' + (side === active ? ' current' : '')}>
+    <h2>{cities[side]} <small>{counts[side]} / {chapters[side].length}</small></h2>
+    {list.length ? list.map(place => <StampSlot key={place.id} place={place} fresh={fresh === place.id} view={view} />)
+      : <p>{empty}</p>}
+  </section>
+}
+
 export function PassportPage() {
   const navigate = useNavigate()
   const dialog = useRef(null)
@@ -219,6 +228,8 @@ export function PassportPage() {
   const { ids, temporary, arrival, wearing } = useContext(Passport)
   const { state } = useLocation()
   const initial = findStamp(arrival?.id) || state?.returnView
+  const [opening, setOpening] = useState(() => !initial && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [turning, setTurning] = useState(null)
   const [city, setCity] = useState(initial?.city || 0)
   const [page, setPage] = useState(initial?.page || 0)
   const [query, setQuery] = useState(initial?.query || '')
@@ -270,7 +281,21 @@ export function PassportPage() {
   const counts = chapters.map(list => list.filter(p => progress.includes(p.id)).length)
   const next = chapters[city].find(p => !ids.includes(p.id)) || chapters[1 - city].find(p => !ids.includes(p.id))
 
+  function flip(index) {
+    if (index < 0 || index >= totalPages || index === current) return
+    turn(index)
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setTurning({ previous: sections, direction: index > current ? 'next' : 'prev' })
+    }
+  }
+  function paperClick(event) {
+    if (event.target.closest('button,a')) return
+    const bounds = event.currentTarget.getBoundingClientRect()
+    flip(current + (event.clientX < bounds.left + bounds.width / 2 ? -1 : 1))
+  }
   function turn(index) {
+    setOpening(false)
+    setTurning(null)
     setPage(index)
     setFresh(null)
     setPressing(false)
@@ -282,7 +307,11 @@ export function PassportPage() {
   }
 
   return <dialog className={'passport-home' + (wearing('midnight') ? ' midnight' : '')} ref={dialog}
-    aria-label="旅行護照" onCancel={e => { if (e.target === dialog.current) { e.preventDefault(); close() } }}
+    aria-label="旅行護照" onKeyDown={event => {
+      if (overview || extras || reward) return
+      if (event.key === 'ArrowLeft') flip(current - 1)
+      if (event.key === 'ArrowRight') flip(current + 1)
+    }} onCancel={e => { if (e.target === dialog.current) { e.preventDefault(); close() } }}
     onClick={e => { if (e.target === dialog.current) close() }}>
     <svg width="0" height="0" aria-hidden="true" className="sketch-filter">
       <defs>
@@ -321,7 +350,11 @@ export function PassportPage() {
         <Recommendation next={next} view={view} />
         <Milestones count={count} show={setReward} />
       </div> : totalPages ? <>
-        <div ref={frame} className={overview ? 'stamp-overview' : 'passport-book'}>
+        <div ref={frame} className={overview ? 'stamp-overview' : 'passport-book'}
+          data-turn={turning?.direction} data-opening={opening} onClick={overview ? undefined : paperClick}>
+          {opening && <div className="passport-lid" aria-hidden="true" onAnimationEnd={() => setOpening(false)}>
+            <div className="lid-face"><Picture name={'passport/' + (wearing('midnight') ? 'midnight' : 'cover')} /></div>
+          </div>}
           {!overview && <>
             <Picture name={'passport/' + (wearing('captain') ? 'captain' : 'peek')} className="book-bear" />
             <div className="city-tabs" role="group" aria-label="選擇城市">
@@ -331,12 +364,19 @@ export function PassportPage() {
               </button>)}
             </div>
           </>}
-          {sections.map((list, i) => <section key={cities[i] + current} aria-label={cities[i]}
-            className={'stamp-page' + (i === active ? ' current' : '')}>
-            <h2>{cities[i]} <small>{counts[i]} / {chapters[i].length}</small></h2>
-            {list.length ? list.map(place => <StampSlot key={place.id} place={place} fresh={fresh === place.id} view={view} />)
-              : <p>{filtered[i].length ? '這一頁沒有其他章了' : '沒有符合條件的景點'}</p>}
-          </section>)}
+          {sections.map((list, i) => <StampPage key={cities[i] + current} list={list} side={i} active={active}
+            counts={counts} fresh={fresh} view={view} empty={filtered[i].length ? '這一頁沒有其他章了' : '沒有符合條件的景點'} />)}
+          {turning && <div key={current} className="previous-spread" inert aria-hidden="true"
+            onAnimationEnd={event => { if (event.target === event.currentTarget) setTurning(null) }}>
+            {turning.previous.map((list, i) => <StampPage key={cities[i]} list={list} side={i}
+              active={active} counts={counts} view={view} />)}
+          </div>}
+          {!overview && <>
+            <button className="page-edge left" disabled={!current} aria-label="點左側書頁翻回上一頁"
+              onClick={() => flip(current - 1)}>‹</button>
+            <button className="page-edge right" disabled={current + 1 === totalPages} aria-label="點右側書頁翻到下一頁"
+              onClick={() => flip(current + 1)}>›</button>
+          </>}
         </div>
       </> : <div className="folio-empty"><Picture name="puzzled" />
         <p>{filter === '未收集' && count === totals ? '全部收集完成！' : '這裡還沒有紀念章。'}</p>
@@ -347,7 +387,7 @@ export function PassportPage() {
             已收集 {count} / {totals}
             <span className="stamp-track"><span style={{ width: count / totals * 100 + '%' }} /></span>
           </div>
-          <PageControls page={current} pages={totalPages} turn={turn} />
+          <PageControls page={current} pages={totalPages} turn={flip} />
         </div>
         <div className="folio-options">
           <button className="folio-button" onClick={() => switchPanel('overview')}><i aria-hidden="true" />集章總覽</button>

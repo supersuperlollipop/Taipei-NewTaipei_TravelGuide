@@ -57,7 +57,7 @@ const nav = [
   ['/', 'home', '首頁'], ['/attractions', 'binoculars', '探索景點'],
   ['/food', 'pudding', '美食探索'], ['/map', 'map', '旅遊地圖'],
   ['/metro', 'metro', '捷運線探索'],
-  ['/planner', 'notebook', '行程規劃'], ['/passport', 'passport/cover', '旅行護照'], ['/favorites', 'backpack', '我的收藏'],
+  ['/planner', 'notebook', '行程規劃'], ['/favorites', 'backpack', '我的收藏'],
 ]
 
 export function Header() {
@@ -83,8 +83,7 @@ export function Header() {
     </button>
     {open && <button className="scrim" aria-label="收起選單" onClick={() => setOpen(false)} />}
     <nav id="navigation" className={open ? 'open' : ''} aria-label="主選單">
-      {nav.map(([to, icon, title]) => <NavLink key={to} to={to} end={to === '/'}
-        state={to === '/passport' && location.pathname === '/' ? { map: { pathname: '/', search: location.search } } : undefined}>
+      {nav.map(([to, icon, title]) => <NavLink key={to} to={to} end={to === '/'}>
         <Picture name={icon} /><span>{title}</span>
       </NavLink>)}
     </nav>

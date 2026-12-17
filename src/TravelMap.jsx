@@ -8,7 +8,6 @@ import RandomTrip from './RandomTrip'
 import { WIDTH, HEIGHT, mapPoints, mapPosition, maxZoom, visiblePoints } from './map-points'
 
 const clamp = (v, low, high) => Math.min(high, Math.max(low, v))
-const labels = { tamsui: '淡水', 'taipei-101': '臺北101', wulai: '烏來' }
 
 function MapSearch({ onChoose }) {
   const [query, setQuery] = useState('')
@@ -283,7 +282,7 @@ function IllustratedMap({ expanded, initialPlace, scene: { mode, wetNight } }) {
               width: w / WIDTH * 100 + '%', height: w / HEIGHT * 100 + '%' }}
             onClick={e => { e.stopPropagation(); choose(place) }}>
             <Picture name={place.id} className="building" />
-            <span className={'placard' + (labels[place.id] ? ' fixed' : '')}>{labels[place.id] || place.name}</span>
+            <span className="placard">{place.name}</span>
           </button>
         })}
         {markers.map(id => {

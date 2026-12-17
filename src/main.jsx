@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Routes, Route, Link, useLocation } from 'react-router-dom'
-import { places, themes, stories, byId } from './travel'
-import { TravelContext, useTravel, useCollection, Header, Footer, Picture, PlacePicture } from './ui'
+import { places, themes, byId } from './travel'
+import { TravelContext, useTravel, useCollection, Header, Footer, Picture } from './ui'
 import TravelMap from './TravelMap'
 import { PassportPage, PassportProvider } from './Passport'
 import { SceneSwitch, useScene } from './Scene'
@@ -26,17 +26,6 @@ function Home() {
       <div className="theme-links">
         {themes.map(t => <Link key={t.name} to={'/attractions?theme=' + t.name}>
           <Picture name={t.art} loading="lazy" /><span>{t.name}</span>
-        </Link>)}
-      </div>
-    </section>
-    <section className="wrap journal">
-      <h2 className="heading">旅行手帳</h2>
-      <div className="grid">
-        {stories.map(s => <Link key={s.id} className="postcard paper taped" to={detail(byId[s.id])}>
-          <PlacePicture place={byId[s.id]} />
-          <small><Picture name="clock" />{s.time}</small>
-          <h3>{s.title}</h3>
-          <p>{byId[s.id].stops.join(' → ')}</p>
         </Link>)}
       </div>
     </section>
