@@ -1,0 +1,252 @@
+import React, { useEffect, useRef, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { byId, places, matches } from './travel'
+import { Favorite, Picture, PlacePicture } from './ui'
+
+const WIDTH = 1536
+const HEIGHT = 1024
+const clamp = (v, low, high) => Math.min(high, Math.max(low, v))
+const labels = { tamsui: '淡水', 'taipei-101': '臺北101', wulai: '烏來' }
+
+function MapSearch({ onChoose }) {
+  const [query, setQuery] = useState('')
+  const [open, setOpen] = useState(false)
+  const [cursor, setCursor] = useState(0)
+  const field = useRef(null)
+  const results = places.filter(place => matches(place, query))
+  function choose(place) {
+    if (!place) return
+    setOpen(false)
+    setQuery('')
+    setCursor(0)
+    onChoose(place)
+    field.current.blur()
+  }
+  useEffect(() => {
+    if (open) document.getElementById('result-' + cursor)?.scrollIntoView({ block: 'nearest' })
+  }, [open, cursor])
+  return <form role="search" className="map-search" onSubmit={e => {
+    e.preventDefault()
+    if (query.trim() && results.length) choose(results[cursor])
+    else { setOpen(true); field.current.focus() }
+  }} onBlur={e => {
+    if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false)
+  }}>
+    <div className="search-bar paper">
+      <span className="magnifier" aria-hidden="true" />
+      <input ref={field} value={query} placeholder="搜尋景點、美食或捷運站" aria-label="搜尋景點、美食或捷運站"
+        role="combobox" autoComplete="off" aria-expanded={open} aria-controls="suggestions"
+        aria-activedescendant={open && results.length ? 'result-' + cursor : undefined}
+        onFocus={() => setOpen(true)} onClick={() => setOpen(true)}
+        onChange={e => { setQuery(e.target.value); setCursor(0); setOpen(true) }}
+        onKeyDown={e => {
+          if (e.nativeEvent.isComposing) return
+          if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); field.current.blur() }
+          if (results.length && ['ArrowDown', 'ArrowUp'].includes(e.key)) {
+            e.preventDefault()
+            setOpen(true)
+            setCursor((cursor + (e.key === 'ArrowDown' ? 1 : -1) + results.length) % results.length)
+          }
+        }} />
+      <button aria-label="搜尋" className="peach" type="submit">→</button>
+    </div>
+    {open && <div className="suggestions paper" id="suggestions" role="listbox">
+      {results.map((p, i) => <button type="button" key={p.id} id={'result-' + i}
+        role="option" aria-selected={i === cursor} onClick={() => choose(p)}
+        onMouseDown={e => e.preventDefault()} onMouseEnter={() => setCursor(i)}>
+        <Picture name={p.id} />{p.name}<small>{p.area.split('・')[1]}</small>
+      </button>)}
+      {!results.length && <p role="status">找不到符合的景點，試試「淡水」或「茶園」。</p>}
+    </div>}
+  </form>
+}
+
+function MapDecor() {
+  return <div aria-hidden="true" className="decor">
+    <Picture name="cloud" className="cloud west" />
+    <Picture name="cloud" className="cloud east" />
+    <Picture name="cloud" className="cloud north" />
+    <Picture name="sailboat" className="boat boat-b" />
+    <Picture name="butterfly" className="butterfly" />
+    <Picture name="gull" className="gull" />
+    <Picture name="steam" className="steam" />
+    <Picture name="metro" className="train" />
+    <Picture name="photographer" className="tourist" />
+    <Picture name="couple" className="walkers" />
+    {[0, 1, 2].map(i => <Picture key={i} name="sky-lantern" className={'lantern fly-' + i} />)}
+    <Picture name="sparkles" className="glint" />
+    <Picture name="petals" className="petals" />
+  </div>
+}
+
+function Preview({ place, anchor }) {
+  return <aside className={'preview paper ' + anchor.side} style={anchor.style} aria-live="polite">
+    <Link to={'/attractions/' + place.id} className="preview-pic" aria-label={'查看' + place.name}><PlacePicture place={place} /></Link>
+    <div className="preview-info">
+      <div className="preview-title">
+        <h2 className={place.name.length > 5 ? 'long' : ''}>{place.name}</h2>
+        <Favorite place={place} />
+      </div>
+      <small><Picture name="location" />{place.area}</small>
+      <Link className="peach view-place" to={'/attractions/' + place.id}>查看景點 <span>→</span></Link>
+    </div>
+  </aside>
+}
+
+const initialCamera = { scale: 1, x: 0, y: 0 }
+function limitCamera({ scale, x, y }, size) {
+  const zoom = clamp(scale, 1, 3)
+  const maxX = (zoom - 1) * size.w / 2
+  const maxY = (zoom - 1) * size.h / 2
+  return { scale: zoom, x: clamp(x, -maxX, maxX), y: clamp(y, -maxY, maxY) }
+}
+
+function useCamera(viewport) {
+  const [size, setSize] = useState({ w: 0, h: 0 })
+  const [camera, setCamera] = useState(initialCamera)
+  const [dragging, setDragging] = useState(false)
+  const pointers = useRef(new Map())
+  const moved = useRef(false)
+  const gesture = useRef(null)
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => {
+      const { width: w, height: h } = entry.contentRect
+      setSize({ w, h })
+      setCamera(c => limitCamera(c, { w, h }))
+    })
+    observer.observe(viewport.current)
+    return () => observer.disconnect()
+  }, [viewport])
+
+  function focus(place, scale = camera.scale) {
+    const [x, y] = place?.position || [WIDTH / 2, HEIGHT / 2]
+    setCamera(limitCamera({ scale, x: (.5 - x / WIDTH) * size.w * scale, y: (.62 - y / HEIGHT) * size.h * scale }, size))
+  }
+  function measure() {
+    const [a, b = a] = pointers.current.values()
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, distance: Math.hypot(a.x - b.x, a.y - b.y) }
+  }
+  function start(e) {
+    if (e.button !== 0 || pointers.current.size >= 2) return
+    if (!pointers.current.size) moved.current = false
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    gesture.current = { ...measure(), camera }
+  }
+  function move(e) {
+    if (!pointers.current.has(e.pointerId)) return
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    const from = gesture.current
+    const to = measure()
+    const dx = to.x - from.x
+    const dy = to.y - from.y
+    if (!moved.current && !from.distance && Math.hypot(dx, dy) < 6) return
+    if (!from.distance && from.camera.scale === 1) return
+    moved.current = true
+    setDragging(true)
+    viewport.current.setPointerCapture(e.pointerId)
+    const scale = from.distance ? clamp(from.camera.scale * to.distance / from.distance, 1, 3) : from.camera.scale
+    const rect = viewport.current.getBoundingClientRect()
+    const ratio = scale / from.camera.scale
+    const cx = from.x - rect.left - size.w / 2
+    const cy = from.y - rect.top - size.h / 2
+    setCamera(limitCamera({
+      scale, x: cx + (from.camera.x - cx) * ratio + dx,
+      y: cy + (from.camera.y - cy) * ratio + dy,
+    }, size))
+  }
+  function end(e) {
+    pointers.current.delete(e.pointerId)
+    if (pointers.current.size) gesture.current = { ...measure(), camera }
+    else setDragging(false)
+  }
+  return { size, camera, focus, dragging, handlers: {
+    onPointerDown: start, onPointerMove: move, onPointerUp: end, onPointerCancel: end,
+    onPointerLeave: end,
+    onClickCapture: e => {
+      if (moved.current && e.detail) { e.stopPropagation(); moved.current = false }
+    },
+  } }
+}
+
+function previewAnchor(place, camera, size) {
+  if (!place || !size.w) return { side: 'above', style: {} }
+  const [x, y, w] = place.position
+  const px = (x / WIDTH - .5) * size.w * camera.scale + camera.x + size.w / 2
+  const py = (y / HEIGHT - .5) * size.h * camera.scale + camera.y + size.h / 2
+  const top = py - (w / HEIGHT) * size.h * camera.scale * (place.id === 'taipei-101' ? 1.42 : .86)
+  const popupWidth = clamp(size.w * .267, 308, 418)
+  const left = clamp(px - popupWidth / 2, 14, Math.max(14, size.w - popupWidth - 14))
+  const above = top > popupWidth * .44 + 32
+  const atRight = place.id === 'jiufen' && camera.scale === 1
+  const style = { left, width: popupWidth, '--tip': clamp(px - left, 34, popupWidth - 34) + 'px' }
+  if (atRight) return { side: 'above featured', style: { ...style, top: '3.4%' } }
+  if (above) style.bottom = size.h - top + 14
+  else style.top = Math.min(py + 15, size.h - popupWidth * .44 - 20)
+  return { side: above ? 'above' : 'below', style }
+}
+
+export default function TravelMap({ expanded = false }) {
+  const [params] = useSearchParams()
+  const [selected, setSelected] = useState(() => places.find(p => p.id === params.get('spot')) || byId.jiufen)
+  const viewport = useRef(null)
+  const { size, camera, focus, dragging, handlers } = useCamera(viewport)
+  const [showPreview, setShowPreview] = useState(true)
+  const zoomed = camera.scale > 1
+  useEffect(() => {
+    if (dragging) setShowPreview(false)
+  }, [dragging])
+  function choose(place) {
+    setSelected(place)
+    setShowPreview(true)
+    if (zoomed) focus(place, Math.min(camera.scale, 1.7))
+  }
+  function random() {
+    const others = places.filter(p => p !== selected)
+    choose(others[Math.floor(Math.random() * others.length)])
+  }
+
+  return <section className={'map-stage' + (expanded ? ' expanded' : '')} aria-label="雙北手繪景點地圖"
+    onKeyDown={e => { if (e.key === 'Escape') setShowPreview(false) }}>
+    <MapSearch onChoose={choose} />
+    <div className="viewport" ref={viewport} data-zoomed={zoomed} {...handlers}
+      onClick={() => setShowPreview(false)}>
+      <div className={'world' + (dragging ? ' dragging' : '')} style={{
+        transform: 'translate(' + camera.x + 'px,' + camera.y + 'px) scale(' + camera.scale + ')',
+      }}>
+        <Picture name="map-base" className="base" fetchPriority="high" />
+        <MapDecor />
+        {places.map(place => {
+          const [x, y, w] = place.position
+          const active = selected === place && showPreview && !dragging
+          return <button key={place.id} className={'landmark ' + place.id} aria-label={place.name}
+            aria-pressed={active} style={{ left: x / WIDTH * 100 + '%', top: y / HEIGHT * 100 + '%',
+              width: w / WIDTH * 100 + '%', height: w / HEIGHT * 100 + '%' }}
+            onClick={e => { e.stopPropagation(); choose(place) }}>
+            <Picture name={place.id} className="building" />
+            <span className={'placard' + (labels[place.id] ? ' fixed' : '')}>{labels[place.id] || place.name}</span>
+          </button>
+        })}
+      </div>
+    </div>
+    {showPreview && !dragging ? <Preview place={selected} anchor={previewAnchor(selected, camera, size)} /> :
+      <div className="map-hint"><Picture name="wave" />
+        <p>{zoomed ? '拖曳地圖，看看周圍有什麼。' : '點一下地標，看看景點介紹。'}<br />也可以試試「隨機旅行」！</p>
+      </div>}
+    {expanded && <div className="spot-list" role="group" aria-label="快速選擇景點">
+      {places.map(p => <button key={p.id} className="paper" onClick={() => choose(p)}
+        aria-pressed={selected === p && showPreview}>{p.name}</button>)}
+    </div>}
+    <button className="random" onClick={random}>
+      <Picture name="wildflowers" className="flowers" />
+      <span><Picture name="dice" />隨機旅行</span>
+    </button>
+    <Link className="map-mode peach" to={(expanded ? '/' : '/map') + '?spot=' + selected.id}>
+      <Picture name="map" />{expanded ? '返回首頁' : '展開完整地圖'}
+    </Link>
+    <div className="zoom paper">
+      <button aria-label="放大地圖" disabled={camera.scale >= 3} onClick={() => { focus(selected, camera.scale + .5); setShowPreview(false) }}>＋</button>
+      <button aria-label="縮小地圖" disabled={!zoomed} onClick={() => { focus(selected, camera.scale - .5); setShowPreview(false) }}>−</button>
+    </div>
+    {zoomed && <button className="reset paper" onClick={() => focus(null, 1)}>重設</button>}
+  </section>
+}
