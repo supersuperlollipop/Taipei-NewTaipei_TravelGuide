@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, u
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { byId } from './travel'
 import { Picture, PlacePicture, art, useCollection } from './ui'
+import { reducedMotion, usePageTurn } from './usePageTurn'
 import {
   chapters, cities, classic, filterChapters, findStamp, hasClassic, rewards, spreadSize,
   stampArt, stampDay, totals, unlockedBy, validDates,
@@ -191,7 +192,7 @@ function DownloadButton() {
   }
   return <div className="passport-download">
     <button className="peach" disabled={busy} onClick={download}>
-      <Picture name="passport/cover" />{busy ? '製作紀念圖中…' : '下載旅行護照 ↓'}
+      <Picture name="passport/cover" />{busy ? '製作紀念圖中…' : '下載旅行護照'}
     </button>
     {error && <small role="alert">圖片製作失敗，請再試一次。</small>}
   </div>
@@ -200,8 +201,12 @@ function DownloadButton() {
 function PageControls({ page, pages, turn }) {
   return <div className="turn-pages" role="group" aria-label="護照翻頁">
     <button disabled={!page} onClick={() => turn(page - 1)} aria-label="上一頁">‹</button>
-    {Array.from({ length: pages }, (_, i) => <button key={i} aria-label={'第 ' + (i + 1) + ' 頁'}
-      aria-current={page === i ? 'page' : undefined} onClick={() => turn(i)}>{i + 1}</button>)}
+    <label className="page-index" title="跳至指定頁">
+      <span aria-live="polite">{page + 1} / {pages}</span>
+      <select aria-label="跳至指定頁" value={page} onChange={e => turn(Number(e.target.value))}>
+        {Array.from({ length: pages }, (_, i) => <option key={i} value={i}>第 {i + 1} 頁</option>)}
+      </select>
+    </label>
     <button disabled={page + 1 === pages} onClick={() => turn(page + 1)} aria-label="下一頁">›</button>
   </div>
 }
@@ -219,6 +224,7 @@ export function PassportPage() {
   const navigate = useNavigate()
   const dialog = useRef(null)
   const title = useRef(null)
+  const wrap = useRef(null)
   useLayoutEffect(() => {
     const el = dialog.current
     el.showModal()
@@ -228,8 +234,7 @@ export function PassportPage() {
   const { ids, temporary, arrival, wearing } = useContext(Passport)
   const { state } = useLocation()
   const initial = findStamp(arrival?.id) || state?.returnView
-  const [opening, setOpening] = useState(() => !initial && !matchMedia('(prefers-reduced-motion: reduce)').matches)
-  const [turning, setTurning] = useState(null)
+  const [cover, setCover] = useState(() => !initial && !reducedMotion() ? 'opening' : null)
   const [city, setCity] = useState(initial?.city || 0)
   const [page, setPage] = useState(initial?.page || 0)
   const [query, setQuery] = useState(initial?.query || '')
@@ -237,10 +242,32 @@ export function PassportPage() {
   const [overview, setOverview] = useState(initial?.overview || false)
   const [extras, setExtras] = useState(initial?.extras || false)
   const view = { city, page, query, filter, overview, extras }
-  function close() {
+  function leave() {
     if (state?.map) navigate(-1)
     else navigate('/', { replace: true })
   }
+  function close() {
+    if (cover === 'closing') return
+    if (overview || extras || reducedMotion() || cover === 'opening') leave()
+    else setCover('closing')
+  }
+  useLayoutEffect(() => {
+    if (!cover) return
+    const book = wrap.current
+    const entry = document.querySelector('.passport-entry')?.getBoundingClientRect()
+    if (entry?.width) {
+      book.style.setProperty('--entry-x', entry.left + entry.width / 2 - innerWidth / 2 + 'px')
+      book.style.setProperty('--entry-y', entry.top + entry.height / 2 - innerHeight / 2 + 'px')
+      book.style.setProperty('--entry-scale', entry.width / book.offsetWidth * (innerWidth > 800 ? 2 : 1))
+    }
+    let active = true
+    Promise.allSettled(book.getAnimations().map(a => a.finished)).then(() => {
+      if (!active) return
+      if (cover === 'closing') leave()
+      else setCover(null)
+    })
+    return () => { active = false }
+  }, [cover])
   function switchPanel(panel) {
     turn(current)
     setExtras(panel === 'extras')
@@ -249,7 +276,7 @@ export function PassportPage() {
   }
   const [reward, setReward] = useState(null)
   const [fresh, setFresh] = useState(arrival?.fresh ? arrival.id : null)
-  const [pressing, setPressing] = useState(() => Boolean(fresh) && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [pressing, setPressing] = useState(() => Boolean(fresh) && !reducedMotion())
   const frame = useRef(null)
   useEffect(() => {
     if (!arrival) return
@@ -266,7 +293,7 @@ export function PassportPage() {
       setFresh(null)
       const [prize] = unlockedBy(ids, fresh)
       if (prize) setReward(currentPrize => currentPrize || prize)
-    }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 100 : 1550)
+    }, reducedMotion() ? 100 : 1550)
     return () => { clearTimeout(reveal); clearTimeout(finish) }
   }, [fresh, ids])
 
@@ -275,27 +302,19 @@ export function PassportPage() {
   const filtered = overview ? filterChapters(ids, filter, query) : chapters
   const totalPages = Math.max(...filtered.map(list => Math.ceil(list.length / spreadSize)))
   const current = Math.max(0, Math.min(page, totalPages - 1))
-  const first = current * spreadSize
-  const sections = overview ? filtered : filtered.map(list => list.slice(first, first + spreadSize))
+  const { turning, flip, gestures } = usePageTurn(frame, current, totalPages, setPage,
+    Boolean(cover || overview || extras || fresh || reward))
+  useLayoutEffect(() => {
+    // 拖曳時原本取得焦點的景點會離開畫面，讓方向鍵仍可繼續翻頁。
+    if (document.activeElement === document.body) title.current.focus({ preventScroll: true })
+  }, [turning, current, overview, extras, city])
+  const spread = index => filtered.map(list => list.slice(index * spreadSize, (index + 1) * spreadSize))
+  const sections = overview ? filtered : spread(turning?.to ?? current)
   const active = sections[city].length ? city : 1 - city
   const counts = chapters.map(list => list.filter(p => progress.includes(p.id)).length)
   const next = chapters[city].find(p => !ids.includes(p.id)) || chapters[1 - city].find(p => !ids.includes(p.id))
 
-  function flip(index) {
-    if (index < 0 || index >= totalPages || index === current) return
-    turn(index)
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setTurning({ previous: sections, direction: index > current ? 'next' : 'prev' })
-    }
-  }
-  function paperClick(event) {
-    if (event.target.closest('button,a')) return
-    const bounds = event.currentTarget.getBoundingClientRect()
-    flip(current + (event.clientX < bounds.left + bounds.width / 2 ? -1 : 1))
-  }
   function turn(index) {
-    setOpening(false)
-    setTurning(null)
     setPage(index)
     setFresh(null)
     setPressing(false)
@@ -307,8 +326,8 @@ export function PassportPage() {
   }
 
   return <dialog className={'passport-home' + (wearing('midnight') ? ' midnight' : '')} ref={dialog}
-    aria-label="旅行護照" onKeyDown={event => {
-      if (overview || extras || reward) return
+    data-cover={cover} aria-label="旅行護照" onKeyDown={event => {
+      if (overview || extras || reward || event.target.tagName === 'SELECT') return
       if (event.key === 'ArrowLeft') flip(current - 1)
       if (event.key === 'ArrowRight') flip(current + 1)
     }} onCancel={e => { if (e.target === dialog.current) { e.preventDefault(); close() } }}
@@ -318,17 +337,17 @@ export function PassportPage() {
         <filter id="pencil" colorInterpolationFilters="sRGB">
           <feColorMatrix type="saturate" values="0" result="gray" />
           <feGaussianBlur in="gray" stdDeviation="1.45" result="blur" />
-          <feComposite in="gray" in2="blur" operator="arithmetic" k2="2.1" k3="-1.93" k4=".86" />
+          <feComposite in="gray" in2="blur" operator="arithmetic" k2="2.5" k3="-2.37" k4=".85" />
           <feComponentTransfer>
-            <feFuncR type="linear" slope=".79" intercept=".21" />
-            <feFuncG type="linear" slope=".85" intercept=".13" />
-            <feFuncB type="linear" slope=".81" intercept=".11" />
+            <feFuncR type="linear" slope=".57" intercept=".43" />
+            <feFuncG type="linear" slope=".76" intercept=".19" />
+            <feFuncB type="linear" slope=".76" intercept=".10" />
             <feFuncA type="linear" slope="0" intercept="1" />
           </feComponentTransfer>
         </filter>
       </defs>
     </svg>
-    <div className={'passport-wrap' + (overview || extras ? ' folio-panel' : '')}>
+    <div ref={wrap} className={'passport-wrap' + (overview || extras ? ' folio-panel' : '')}>
       <h1 ref={title} tabIndex={-1}><Picture name="passport/title" alt="旅行護照" /></h1>
       <button className="passport-close" aria-label="關閉旅行護照" onClick={close}>
         <Picture name="passport/close" />
@@ -351,11 +370,12 @@ export function PassportPage() {
         <Milestones count={count} show={setReward} />
       </div> : totalPages ? <>
         <div ref={frame} className={overview ? 'stamp-overview' : 'passport-book'}
-          data-turn={turning?.direction} data-opening={opening} onClick={overview ? undefined : paperClick}>
-          {opening && <div className="passport-lid" aria-hidden="true" onAnimationEnd={() => setOpening(false)}>
-            <div className="lid-face"><Picture name={'passport/' + (wearing('midnight') ? 'midnight' : 'cover')} /></div>
-          </div>}
+          data-turn={turning?.direction} {...(!overview && gestures)}>
           {!overview && <>
+            {cover && <div className="passport-lid" aria-hidden="true">
+              <div className="lid-face" />
+            </div>}
+            <div className="book-ribbon" aria-hidden="true" />
             <Picture name={'passport/' + (wearing('captain') ? 'captain' : 'peek')} className="book-bear" />
             <div className="city-tabs" role="group" aria-label="選擇城市">
               {cities.map((name, i) => <button key={name} aria-pressed={active === i} disabled={!filtered[i].length}
@@ -364,11 +384,10 @@ export function PassportPage() {
               </button>)}
             </div>
           </>}
-          {sections.map((list, i) => <StampPage key={cities[i] + current} list={list} side={i} active={active}
+          {sections.map((list, i) => <StampPage key={cities[i] + (turning?.to ?? current)} list={list} side={i} active={active}
             counts={counts} fresh={fresh} view={view} empty={filtered[i].length ? '這一頁沒有其他章了' : '沒有符合條件的景點'} />)}
-          {turning && <div key={current} className="previous-spread" inert aria-hidden="true"
-            onAnimationEnd={event => { if (event.target === event.currentTarget) setTurning(null) }}>
-            {turning.previous.map((list, i) => <StampPage key={cities[i]} list={list} side={i}
+          {turning && <div className="previous-spread" inert aria-hidden="true">
+            {spread(current).map((list, i) => <StampPage key={cities[i]} list={list} side={i}
               active={active} counts={counts} view={view} />)}
           </div>}
           {!overview && <>
@@ -381,7 +400,7 @@ export function PassportPage() {
       </> : <div className="folio-empty"><Picture name="puzzled" />
         <p>{filter === '未收集' && count === totals ? '全部收集完成！' : '這裡還沒有紀念章。'}</p>
         <button className="folio-button" onClick={reset}>回到全部景點</button></div>}
-      {!overview && !extras && <>
+      {!overview && !extras && <div className="folio-toolbar">
         <div className="folio-progress">
           <div className="stamp-count" role="status">
             已收集 {count} / {totals}
@@ -390,15 +409,15 @@ export function PassportPage() {
           <PageControls page={current} pages={totalPages} turn={flip} />
         </div>
         <div className="folio-options">
-          <button className="folio-button" onClick={() => switchPanel('overview')}><i aria-hidden="true" />集章總覽</button>
-          <button className="folio-button" onClick={() => switchPanel('extras')}>
+          <button className="folio-button" disabled={!!turning} onClick={() => switchPanel('overview')}><i aria-hidden="true" />集章總覽</button>
+          <button className="folio-button" disabled={!!turning} onClick={() => switchPanel('extras')}>
             <Picture name="passport/trophy" />成就獎勵
           </button>
           <DownloadButton />
         </div>
         {arrival && ids.includes(arrival.id) && initial?.page === current &&
           <span className="sr-only" role="status">{byId[arrival.id].name}・已收集紀念章</span>}
-      </>}
+      </div>}
       {overview && <DownloadButton />}
     </div>
     {reward && <RewardDialog reward={reward} close={() => setReward(null)} />}
