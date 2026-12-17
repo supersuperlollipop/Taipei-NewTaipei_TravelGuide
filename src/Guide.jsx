@@ -5,9 +5,8 @@ import { findFood, streetShops } from './food-explore'
 import { byId, matchesSearch, places, reviewedOn, searchPlaces, themes } from './travel'
 import { FoodStreet, FoodCheck, FoodHeart, FoodPicture } from './FoodStreet'
 import { Favorite, Picture, PlacePicture, useTravel } from './ui'
-import { StampButton } from './Passport'
+import { PlaceStory } from './PlaceStory'
 import { allStations, metroPath } from './metro-lines'
-import { stationForPlace } from './metro-trips'
 import './guide.css'
 import './food.css'
 
@@ -251,16 +250,20 @@ export function Food() {
   </section>
 }
 
-function GuideDetail({ area, title, intro, parent, backLabel, illustration, actions, children }) {
+function GuideBack({ parent, backLabel }) {
   const { state } = useLocation()
   const from = state?.metroFrom
   const station = from && allStations.find(s => s.code === from.code && s.line.id === from.line)
   const listLink = state?.returnSearch ? parent + '?' + state.returnSearch : parent
+  return <Link className="inline-link guide-back" to={state?.fromPassport ? '/passport' : station ? metroPath(station) : listLink}
+    state={state?.fromPassport ? { returnView: state.fromPassport } : undefined}>
+    ← {state?.fromPassport ? '旅行護照' : station ? '捷運線探索・' + station.name : backLabel}
+  </Link>
+}
+
+function GuideDetail({ area, title, intro, parent, backLabel, illustration, actions, children }) {
   return <article className="wrap page guide-page guide-detail">
-    <Link className="inline-link guide-back" to={state?.fromPassport ? '/passport' : station ? metroPath(station) : listLink}
-      state={state?.fromPassport ? { returnView: state.fromPassport } : undefined}>
-      ← {state?.fromPassport ? '旅行護照' : station ? '捷運線探索・' + station.name : backLabel}
-    </Link>
+    <GuideBack parent={parent} backLabel={backLabel} />
     <header className="guide-detail-heading">
       <p>{area}</p>
       <h1>{title}</h1>
@@ -295,22 +298,6 @@ function GuideFacts({ items }) {
   </dl>
 }
 
-function AttractionActions({ place }) {
-  const { plan, toggle } = useTravel()
-  const added = plan.ids.includes(place.id)
-  const { state } = useLocation()
-  const metro = stationForPlace(place.id, state?.metroFrom)
-  return <div className="actions guide-actions">
-    <StampButton place={place} />
-    <a className="peach" href={googleMaps(place, true)} target="_blank" rel="noopener noreferrer">Google 地圖導航 ↗</a>
-    {metro && <Link className="outline" to={metroPath(metro)}>捷運線探索・{metro.name}</Link>}
-    <button className="outline" aria-pressed={added} onClick={() => toggle('plan', place)}>
-      {added ? '移出行程' : '加入行程'}
-    </button>
-    {added && <Link className="inline-link" to="/planner">查看行程 →</Link>}
-  </div>
-}
-
 export function AttractionDetail() {
   const { id } = useParams()
   const place = Object.hasOwn(byId, id) ? byId[id] : null
@@ -320,22 +307,11 @@ export function AttractionDetail() {
     {place.mapName && <>{place.mapName}<br /></>}{place.address} ↗
   </a>
 
-  return <GuideDetail area={place.area + ' ・ ' + place.type} title={place.name} intro={place.intro} parent="/attractions"
-    backLabel="探索景點" illustration={<><PlacePicture place={place} /><Favorite place={place} /></>}
-    actions={<AttractionActions place={place} />}>
-    {place.notice && (!place.noticeUntil || Date.now() < Date.parse(place.noticeUntil + 'T23:59:59.999+08:00')) &&
-      <p className="guide-notice">{place.notice}</p>}
+  return <PlaceStory key={place.id} place={place} address={address} directions={googleMaps(place, true)}
+    back={<GuideBack parent="/attractions" backLabel="探索景點" />}>
     <section>
       <h2>出發前看這裡</h2>
-      <GuideFacts items={[
-        [place.mapName ? '導航起點' : '地址', address], ['交通參考', place.station], ['建議停留', place.duration],
-        ['開放資訊', place.hours], ['費用', place.fee],
-      ]} />
-    </section>
-    <section>
-      <h2>散步順序</h2>
-      <ol className="guide-stops">{place.stops.map(stop => <li key={stop}>{stop}</li>)}</ol>
-      <p>{place.tip}</p>
+      <GuideFacts items={[['開放資訊', place.hours], ['費用', place.fee], ['漫漫提醒', place.tip]]} />
     </section>
     {food && <section>
       <h2>順路吃一口</h2>
@@ -343,7 +319,7 @@ export function AttractionDetail() {
         <FoodPicture food={food} /><span>{food.name} →<small>{food.location}</small></span>
       </Link>
     </section>}
-  </GuideDetail>
+  </PlaceStory>
 }
 
 export function FoodDetail() {
