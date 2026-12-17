@@ -75,7 +75,7 @@ function StampSlot({ id, collected, fresh }) {
         <Picture className="stamp-check" name="passport/check" />
       </>}
       {fresh && <>
-        <Picture className="wood-stamp" name="passport/stamp" />
+        <Picture className="wood-stamp" name="journey/seal" />
         <Picture className="stamp-stars" name="passport/stars" />
       </>}
     </div>

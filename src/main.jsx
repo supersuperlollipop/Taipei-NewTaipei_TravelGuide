@@ -5,11 +5,13 @@ import { places, themes, stories, byId } from './travel'
 import { TravelContext, useTravel, useCollection, Header, Footer, Picture, PlacePicture } from './ui'
 import TravelMap from './TravelMap'
 import { PassportProvider } from './Passport'
+import { SceneSwitch, useScene } from './Scene'
 import Metro from './Metro'
 import '@fontsource/noto-serif-tc/800.css'
 import './styles.css'
 import './map.css'
 import './passport.css'
+import './scene.css'
 import { Attractions, AttractionDetail, Food, FoodDetail, PlaceGrid } from './Guide'
 
 const detail = place => '/attractions/' + place.id
@@ -81,6 +83,7 @@ function Planner() {
 }
 
 function App() {
+  const scene = useScene()
   const favorites = useCollection('shuangbei.favorites')
   const plan = useCollection('shuangbei.plan')
   const [toast, setToast] = useState(null)
@@ -102,8 +105,8 @@ function App() {
     const next = remove ? ids.filter(id => id !== place.id) : [...ids, place.id]
     save(key, next, place.name + (remove ? '已移出' : '已加入') + (key === 'favorites' ? '收藏' : '行程'))
   }
-  return <TravelContext.Provider value={{ favorites, plan, save, toggle }}>
-    {!expanded && <Header />}
+  return <TravelContext.Provider value={{ favorites, plan, save, toggle, scene }}>
+    {expanded ? <header className="map-toolbar paper"><Link to="/">← 雙北漫遊</Link><SceneSwitch scene={scene} /></header> : <Header />}
     <main>
       <Routes>
         <Route path="/" element={<Home />} />

@@ -1,0 +1,80 @@
+.map-toolbar { height: 52px; display: flex; align-items: center; justify-content: space-between; padding-inline: 3vw }
+.scene-switch {
+  display: flex; align-items: center; padding: 2px; background: #fff3db;
+  box-shadow: inset 0 1px 4px #8a4b2a66, 0 1px 0 white; border-radius: 40px; order: 3;
+}
+.scene-switch button {
+  width: clamp(32px,2.65vw,48px); aspect-ratio: 1; padding: 3px; border-radius: 50%;
+  transition: transform .2s;
+}
+.scene-switch button:hover { transform: translateY(-2px) }
+.scene-switch button[aria-pressed=true] { background: #fff8de; box-shadow: inset 0 0 0 2px #ee8355,0 2px 3px #a85c3896 }
+.scene-switch svg { width: 100%; display: block }
+@media (min-width: 901px) {
+  .masthead { gap: 1vw; padding-inline: 1.2vw }
+  .masthead .brand { font-size: min(2.32vw,48px) }
+  .masthead .logo-bear { width: min(8vw,155px) }
+  .masthead nav a { font-size: min(1.29vw,26px); gap: .08vw }
+  .masthead nav img { width: min(3.22vw,65px) }
+}
+@media (min-width: 901px) and (max-width: 1150px) {
+  .masthead nav a { font-size: 14px }
+  .masthead nav img { width: 2.75vw }
+  .masthead::before { display: none }
+  .masthead .logo-bear { width: 7vw }
+}
+@media (max-width: 900px) {
+  .scene-switch { order: 0; margin-left: auto; margin-right: 1.5vw }
+  .map-toolbar .scene-switch { margin: 0 }
+  .map-toolbar button { width: 40px }
+  .manman { right: 3%; width: min(15vw,98px); bottom: calc(var(--post) + var(--controls) + 3px) }
+  .map-stage[data-scene]:not([data-scene=sun]) { background-image: none; background-color: var(--water) }
+  .map-stage[data-scene]:not([data-scene=sun])::before { background: linear-gradient(145deg,#ffffff21,transparent) }
+  [data-scene=night] .map-hint { color: #fff3db }
+}
+@media (max-width: 540px) {
+  .masthead { padding-inline: 2vw; gap: 0 }
+  .masthead .brand { font-size: 5.15vw }
+  .masthead .logo-bear { width: 15vw; height: 12vw }
+  .masthead .menu-toggle { width: 9vw; font-size: 24px }
+  .masthead .scene-switch button { width: min(9vw,39px) }
+}
+.manman { position: absolute; pointer-events: none; filter: drop-shadow(0 3px 2px #46231d40) }
+@media (min-width: 901px) and (min-aspect-ratio: 10/11) {
+  .manman { right: 10%; bottom: 4%; width: min(10vw,18cqh) }
+  [data-scene=night] .map-search { left: 14% }
+  .boat-b { left: 74%; top: 77% }
+}
+.manman img:first-child { position: absolute; width: 145%; max-width: none; bottom: -16%; left: -23% }
+.manman img:last-child { position: relative; animation: greet .45s ease-out; width: 100% }
+@keyframes greet { from { transform: translateY(8%) rotate(-6deg); opacity: .35 } }
+.scene-base { animation: dusk .5s ease-out }
+@keyframes dusk { from { opacity: 0 } }
+[data-scene=night] { --water: #283465; --light: brightness(.72) saturate(.93) hue-rotate(-12deg) drop-shadow(0 1px 5px #ffc67291) }
+[data-scene=sunset] { --water: #f6ac98; --light: sepia(.24) saturate(1.26) hue-rotate(-14deg) drop-shadow(0 -3px 4px #ffda80) }
+[data-scene=rain] { --water: #8fabbe; --light: brightness(.89) saturate(.8) }
+.landmark .building { filter: var(--light, none) }
+.map-stage .landmark[aria-pressed=true] .building { filter: var(--light, brightness(1)) drop-shadow(0 0 6px #ffe058) }
+[data-scene=night] .decor, [data-scene=rain] .decor { filter: brightness(.82) }
+:is([data-scene=night],[data-scene=rain]) :is(.butterfly,.gull,.petals) { display: none }
+[data-scene=rain] .lantern { display: none }
+[data-scene=night] .manman::after {
+  content: ''; position: absolute; inset: 28% 56% 22% -27%;
+  background: radial-gradient(circle,#ffef91b0,transparent 65%); animation: shimmer 2s linear alternate infinite;
+}
+.rainfall, .fireflies { position: absolute; inset: 0; pointer-events: none }
+.fireflies {
+  background-image: radial-gradient(ellipse at 17% 26%,#ffef96 1px,#ffcc4a77 2px,transparent 6px),
+    radial-gradient(ellipse at 72% 68%,white 1px,#ffca4d88 2px,transparent 5px);
+  background-size: 163px 219px, 241px 148px;
+  animation: firefly 3.7s ease-in-out infinite alternate;
+}
+@keyframes firefly { from { opacity: .21 } to { transform: translate(-14px, -17px) } }
+.rainfall {
+  background: url('./rain.svg') repeat; opacity: .55;
+  animation: showers .68s linear infinite;
+}
+@keyframes showers { to { background-position: -48px 192px } }
+@media (min-width: 901px) and (max-aspect-ratio: 10/11) {
+  .manman { right: 3%; bottom: calc(var(--post) + var(--controls)); width: 10vw }
+}

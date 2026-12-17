@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { byId, places, matches } from './travel'
-import { Favorite, Picture, PlacePicture } from './ui'
+import { Favorite, Picture, PlacePicture, useTravel } from './ui'
 import { PassportButton, StampButton } from './Passport'
+import RandomTrip from './RandomTrip'
 
 const WIDTH = 1536
 const HEIGHT = 1024
@@ -190,6 +191,7 @@ function previewAnchor(place, camera, size) {
 }
 
 export default function TravelMap({ expanded = false }) {
+  const { scene: { mode } } = useTravel()
   const [params] = useSearchParams()
   const [selected, setSelected] = useState(() => places.find(p => p.id === params.get('spot')) || byId.jiufen)
   const viewport = useRef(null)
@@ -204,12 +206,14 @@ export default function TravelMap({ expanded = false }) {
     setShowPreview(true)
     if (zoomed) focus(place, Math.min(camera.scale, 1.7))
   }
-  function random() {
-    const others = places.filter(p => p !== selected)
-    choose(others[Math.floor(Math.random() * others.length)])
+  const [drawing, setDrawing] = useState(false)
+  const lastDraw = useRef(null)
+  function showResult(place) {
+    lastDraw.current = place
+    choose(place)
   }
 
-  return <section className={'map-stage' + (expanded ? ' expanded' : '')} aria-label="雙北手繪景點地圖"
+  return <section className={'map-stage' + (expanded ? ' expanded' : '')} data-scene={mode} aria-label="雙北手繪景點地圖"
     onKeyDown={e => { if (e.key === 'Escape') setShowPreview(false) }}>
     <MapSearch onChoose={choose} />
     <div className="viewport" ref={viewport} data-zoomed={zoomed} {...handlers}
@@ -218,6 +222,7 @@ export default function TravelMap({ expanded = false }) {
         transform: 'translate(' + camera.x + 'px,' + camera.y + 'px) scale(' + camera.scale + ')',
       }}>
         <Picture name="map-base" className="base" fetchPriority="high" />
+        {mode !== 'sun' && <Picture key={mode} name={'journey/' + mode} className="base scene-base" fetchPriority="high" />}
         <MapDecor />
         {places.map(place => {
           const [x, y, w] = place.position
@@ -231,6 +236,12 @@ export default function TravelMap({ expanded = false }) {
           </button>
         })}
       </div>
+      {mode === 'rain' && <div className="rainfall" aria-hidden="true" />}
+      {mode === 'night' && <div className="fireflies" aria-hidden="true" />}
+    </div>
+    <div className="manman" aria-hidden="true">
+      <Picture name="cloud" />
+      <Picture key={mode} name={'journey/man-' + mode} />
     </div>
     {showPreview && !dragging ? <Preview place={selected} anchor={previewAnchor(selected, camera, size)} /> :
       <div className="map-hint"><Picture name="wave" />
@@ -241,10 +252,11 @@ export default function TravelMap({ expanded = false }) {
         aria-pressed={selected === p && showPreview}>{p.name}</button>)}
     </div>}
     <PassportButton />
-    <button className="random" onClick={random}>
+    <button className="random" aria-haspopup="dialog" onClick={() => setDrawing(true)}>
       <Picture name="wildflowers" className="flowers" />
       <span><Picture name="dice" />隨機旅行</span>
     </button>
+    {drawing && <RandomTrip expanded={expanded} previous={lastDraw.current} choose={showResult} close={() => setDrawing(false)} />}
     <Link className="map-mode peach" to={(expanded ? '/' : '/map') + '?spot=' + selected.id}>
       <Picture name="map" />{expanded ? '返回首頁' : '展開完整地圖'}
     </Link>

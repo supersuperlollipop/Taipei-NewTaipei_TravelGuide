@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { byId } from './travel'
+import { SceneSwitch } from './Scene'
 
 export const art = name => '/art/' + name + '.webp'
 export const TravelContext = createContext(null)
@@ -61,6 +62,7 @@ const nav = [
 
 export function Header() {
   const [open, setOpen] = useState(false)
+  const { scene } = useTravel()
   const menuButton = useRef(null)
   const location = useLocation()
   useEffect(() => { setOpen(false) }, [location])
@@ -74,6 +76,7 @@ export function Header() {
       <span className="logo-bear"><Picture name="blossom" /><Picture name="wave" /></span>
       <span>雙北漫遊</span>
     </Link>
+    {location.pathname === '/' && <SceneSwitch scene={scene} />}
     <button ref={menuButton} className="menu-toggle" aria-controls="navigation"
       aria-label={open ? '關閉選單' : '開啟選單'} aria-expanded={open} onClick={() => setOpen(!open)}>
       {open ? '×' : '☰'}

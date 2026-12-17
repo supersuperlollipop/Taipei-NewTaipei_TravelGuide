@@ -114,9 +114,11 @@ html:has(.passport-dialog[open]) .preview { opacity: 0 }
 .stamp-slot > span::before { background: url('./grain.svg'), #ffe5bf; inset: 3% 0 0 }
 .stamp-page:first-of-type .stamp-slot:nth-of-type(3) > span { translate: 10% }
 .stamp-page:last-of-type .stamp-slot:last-child > span { translate: -7% }
+.newly-stamped { z-index: 2; isolation: isolate }
 .stamp-art .wood-stamp {
-  width: 50%; height: auto; inset: auto 25% 45%; opacity: 0; z-index: 2;
-  transform-origin: 50% 100%; animation: press-seal 1.18s ease-in-out;
+  width: 111%; height: 111%; max-width: none; inset: -5.5%; opacity: 0; z-index: 2;
+  background: radial-gradient(circle closest-side, #bf4827 96%, transparent 97%);
+  animation: press-seal 1.24s ease-in-out;
 }
 .stamp-art .stamp-stars {
   width: 125%; height: 122%; inset: -11% -12.5%; max-width: none;
@@ -126,10 +128,10 @@ html:has(.passport-dialog[open]) .preview { opacity: 0 }
 .newly-stamped .stamp-check { animation-delay: .82s }
 .newly-stamped .sketch { opacity: 0; animation: fade-sketch .67s step-end }
 @keyframes press-seal {
-  0%,25% { opacity: 0; transform: translateY(-67%) rotate(14deg) }
-  36% { opacity: 1 }
-  55%,63% { opacity: 1; transform: scale(1.05,.9) }
-  100% { opacity: 0; transform: translateY(-80%) rotate(-15deg) }
+  0%,18% { opacity: 0; transform: translateY(-42%) scale(1.34) rotate(16deg) }
+  32% { opacity: 1; filter: drop-shadow(0 .8em .5em #49240599) }
+  48%,65% { opacity: 1; transform: none; filter: drop-shadow(0 2px 1px #59260a88) }
+  100% { opacity: 0; transform: translateY(-48%) scale(1.35) rotate(-15deg) }
 }
 @keyframes fade-sketch { from { opacity: 1 } }
 @keyframes print-seal { from { opacity: 0; transform: scale(.84) } 60% { opacity: 1; transform: scale(1.07) } }
