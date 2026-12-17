@@ -1,77 +1,104 @@
 import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { byId } from './travel'
-import { Picture, useCollection } from './ui'
+import { Picture, PlacePicture, art, useCollection } from './ui'
+import {
+  chapters, cities, classic, filterChapters, findStamp, hasClassic, rewards, spreadSize,
+  stampArt, stampDay, totals, unlockedBy, validDates,
+} from './passport-data'
 
-const pages = [
-  { city: '臺北市', spots: ['taipei-101', 'memorial-hall', 'beitou', 'maokong'] },
-  { city: '新北市', spots: ['jiufen', 'shifen', 'tamsui', 'wulai'] },
-]
-const spots = pages.flatMap(page => page.spots)
 const Passport = createContext(null)
+const progressKey = 'shuangbei.passport'
+const infoKey = progressKey + '.details'
+
+function readDetails() {
+  try {
+    const value = JSON.parse(localStorage.getItem(infoKey))
+    return { dates: validDates(value?.dates), captain: value?.captain === true, midnight: value?.midnight === true }
+  } catch {
+    return { dates: {} }
+  }
+}
 
 export function PassportProvider({ children }) {
-  const stamps = useCollection('shuangbei.passport')
-  const [book, setBook] = useState(null)
+  const { ids, save } = useCollection(progressKey)
+  const [details, setDetails] = useState(readDetails)
   const [temporary, setTemporary] = useState(false)
-  const location = useLocation()
-  const ids = spots.filter(id => stamps.ids.includes(id))
-  const [pressing, setPressing] = useState(false)
-
-  useLayoutEffect(() => setBook(null), [location])
-  // 先存進度，讓畫面在木印章碰到紙面時才更新。提早關閉也不會漏掉這枚章。
+  const [arrival, setArrival] = useState(null)
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
   useEffect(() => {
-    if (!pressing || !book) return
-    const timeout = setTimeout(() => setPressing(false), 650)
-    return () => clearTimeout(timeout)
-  }, [book, pressing])
+    function sync(event) {
+      if (!event.key || event.key === infoKey) setDetails(readDetails())
+    }
+    window.addEventListener('storage', sync)
+    return () => window.removeEventListener('storage', sync)
+  }, [])
+  useLayoutEffect(() => {
+    if (pathname !== '/passport') setArrival(null)
+  }, [pathname])
 
-  function open(id) {
-    const collect = spots.includes(id) && !ids.includes(id)
-    if (collect) setTemporary(!stamps.save([...ids, id]))
-    const fresh = collect && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    setPressing(fresh)
-    setBook({ id, fresh })
+  function update(next) {
+    setDetails(next)
+    try {
+      localStorage.setItem(infoKey, JSON.stringify(next))
+    } catch {
+      setTemporary(true)
+    }
   }
 
-  const visibleIds = pressing && book ? ids.filter(id => id !== book.id) : ids
-  return <Passport.Provider value={{ ids, visibleIds, open }}>
+  function stamp(id) {
+    const fresh = !ids.includes(id)
+    if (fresh) {
+      // 先記錄進度，即使中途離開動畫也能保留這一枚。
+      if (!save([...ids, id])) setTemporary(true)
+      update({ ...details, dates: { ...details.dates, [id]: stampDay() } })
+    }
+    setArrival({ id, fresh })
+    navigate('/passport')
+  }
+
+  const wearing = key => details[key] && ids.length >= rewards.find(r => r.art === key).count
+  function wear(key) {
+    update({ ...details, [key]: !details[key] })
+  }
+
+  return <Passport.Provider value={{ ids, stamp, arrival, temporary, dates: details.dates, wear, wearing }}>
     {children}
-    {book && <PassportDialog book={book} temporary={temporary} close={() => setBook(null)} />}
   </Passport.Provider>
 }
 
 export function PassportButton() {
-  const { visibleIds, open } = useContext(Passport)
-  const count = visibleIds.length
-  return <button className="passport-entry" aria-haspopup="dialog" onClick={() => open()}
-    aria-label={'旅行護照，已收集 ' + count + ' / ' + spots.length}>
+  const { ids, wearing } = useContext(Passport)
+  return <Link className="passport-entry" to="/passport" aria-label={'旅行護照，已收集 ' + ids.length + ' / ' + totals}>
     <Picture name="cloud" />
-    <Picture name="passport/cover" />
-    <span>{count}/{spots.length}</span>
-  </button>
+    <Picture name={wearing('midnight') ? 'passport/midnight' : 'passport/cover'} />
+    <span>{ids.length}/{totals}</span>
+  </Link>
 }
 
 export function StampButton({ place, compact = false }) {
-  const { ids, open } = useContext(Passport)
-  if (!spots.includes(place.id)) return null
+  const { ids, stamp } = useContext(Passport)
   const saved = ids.includes(place.id)
-  return <button className="stamp-button" aria-haspopup="dialog" onClick={() => open(place.id)}
+  return <button className="stamp-button" onClick={() => stamp(place.id)}
     aria-label={saved ? '已集章，查看旅行護照' : '收集' + place.name + '紀念章'}>
     <Picture name={saved ? 'passport/check' : 'passport/stamp'} />
     {compact ? (saved ? '已集章' : '蓋章') : (saved ? '已集章・查看護照' : '蓋上這一站的紀念章')}
   </button>
 }
 
-function StampSlot({ id, collected, fresh }) {
-  const place = byId[id]
-  const label = place.name + (collected ? '，已收集' : '，尚未收集') + '，查看景點'
+function StampSlot({ place, fresh, view }) {
+  const { ids, dates } = useContext(Passport)
+  const { id, name } = place
+  const collected = ids.includes(id)
+  const date = collected && dates[id]
+  const label = name + (date ? '，' + date + ' 集章' : collected ? '，已收集' : '，尚未收集') + '，查看景點'
   return <Link className={'stamp-slot' + (fresh ? ' newly-stamped' : '')}
-    aria-label={label} title={label} to={'/attractions/' + id}>
-    <div className="stamp-art">
-      {(!collected || fresh) && <Picture className="sketch" name={'passport/' + id + '-outline'} />}
+    data-stamp={id} aria-label={label} title={label} to={'/attractions/' + id} state={{ fromPassport: view }}>
+    <div className={'stamp-art' + (place.position ? '' : ' scenic-stamp')}>
+      {(!collected || fresh) && <Picture className="sketch" name={stampArt(place, false)} />}
       {collected && <>
-        <Picture className="ink" name={'passport/' + id} />
+        <Picture className="ink" name={stampArt(place)} />
         <Picture className="stamp-check" name="passport/check" />
       </>}
       {fresh && <>
@@ -79,78 +106,230 @@ function StampSlot({ id, collected, fresh }) {
         <Picture className="stamp-stars" name="passport/stars" />
       </>}
     </div>
-    <span>{place.name.replace(' ', '')}</span>
+    <span>{name}</span>
+    {view.overview && collected && <small>{date || '已收集'}</small>}
   </Link>
 }
 
-function PassportDialog({ book, temporary, close }) {
+function RewardDialog({ reward, close }) {
   const dialog = useRef(null)
-  const [headerVisible] = useState(() => window.scrollY === 0)
-  const { ids, visibleIds } = useContext(Passport)
-  const count = visibleIds.length
-  const { pathname } = useLocation()
-  const [city, setCity] = useState(() => pages[1].spots.includes(book.id) ? 1 : 0)
-  const [reward, setReward] = useState(false)
-  const [animating, setAnimating] = useState(book.fresh)
-  const complete = count === spots.length
-  const showingCard = complete && reward
-  const onMap = pathname === '/' || pathname === '/map'
-
+  const { ids, wearing, wear } = useContext(Passport)
+  const { name, art: icon, title, wearable, count } = reward
+  const unlocked = reward === classic ? hasClassic(ids) : ids.length >= count
   useLayoutEffect(() => {
     const el = dialog.current
     el.showModal()
     return () => el.close()
   }, [])
-
-  return <dialog ref={dialog} aria-label={showingCard ? '八景紀念明信片' : '旅行護照'}
-    className={'passport-dialog' + (headerVisible && pathname !== '/map' ? ' with-header' : '')} onCancel={close}
-    onClick={event => { if (event.target === dialog.current) close() }}>
-    <div className={showingCard ? 'passport-reward' : 'passport-panel'}>
-      <button className="passport-close" aria-label="關閉旅行護照" onClick={close}>
-        <Picture name="passport/close" />
-      </button>
-      {showingCard ? <>
-        <img className="souvenir" src="/art/passport/postcard.webp" alt="雙北漫遊八景紀念明信片，漫漫在夕陽下揮手" />
-        <div className="passport-actions">
-          <button className="paper" onClick={() => setReward(false)}>返回護照</button>
-          <a className="peach" href="/art/passport/postcard.webp" download="雙北漫遊-八景紀念.webp">下載明信片 ↓</a>
-        </div>
-      </> : <>
-        <div className={'passport-book' + (complete ? ' completed' : '')}
-          onAnimationEnd={event => { if (event.animationName === 'burst') setAnimating(false) }}>
-          <Picture className="book-title" name="passport/title" alt="旅行護照" />
-          <Picture className="book-bear" name={complete ? 'passport/cheer' : 'passport/peek'} />
-          {complete && <div className="book-celebration" aria-hidden="true">
-            <Picture name="sparkles" /><Picture name="petals" />
-            <Picture name="sparkles" /><Picture name="petals" />
-          </div>}
-          <div className="city-tabs" role="group" aria-label="切換護照頁面">
-            {pages.map(({ city: name, spots }, i) => <button key={name} aria-pressed={city === i}
-              onClick={() => { setCity(i); setAnimating(false) }}>
-              {name} <small>{spots.filter(id => visibleIds.includes(id)).length}/{spots.length}</small>
-            </button>)}
-          </div>
-          {pages.map(({ city: name, spots }, i) => <section key={name} aria-label={name}
-            className={'stamp-page' + (i === city ? ' current' : '')}>
-            <h2>{name}</h2>
-            {spots.map(id => <StampSlot key={id} id={id} collected={ids.includes(id)}
-              fresh={animating && book.id === id && ids.includes(id)} />)}
-          </section>)}
-        </div>
-        <div className="passport-actions">
-          <div className="stamp-count paper" role="status">
-            {book.fresh && <span className="sr-only">已蓋上{byId[book.id].name}紀念章。</span>}
-            已收集 {count} / {spots.length}
-            <span className="stamp-track"><span style={{ width: count / spots.length * 100 + '%' }} /></span>
-          </div>
-          {complete ? <button className="peach" onClick={() => { setReward(true); setAnimating(false) }}>領取明信片 →</button>
-            : onMap ? <button className="peach" onClick={close}>繼續探索 →</button>
-              : <Link className="peach" to={'/?spot=' + book.id}>繼續探索 →</Link>}
-        </div>
-        {(temporary || !ids.length) && <div className="passport-note" role="status">
-          {temporary ? '無法儲存進度，重新整理後會遺失這次的章。' : '點選章面看景點，在景點頁蓋章，集滿八枚領明信片！'}
-        </div>}
-      </>}
+  return <dialog ref={dialog} className="prize-dialog paper" aria-label={name} onCancel={close}
+    onClick={e => { if (e.target === dialog.current) close() }}>
+    <div>
+      <button className="passport-close" aria-label="關閉獎勵" onClick={close}><Picture name="passport/close" /></button>
+      <p>{unlocked ? '已解鎖' : '尚未解鎖'}・{title}</p>
+      <h2>{name}</h2>
+      <Picture className={'prize-art' + (unlocked ? '' : ' locked')} name={'passport/' + icon} />
+      {unlocked ? <div className="prize-buttons">
+        {wearable && <button className="folio-button" onClick={() => wear(icon)}>
+          {wearing(icon) ? '恢復原樣' : '套用' + (icon === 'captain' ? '造型' : '封面')}
+        </button>}
+        <a className="peach" href={art('passport/' + icon)} download={'雙北漫遊-' + name + '.webp'}>下載獎勵 ↓</a>
+      </div> : <p>再收集 {count - ids.length} 枚紀念章就能領取！</p>}
     </div>
   </dialog>
+}
+
+function Milestones({ count, show }) {
+  const { ids } = useContext(Passport)
+  return <section className="milestones">
+    <h2>我的里程碑</h2>
+    <div>{rewards.map(reward => {
+      const locked = count < reward.count
+      return <button key={reward.art} onClick={() => show(reward)} aria-haspopup="dialog"
+        aria-label={reward.count + ' 枚，' + reward.name + (locked ? '，未解鎖' : '，已解鎖')}>
+        <span className={'prize-icon ' + reward.art}>
+          <Picture name={'passport/' + reward.art} />
+          {locked ? <i className="prize-lock" /> : <Picture name="passport/check" className="prize-tick" />}
+        </span>
+        <strong>{reward.count} 枚</strong>
+        <small>{reward.title}</small>
+      </button>
+    })}</div>
+    {hasClassic(ids) && <button className="inline-link" onClick={() => show(classic)}>領取八景紀念明信片 →</button>}
+  </section>
+}
+
+function Recommendation({ next, view }) {
+  const { wearing } = useContext(Passport)
+  return <section className="stamp-next">
+    <Picture name={'passport/' + (wearing('captain') ? 'captain' : next ? 'guide' : 'cheer')} />
+    <div>
+      <h2>{next ? '漫漫推薦下一站' : '雙北傳奇旅人'}</h2>
+      {next ? <Link to={'/attractions/' + next.id} state={{ fromPassport: view }}>
+        <span className="taped"><PlacePicture place={next} /></span>
+        <span>{next.name}<b className="peach">前往集章 →</b></span>
+      </Link> : <p>恭喜你集滿 {totals} 枚紀念章！<br />下載護照，留下這趟旅行的回憶。</p>}
+    </div>
+  </section>
+}
+
+function DownloadButton() {
+  const { ids, dates, wearing } = useContext(Passport)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState(false)
+  async function download() {
+    setBusy(true)
+    setError(false)
+    try {
+      const { downloadPassport } = await import('./passport-image')
+      await downloadPassport(ids, dates, wearing('midnight'), wearing('captain'))
+    } catch {
+      setError(true)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return <div className="passport-download">
+    <button className="peach" disabled={busy} onClick={download}>
+      <Picture name="passport/cover" />{busy ? '製作紀念圖中…' : '下載旅行護照 ↓'}
+    </button>
+    <small role="status">{error ? '護照圖片製作失敗，請再試一次。' : '含所有景點與集章日期的 PNG 圖片'}</small>
+  </div>
+}
+
+function PageControls({ page, pages, turn }) {
+  return <div className="turn-pages" role="group" aria-label="護照翻頁">
+    <button disabled={!page} onClick={() => turn(page - 1)} aria-label="上一頁">‹</button>
+    {Array.from({ length: pages }, (_, i) => <button key={i} aria-label={'第 ' + (i + 1) + ' 頁'}
+      aria-current={page === i ? 'page' : undefined} onClick={() => turn(i)}>{i + 1}</button>)}
+    <button disabled={page + 1 === pages} onClick={() => turn(page + 1)} aria-label="下一頁">›</button>
+  </div>
+}
+
+export function PassportPage() {
+  const { ids, temporary, arrival, wearing } = useContext(Passport)
+  const { state } = useLocation()
+  const initial = findStamp(arrival?.id) || state?.returnView
+  const [city, setCity] = useState(initial?.city || 0)
+  const [page, setPage] = useState(initial?.page || 0)
+  const [query, setQuery] = useState(initial?.query || '')
+  const [filter, setFilter] = useState(initial?.filter || '全部')
+  const [overview, setOverview] = useState(initial?.overview || false)
+  const view = { city, page, query, filter, overview }
+  const [reward, setReward] = useState(null)
+  const [fresh, setFresh] = useState(arrival?.fresh ? arrival.id : null)
+  const [pressing, setPressing] = useState(() => Boolean(fresh) && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const frame = useRef(null)
+  useEffect(() => {
+    if (!arrival) return
+    const job = requestAnimationFrame(() => {
+      frame.current?.querySelector('[data-stamp="' + arrival.id + '"]')?.scrollIntoView({ block: 'nearest' })
+    })
+    return () => cancelAnimationFrame(job)
+  }, [arrival])
+
+  useEffect(() => {
+    if (!fresh) return
+    const reveal = setTimeout(() => setPressing(false), 650)
+    const finish = setTimeout(() => {
+      setFresh(null)
+      const [prize] = unlockedBy(ids, fresh)
+      if (prize) setReward(currentPrize => currentPrize || prize)
+    }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 100 : 1550)
+    return () => { clearTimeout(reveal); clearTimeout(finish) }
+  }, [fresh, ids])
+
+  const progress = pressing ? ids.filter(id => id !== fresh) : ids
+  const count = progress.length
+  const filtered = filterChapters(ids, filter, query)
+  const totalPages = Math.max(...filtered.map(list => Math.ceil(list.length / spreadSize)))
+  const current = Math.max(0, Math.min(page, totalPages - 1))
+  const first = current * spreadSize
+  const sections = overview ? filtered : filtered.map(list => list.slice(first, first + spreadSize))
+  const active = sections[city].length ? city : 1 - city
+  const counts = chapters.map(list => list.filter(p => progress.includes(p.id)).length)
+  const next = chapters[city].find(p => !ids.includes(p.id)) || chapters[1 - city].find(p => !ids.includes(p.id))
+
+  function turn(index) {
+    setPage(index)
+    setFresh(null)
+    setPressing(false)
+  }
+  function reset() {
+    setFilter('全部')
+    setQuery('')
+    turn(0)
+  }
+
+  return <div className={'passport-home' + (wearing('midnight') ? ' midnight' : '')}>
+    <svg width="0" height="0" aria-hidden="true" className="sketch-filter">
+      <defs>
+        <filter id="pencil" colorInterpolationFilters="sRGB">
+          <feColorMatrix type="saturate" values="0" result="gray" />
+          <feGaussianBlur in="gray" stdDeviation="1.45" result="blur" />
+          <feComposite in="gray" in2="blur" operator="arithmetic" k2="2.1" k3="-1.93" k4=".86" />
+          <feComponentTransfer>
+            <feFuncR type="linear" slope=".79" intercept=".21" />
+            <feFuncG type="linear" slope=".85" intercept=".13" />
+            <feFuncB type="linear" slope=".81" intercept=".11" />
+            <feFuncA type="linear" slope="0" intercept="1" />
+          </feComponentTransfer>
+        </filter>
+      </defs>
+    </svg>
+    <div className="passport-sky">
+      <h1><Picture name="passport/title" alt="旅行護照" /></h1>
+      <div className="stamp-count" role="status">
+        已收集 {count} / {totals}
+        <span className="stamp-track"><span style={{ width: count / totals * 100 + '%' }} /></span>
+      </div>
+    </div>
+    <div className="passport-wrap">
+      <div className="stamp-tools">
+        <label><span className="sr-only">搜尋景點</span><input type="search" value={query} placeholder="搜尋景點"
+          onChange={e => { setQuery(e.target.value); turn(0) }} /></label>
+        <div role="group" aria-label="集章狀態">
+          {['全部', '已收集', '未收集'].map(value => <button key={value} aria-pressed={value === filter}
+            onClick={() => { setFilter(value); turn(0) }}>{value}</button>)}
+        </div>
+        <button className="folio-button" aria-pressed={overview} onClick={() => { turn(current); setOverview(!overview) }}>
+          {overview ? '‹ 返回護照' : <><i aria-hidden="true" />集章總覽</>}
+        </button>
+      </div>
+      {temporary && <p role="alert" className="folio-note">瀏覽器未能儲存全部變更。離開前請下載護照留念。</p>}
+      {(query || filter !== '全部') && <p className="folio-note" role="status">
+        找到 {filtered.flat().length} 個景點　<button className="inline-link" onClick={reset}>清除篩選</button>
+      </p>}
+      {totalPages ? <>
+        <div ref={frame} className={overview ? 'stamp-overview' : 'passport-book'}>
+          {!overview && <>
+            <Picture name={'passport/' + (wearing('captain') ? 'captain' : 'peek')} className="book-bear" />
+            <div className="city-tabs" role="group" aria-label="選擇城市">
+              {cities.map((name, i) => <button key={name} aria-pressed={active === i} disabled={!filtered[i].length}
+                onClick={() => { turn(sections[i].length ? current : 0); setCity(i) }}>
+                {name} <small>{counts[i]}/{chapters[i].length}</small>
+              </button>)}
+            </div>
+          </>}
+          {sections.map((list, i) => <section key={cities[i] + current} aria-label={cities[i]}
+            className={'stamp-page' + (i === active ? ' current' : '')}>
+            <h2>{cities[i]} <small>{counts[i]} / {chapters[i].length}</small></h2>
+            {list.length ? list.map(place => <StampSlot key={place.id} place={place} fresh={fresh === place.id} view={view} />)
+              : <p>{filtered[i].length ? '這一頁沒有其他章了' : '沒有符合條件的景點'}</p>}
+          </section>)}
+        </div>
+        {!overview && totalPages > 1 && <PageControls page={current} pages={totalPages} turn={turn} />}
+      </> : <div className="folio-empty"><Picture name="puzzled" />
+        <p>{filter === '未收集' && count === totals ? '全部收集完成！' : '這裡還沒有紀念章。'}</p>
+        <button className="folio-button" onClick={reset}>回到全部景點</button></div>}
+      <p className="folio-note" role="status">{arrival && ids.includes(arrival.id) && !query && filter === '全部' && !overview && initial?.page === current
+        ? byId[arrival.id].name + '・已收集紀念章' : '點選紀念章看景點，在景點頁蓋章。'}</p>
+      <DownloadButton />
+      {!overview && <div className="passport-extras">
+        <Recommendation next={next} view={view} />
+        <Milestones count={count} show={setReward} />
+      </div>}
+      <p className="folio-note">進度保存在這個瀏覽器。下載的紀念圖可用來分享與留念。</p>
+    </div>
+    {reward && <RewardDialog reward={reward} close={() => setReward(null)} />}
+  </div>
 }

@@ -265,8 +265,9 @@ function GuideDetail({ area, title, intro, parent, backLabel, illustration, acti
   const station = from && allStations.find(s => s.code === from.code && s.line.id === from.line)
   const listLink = state?.returnSearch ? parent + '?' + state.returnSearch : parent
   return <article className="wrap page guide-page guide-detail">
-    <Link className="inline-link guide-back" to={station ? metroPath(station) : listLink}>
-      ← {station ? '捷運線探索・' + station.name : backLabel}
+    <Link className="inline-link guide-back" to={state?.fromPassport ? '/passport' : station ? metroPath(station) : listLink}
+      state={state?.fromPassport ? { returnView: state.fromPassport } : undefined}>
+      ← {state?.fromPassport ? '旅行護照' : station ? '捷運線探索・' + station.name : backLabel}
     </Link>
     <header className="guide-detail-heading">
       <p>{area}</p>

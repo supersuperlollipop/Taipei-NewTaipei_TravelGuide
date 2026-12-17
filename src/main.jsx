@@ -4,7 +4,7 @@ import { BrowserRouter, Routes, Route, Link, useLocation } from 'react-router-do
 import { places, themes, stories, byId } from './travel'
 import { TravelContext, useTravel, useCollection, Header, Footer, Picture, PlacePicture } from './ui'
 import TravelMap from './TravelMap'
-import { PassportProvider } from './Passport'
+import { PassportPage, PassportProvider } from './Passport'
 import { SceneSwitch, useScene } from './Scene'
 import Metro from './Metro'
 import '@fontsource/noto-serif-tc/800.css'
@@ -130,6 +130,7 @@ function App() {
             <PlaceGrid list={favorites.ids.map(id => byId[id])} /></> : <Empty>點選景點旁的愛心，就能在這裡找到它。</Empty>}
         </section>} />
         <Route path="/metro" element={<Metro />} />
+        <Route path="/passport" element={<PassportPage />} />
         <Route path="/planner" element={<Planner />} />
         <Route path="*" element={<Empty>找不到這個頁面。</Empty>} />
       </Routes>

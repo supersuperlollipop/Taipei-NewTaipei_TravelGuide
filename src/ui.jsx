@@ -57,7 +57,7 @@ const nav = [
   ['/', 'home', '首頁'], ['/attractions', 'binoculars', '探索景點'],
   ['/food', 'pudding', '美食探索'], ['/map', 'map', '旅遊地圖'],
   ['/metro', 'metro', '捷運線探索'],
-  ['/planner', 'notebook', '行程規劃'], ['/favorites', 'backpack', '我的收藏'],
+  ['/planner', 'notebook', '行程規劃'], ['/passport', 'passport/cover', '旅行護照'], ['/favorites', 'backpack', '我的收藏'],
 ]
 
 export function Header() {
