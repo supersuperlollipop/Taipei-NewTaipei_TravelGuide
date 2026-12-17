@@ -42,7 +42,6 @@
 .manman { position: absolute; pointer-events: none; filter: drop-shadow(0 3px 2px #46231d40) }
 @media (min-width: 901px) and (min-aspect-ratio: 10/11) {
   .manman { right: 10%; bottom: 4%; width: min(10vw,18cqh) }
-  [data-scene=night] .map-search { left: 14% }
   .boat-b { left: 74%; top: 77% }
 }
 .manman img:first-child { position: absolute; width: 145%; max-width: none; bottom: -16%; left: -23% }

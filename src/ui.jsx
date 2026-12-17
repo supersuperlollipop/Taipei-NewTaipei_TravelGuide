@@ -83,7 +83,8 @@ export function Header() {
     </button>
     {open && <button className="scrim" aria-label="收起選單" onClick={() => setOpen(false)} />}
     <nav id="navigation" className={open ? 'open' : ''} aria-label="主選單">
-      {nav.map(([to, icon, title]) => <NavLink key={to} to={to} end={to === '/'}>
+      {nav.map(([to, icon, title]) => <NavLink key={to} to={to} end={to === '/'}
+        state={to === '/passport' && location.pathname === '/' ? { map: { pathname: '/', search: location.search } } : undefined}>
         <Picture name={icon} /><span>{title}</span>
       </NavLink>)}
     </nav>

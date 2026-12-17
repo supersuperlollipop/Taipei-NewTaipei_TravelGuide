@@ -12,7 +12,7 @@
 }
 .map-stage.expanded { --map-height: calc(100svh - 52px); height: var(--map-height); max-height: none }
 .viewport, .world, .base, .decor { position: absolute; inset: 0; width: 100%; height: 100% }
-.viewport { overflow: hidden; touch-action: pan-y; user-select: none }
+.viewport { overflow: clip; touch-action: pan-y; user-select: none }
 .expanded .viewport, .viewport[data-zoomed=true] { touch-action: none }
 .viewport[data-zoomed=true] { cursor: grab }
 .world { transition: transform .38s ease-out }
@@ -97,7 +97,11 @@
 .maokong .placard { top: 64%; left: 79% }
 .placard.fixed, .expanded .placard, .landmark:is(:hover,:focus-visible) .placard { display: block }
 .map-search, .preview, .random, .map-mode, .zoom, .reset { position: absolute; z-index: 3 }
-.map-search { left: var(--edge); top: 3.9%; width: clamp(322px, 26.7vw, 520px); z-index: 5 }
+.map-search { left: 1.6%; top: 3.2%; width: clamp(272px, 22vw, 370px); z-index: 5 }
+@media (min-width: 901px) {
+  .map-search .search-bar { gap: .7em; font-size: clamp(15px,1.12vw,19px) }
+  .suggestions { width: max(100%,350px) }
+}
 .search-bar, .zoom, .reset {
   border: 2px solid #e2b486;
   box-shadow: inset 0 0 0 3px #fffdf3,inset 0 -5px 10px #ffc98895, 0 3px #cb8959, var(--shadow);
@@ -190,6 +194,46 @@
 .zoom button:enabled:hover { color: #d94535 }
 .reset { right: var(--edge); bottom: calc(5% + clamp(102px,9.4vw,170px)); font-size: 16px; padding: .4em .65em }
 .map-hint, .spot-list { display: none }
+.viewport[data-zoomed=true] .landmark:not(:is(:hover,:focus-visible)) .placard { display: none }
+.viewport[data-zoomed=true] .placard { scale: calc(1 / var(--map-scale)); transform-origin: left center }
+.viewport[data-zoomed=true] .jiufen .placard { transform-origin: right center }
+.little-place {
+  position: absolute; z-index: 2; translate: -50% -50%;
+  scale: calc(1 / var(--map-scale)); width: clamp(41px,4.1vw,64px); aspect-ratio: 1;
+  border-radius: 50%; border: 3px solid #fffae1; background: #ffc66f;
+  box-shadow: 0 0 0 2px #b75537,0 4px 7px #59371599;
+  transition: scale .38s ease-out;
+}
+.dragging .little-place { transition: none }
+.little-place img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; animation: pin-appear .28s ease-out }
+@keyframes pin-appear { from { opacity: .3; transform: scale(.5) } }
+.little-place::before {
+  content: ''; position: absolute; inset: auto 50% -9px auto; translate: 50%;
+  width: 15px; height: 10px; background: #b75537; clip-path: polygon(0 0,100% 0,50% 100%);
+}
+.little-place span {
+  position: absolute; bottom: calc(100% + 7px); left: 50%; translate: -50%; width: max-content;
+  font-size: 15px; background: var(--paper); border: 1px solid #c57a43; padding: .18em .65em; border-radius: 16px;
+  color: var(--ink); box-shadow: var(--shadow); display: none; pointer-events: none;
+}
+.little-place:is(:hover,:focus-visible,[aria-pressed=true]) { z-index: 4; box-shadow: 0 0 0 3px #ff704a,0 0 0 6px #ffe372,0 5px 12px #773819 }
+.little-place[aria-pressed=false][data-labelled=true] span {
+  display: block; bottom: auto; top: calc(100% - 2px); font-size: clamp(13px,1vw,16px);
+  padding: .07em .6em .13em; box-shadow: 0 2px 3px #54210377;
+}
+.little-place[aria-pressed=false]:is(:hover,:focus-visible) span { display: block; background-color: #ffedbc }
+.small-preview .preview-title { white-space: normal; gap: 4px }
+.small-preview .preview-title h2.long { font-size: 1em; text-wrap: balance }
+.small-preview .preview-title .favorite { flex-shrink: 0 }
+.small-preview .preview-info { min-width: 0 }
+.small-preview .preview-pic { width: 39% }
+.small-preview .preview-pic .scenic { object-fit: cover }
+@media (max-width: 480px) {
+  .little-place { width: 38px; border-width: 2px }
+  .small-preview .preview-title h2.long { font-size: 14px }
+  .small-preview .preview-info { gap: 0 }
+  .small-preview .view-place { padding-block: .12em }
+}
 @media (min-width: 901px) {
   .preview.featured { font-size: clamp(15px, min(2.4cqh, 1.42vw), 22px); padding: .62em }
   .preview.featured::after { height: 1.32em }
@@ -211,7 +255,7 @@
     height: max(var(--map-height), calc(var(--bar) + var(--scene) + var(--post) + var(--controls)));
   }
   .viewport { top: var(--bar); height: var(--scene); mask-image: linear-gradient(transparent,#000 5% 97%,transparent) }
-  .map-search { width: min(75%,435px); top: 21px }
+  .map-search { left: var(--edge); width: min(75%,435px); top: 21px }
   .search-bar { gap: .75em; padding: .32em .38em .4em .7em }
   .search-bar input { font-size: 16px }
   .preview {

@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 import { byId, landmarks, places, searchPlaces, themes } from '../src/travel.js'
 
-test('雙北各三十站，只有手繪八景使用地圖座標', () => {
+test('雙北各三十站，八大地標保留獨立的建築插畫尺寸', () => {
   assert.equal(places.length, 60)
   assert.equal(Object.keys(byId).length, places.length)
   for (const city of ['臺北市', '新北市']) {

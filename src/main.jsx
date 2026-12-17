@@ -89,9 +89,12 @@ function App() {
   const plan = useCollection('shuangbei.plan')
   const checkins = useCollection('shuangbei.food.checkins', foodById)
   const [toast, setToast] = useState(null)
-  const { pathname } = useLocation()
-  const expanded = pathname === '/map'
-  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
+  const location = useLocation()
+  const passport = location.pathname === '/passport'
+  // 開啟護照時保持地圖元件掛載，關閉後仍在原來的縮放和位置。
+  const background = passport ? location.state?.map || { pathname: '/' } : location
+  const expanded = background.pathname === '/map'
+  useEffect(() => { window.scrollTo(0, 0) }, [background.pathname])
   useEffect(() => {
     if (!toast) return
     const timeout = setTimeout(() => setToast(null), 2400)
@@ -117,7 +120,7 @@ function App() {
   return <TravelContext.Provider value={{ favorites, plan, save, toggle, scene, checkins, checkIn }}>
     {expanded ? <header className="map-toolbar paper"><Link to="/">← 雙北漫遊</Link><SceneSwitch scene={scene} /></header> : <Header />}
     <main>
-      <Routes>
+      <Routes location={background}>
         <Route path="/" element={<Home />} />
         <Route path="/map" element={<TravelMap expanded />} />
         <Route path="/attractions" element={<Attractions />} />
@@ -130,10 +133,10 @@ function App() {
             <PlaceGrid list={favorites.ids.map(id => byId[id])} /></> : <Empty>點選景點旁的愛心，就能在這裡找到它。</Empty>}
         </section>} />
         <Route path="/metro" element={<Metro />} />
-        <Route path="/passport" element={<PassportPage />} />
         <Route path="/planner" element={<Planner />} />
         <Route path="*" element={<Empty>找不到這個頁面。</Empty>} />
       </Routes>
+      {passport && <PassportPage />}
     </main>
     {!expanded && <Footer />}
     <div role="status" className={toast ? 'toast' : ''}>{toast?.message}</div>

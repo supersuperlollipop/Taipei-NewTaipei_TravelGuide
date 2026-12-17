@@ -26,7 +26,7 @@ export function PassportProvider({ children }) {
   const [temporary, setTemporary] = useState(false)
   const [arrival, setArrival] = useState(null)
   const navigate = useNavigate()
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   useEffect(() => {
     function sync(event) {
       if (!event.key || event.key === infoKey) setDetails(readDetails())
@@ -55,7 +55,7 @@ export function PassportProvider({ children }) {
       update({ ...details, dates: { ...details.dates, [id]: stampDay() } })
     }
     setArrival({ id, fresh })
-    navigate('/passport')
+    navigate('/passport', { state: pathname === '/' || pathname === '/map' ? { map: { pathname, search } } : undefined })
   }
 
   const wearing = key => details[key] && ids.length >= rewards.find(r => r.art === key).count
@@ -70,7 +70,8 @@ export function PassportProvider({ children }) {
 
 export function PassportButton() {
   const { ids, wearing } = useContext(Passport)
-  return <Link className="passport-entry" to="/passport" aria-label={'旅行護照，已收集 ' + ids.length + ' / ' + totals}>
+  const { pathname, search } = useLocation()
+  return <Link className="passport-entry" to="/passport" state={{ map: { pathname, search } }} aria-label={'旅行護照，已收集 ' + ids.length + ' / ' + totals}>
     <Picture name="cloud" />
     <Picture name={wearing('midnight') ? 'passport/midnight' : 'passport/cover'} />
     <span>{ids.length}/{totals}</span>
@@ -192,7 +193,7 @@ function DownloadButton() {
     <button className="peach" disabled={busy} onClick={download}>
       <Picture name="passport/cover" />{busy ? '製作紀念圖中…' : '下載旅行護照 ↓'}
     </button>
-    <small role="status">{error ? '護照圖片製作失敗，請再試一次。' : '含所有景點與集章日期的 PNG 圖片'}</small>
+    {error && <small role="alert">圖片製作失敗，請再試一次。</small>}
   </div>
 }
 
@@ -206,6 +207,15 @@ function PageControls({ page, pages, turn }) {
 }
 
 export function PassportPage() {
+  const navigate = useNavigate()
+  const dialog = useRef(null)
+  const title = useRef(null)
+  useLayoutEffect(() => {
+    const el = dialog.current
+    el.showModal()
+    title.current.focus({ preventScroll: true })
+    return () => el.close()
+  }, [])
   const { ids, temporary, arrival, wearing } = useContext(Passport)
   const { state } = useLocation()
   const initial = findStamp(arrival?.id) || state?.returnView
@@ -214,7 +224,18 @@ export function PassportPage() {
   const [query, setQuery] = useState(initial?.query || '')
   const [filter, setFilter] = useState(initial?.filter || '全部')
   const [overview, setOverview] = useState(initial?.overview || false)
-  const view = { city, page, query, filter, overview }
+  const [extras, setExtras] = useState(initial?.extras || false)
+  const view = { city, page, query, filter, overview, extras }
+  function close() {
+    if (state?.map) navigate(-1)
+    else navigate('/', { replace: true })
+  }
+  function switchPanel(panel) {
+    turn(current)
+    setExtras(panel === 'extras')
+    setOverview(panel === 'overview')
+    dialog.current.scrollTop = 0
+  }
   const [reward, setReward] = useState(null)
   const [fresh, setFresh] = useState(arrival?.fresh ? arrival.id : null)
   const [pressing, setPressing] = useState(() => Boolean(fresh) && !matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -240,7 +261,7 @@ export function PassportPage() {
 
   const progress = pressing ? ids.filter(id => id !== fresh) : ids
   const count = progress.length
-  const filtered = filterChapters(ids, filter, query)
+  const filtered = overview ? filterChapters(ids, filter, query) : chapters
   const totalPages = Math.max(...filtered.map(list => Math.ceil(list.length / spreadSize)))
   const current = Math.max(0, Math.min(page, totalPages - 1))
   const first = current * spreadSize
@@ -260,7 +281,9 @@ export function PassportPage() {
     turn(0)
   }
 
-  return <div className={'passport-home' + (wearing('midnight') ? ' midnight' : '')}>
+  return <dialog className={'passport-home' + (wearing('midnight') ? ' midnight' : '')} ref={dialog}
+    aria-label="旅行護照" onCancel={e => { if (e.target === dialog.current) { e.preventDefault(); close() } }}
+    onClick={e => { if (e.target === dialog.current) close() }}>
     <svg width="0" height="0" aria-hidden="true" className="sketch-filter">
       <defs>
         <filter id="pencil" colorInterpolationFilters="sRGB">
@@ -276,30 +299,28 @@ export function PassportPage() {
         </filter>
       </defs>
     </svg>
-    <div className="passport-sky">
-      <h1><Picture name="passport/title" alt="旅行護照" /></h1>
-      <div className="stamp-count" role="status">
-        已收集 {count} / {totals}
-        <span className="stamp-track"><span style={{ width: count / totals * 100 + '%' }} /></span>
-      </div>
-    </div>
-    <div className="passport-wrap">
-      <div className="stamp-tools">
+    <div className={'passport-wrap' + (overview || extras ? ' folio-panel' : '')}>
+      <h1 ref={title} tabIndex={-1}><Picture name="passport/title" alt="旅行護照" /></h1>
+      <button className="passport-close" aria-label="關閉旅行護照" onClick={close}>
+        <Picture name="passport/close" />
+      </button>
+      {(overview || extras) && <button className="folio-button back-book" onClick={() => switchPanel('book')}>‹ 返回護照</button>}
+      {overview && <div className="stamp-tools">
         <label><span className="sr-only">搜尋景點</span><input type="search" value={query} placeholder="搜尋景點"
           onChange={e => { setQuery(e.target.value); turn(0) }} /></label>
         <div role="group" aria-label="集章狀態">
           {['全部', '已收集', '未收集'].map(value => <button key={value} aria-pressed={value === filter}
             onClick={() => { setFilter(value); turn(0) }}>{value}</button>)}
         </div>
-        <button className="folio-button" aria-pressed={overview} onClick={() => { turn(current); setOverview(!overview) }}>
-          {overview ? '‹ 返回護照' : <><i aria-hidden="true" />集章總覽</>}
-        </button>
-      </div>
+      </div>}
       {temporary && <p role="alert" className="folio-note">瀏覽器未能儲存全部變更。離開前請下載護照留念。</p>}
-      {(query || filter !== '全部') && <p className="folio-note" role="status">
+      {overview && (query || filter !== '全部') && <p className="folio-note" role="status">
         找到 {filtered.flat().length} 個景點　<button className="inline-link" onClick={reset}>清除篩選</button>
       </p>}
-      {totalPages ? <>
+      {extras ? <div className="passport-extras">
+        <Recommendation next={next} view={view} />
+        <Milestones count={count} show={setReward} />
+      </div> : totalPages ? <>
         <div ref={frame} className={overview ? 'stamp-overview' : 'passport-book'}>
           {!overview && <>
             <Picture name={'passport/' + (wearing('captain') ? 'captain' : 'peek')} className="book-bear" />
@@ -317,19 +338,29 @@ export function PassportPage() {
               : <p>{filtered[i].length ? '這一頁沒有其他章了' : '沒有符合條件的景點'}</p>}
           </section>)}
         </div>
-        {!overview && totalPages > 1 && <PageControls page={current} pages={totalPages} turn={turn} />}
       </> : <div className="folio-empty"><Picture name="puzzled" />
         <p>{filter === '未收集' && count === totals ? '全部收集完成！' : '這裡還沒有紀念章。'}</p>
         <button className="folio-button" onClick={reset}>回到全部景點</button></div>}
-      <p className="folio-note" role="status">{arrival && ids.includes(arrival.id) && !query && filter === '全部' && !overview && initial?.page === current
-        ? byId[arrival.id].name + '・已收集紀念章' : '點選紀念章看景點，在景點頁蓋章。'}</p>
-      <DownloadButton />
-      {!overview && <div className="passport-extras">
-        <Recommendation next={next} view={view} />
-        <Milestones count={count} show={setReward} />
-      </div>}
-      <p className="folio-note">進度保存在這個瀏覽器。下載的紀念圖可用來分享與留念。</p>
+      {!overview && !extras && <>
+        <div className="folio-progress">
+          <div className="stamp-count" role="status">
+            已收集 {count} / {totals}
+            <span className="stamp-track"><span style={{ width: count / totals * 100 + '%' }} /></span>
+          </div>
+          <PageControls page={current} pages={totalPages} turn={turn} />
+        </div>
+        <div className="folio-options">
+          <button className="folio-button" onClick={() => switchPanel('overview')}><i aria-hidden="true" />集章總覽</button>
+          <button className="folio-button" onClick={() => switchPanel('extras')}>
+            <Picture name="passport/trophy" />成就獎勵
+          </button>
+          <DownloadButton />
+        </div>
+        {arrival && ids.includes(arrival.id) && initial?.page === current &&
+          <span className="sr-only" role="status">{byId[arrival.id].name}・已收集紀念章</span>}
+      </>}
+      {overview && <DownloadButton />}
     </div>
     {reward && <RewardDialog reward={reward} close={() => setReward(null)} />}
-  </div>
+  </dialog>
 }
