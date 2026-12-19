@@ -2,7 +2,7 @@ import React from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import { foodById, foodByPlace, foods, mustDishes } from './food'
 import { findFood, streetShops } from './food-explore'
-import { byId, matchesSearch, places, reviewedOn, searchPlaces, themes } from './travel'
+import { byId, reviewedOn } from './travel'
 import { FoodStreet, FoodCheck, FoodHeart, FoodPicture } from './FoodStreet'
 import { Favorite, Picture, PlacePicture, useTravel } from './ui'
 import { PlaceStory } from './PlaceStory'
@@ -32,13 +32,6 @@ function useFilters() {
     setParams(next, { replace: true })
   }
   return { params, change, setParams, reset: () => setParams({}, { replace: true }) }
-}
-
-function GuideTitle({ icon, title, children }) {
-  return <header className="guide-title">
-    <Picture name={icon} />
-    <div><h1>{title}</h1><p>{children}</p></div>
-  </header>
 }
 
 function FilterSelect({ title, value, onChange, all, options }) {
@@ -93,37 +86,6 @@ export function PlaceGrid({ list, returnSearch }) {
       </div>
     </article>)}
   </div>
-}
-
-export function Attractions() {
-  const { params, change, reset } = useFilters()
-  const query = params.get('q') || ''
-  const city = params.get('city') || ''
-  const district = params.get('district') || ''
-  const type = params.get('type') || ''
-  const theme = params.get('theme') || ''
-  const cityPlaces = places.filter(place => place.area.startsWith(city))
-  const districts = [...new Set(cityPlaces.map(districtOf))]
-  const types = [...new Set(places.map(place => place.type))]
-  const list = searchPlaces(cityPlaces, query).filter(place => (!district || districtOf(place) === district)
-    && (!type || place.type === type) && (!theme || place.themes.includes(theme)))
-
-  return <section className="wrap page guide-page">
-    <GuideTitle icon="binoculars" title="探索景點">從山城老街走到城市地標，找一站開始雙北散步。</GuideTitle>
-    <GuideFilters query={query} setQuery={value => change('q', value)} queryLabel="搜尋景點"
-      placeholder="名稱或地點">
-      <FilterSelect title="城市" value={city} onChange={value => change('city', value)} all="雙北全區" options={cities} />
-      <FilterSelect title="行政區" value={district} onChange={value => change('district', value)} all="全部行政區" options={districts} />
-      <FilterSelect title="景點類型" value={type} onChange={value => change('type', value)} all="全部類型" options={types} />
-    </GuideFilters>
-    <div className="guide-themes" role="group" aria-label="依旅遊主題篩選">
-      {['', ...themes.map(item => item.name)].map(name => <button key={name} type="button"
-        aria-pressed={theme === name} onClick={() => change('theme', name)}>{name || '全部主題'}</button>)}
-    </div>
-    <Results count={list.length} unit="個景點" filtered={Boolean(query || city || district || type || theme)} reset={reset} />
-    {list.length ? <PlaceGrid list={list} returnSearch={params.toString()} />
-      : <EmptyGuide>找不到符合條件的景點，試試其他關鍵字或清除篩選。</EmptyGuide>}
-  </section>
 }
 
 function FoodMapLink({ food, className }) {

@@ -14,7 +14,8 @@ import './passport.css'
 import './passport-effects.css'
 import './scene.css'
 import { foodById } from './food'
-import { Attractions, AttractionDetail, Food, FoodDetail, PlaceGrid } from './Guide'
+import { AttractionDetail, Food, FoodDetail, PlaceGrid } from './Guide'
+import { Attractions } from './ExplorePage'
 
 const detail = place => '/attractions/' + place.id
 
@@ -137,7 +138,7 @@ function App() {
       </Routes>
       {passport && <PassportPage />}
     </main>
-    {!expanded && <Footer />}
+    {!expanded && <Footer compact={background.pathname === '/attractions'} />}
     <div role="status" className={toast ? 'toast' : ''}>{toast?.message}</div>
   </TravelContext.Provider>
 }

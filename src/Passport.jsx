@@ -70,6 +70,10 @@ export function PassportProvider({ children }) {
   </Passport.Provider>
 }
 
+export function usePassportStamps() {
+  return useContext(Passport).ids
+}
+
 export function PassportButton() {
   const { ids, wearing } = useContext(Passport)
   const { pathname, search } = useLocation()

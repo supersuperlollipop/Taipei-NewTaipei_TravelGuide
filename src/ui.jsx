@@ -90,7 +90,10 @@ export function Header() {
   </header>
 }
 
-export function Footer() {
+export function Footer({ compact }) {
+  if (compact) return <footer className="explore-footer">
+    <button onClick={() => window.scrollTo(0, 0)}><Picture name="wave" />回到頂端 ↑</button>
+  </footer>
   return <footer>
     <Picture name="station" loading="lazy" className="station" alt="旅行小熊坐在月台上等火車" />
     <div className="footer-bar">
