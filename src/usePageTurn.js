@@ -1,4 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { createPaperCurl } from './paper-curl.js'
+import { shouldTurn } from './paper-curve.js'
 
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -10,22 +12,61 @@ export function usePageTurn(frame, page, pages, setPage, disabled) {
 
   useLayoutEffect(() => {
     if (!turning) return
-    const animations = frame.current.getAnimations({ subtree: true })
+    const book = frame.current
+    if (disabled || !book) {
+      pointer.current = null
+      setTurning(null)
+      return
+    }
+    const animations = book.getAnimations({ subtree: true })
       .filter(a => a.animationName?.startsWith('leaf-'))
+    const clock = animations.find(a => a.animationName === 'leaf-clock')
     const drag = pointer.current
     if (drag?.step) {
       drag.animations = animations
       scrub(drag)
     }
     let active = true
+    let request
+    let render
+    let previous
+    let dirty = true
+    function paint() {
+      if (dirty) {
+        render = createPaperCurl(book, turning.direction === 'prev')
+        if (!render) {
+          for (const animation of animations) animation.finish()
+          return
+        }
+        previous = null
+        dirty = false
+      }
+      const progress = clock.effect.getComputedTiming().progress ?? 0
+      if (previous !== progress) {
+        render(progress)
+        previous = progress
+      }
+      request = requestAnimationFrame(paint)
+    }
+    function prepare() { dirty = true }
+    if (clock) {
+      paint()
+      book.addEventListener('load', prepare, true)
+      window.addEventListener('resize', prepare)
+    }
     // 改變視窗大小或切換減少動態效果，瀏覽器可能會取消動畫。
     Promise.allSettled(animations.map(a => a.finished)).then(() => {
       if (!active) return
       if (!drag?.cancelled) setPage(turning.to)
       setTurning(null)
     })
-    return () => { active = false }
-  }, [turning, frame, setPage])
+    return () => {
+      active = false
+      cancelAnimationFrame(request)
+      book.removeEventListener('load', prepare, true)
+      window.removeEventListener('resize', prepare)
+    }
+  }, [turning, frame, setPage, disabled])
 
   function flip(to) {
     if (disabled || turning || to < 0 || to >= pages || to === page) return
@@ -42,8 +83,8 @@ export function usePageTurn(frame, page, pages, setPage, disabled) {
 
   function start(e) {
     suppressClick.current = false
-    if (disabled || turning || !e.isPrimary || e.button !== 0 || e.target.closest('button')) return
-    pointer.current = { id: e.pointerId, x: e.clientX, y: e.clientY }
+    if (disabled || turning || !e.isPrimary || e.button !== 0 || e.target.closest('.city-tabs')) return
+    pointer.current = { id: e.pointerId, x: e.clientX, y: e.clientY, last: e.clientX, time: e.timeStamp, speed: 0 }
   }
   function move(e) {
     const drag = pointer.current
@@ -61,6 +102,10 @@ export function usePageTurn(frame, page, pages, setPage, disabled) {
       if (!reducedMotion()) flip(page + drag.step)
     }
     drag.progress = Math.min(.99, Math.max(0, dx * drag.step / (e.currentTarget.clientWidth * .62)))
+    const speed = (drag.last - e.clientX) * drag.step / Math.max(8, e.timeStamp - drag.time)
+    drag.speed = drag.speed * .45 + speed * .55
+    drag.last = e.clientX
+    drag.time = e.timeStamp
     scrub(drag)
   }
   function release(e) {
@@ -70,14 +115,19 @@ export function usePageTurn(frame, page, pages, setPage, disabled) {
     if (drag?.id !== e.pointerId) return
     pointer.current = null
     if (!drag.step) return
-    drag.cancelled = e.type !== 'pointerup' || drag.progress < .16
+    const speed = e.timeStamp - drag.time > 90 ? 0 : drag.speed
+    drag.cancelled = e.type !== 'pointerup' || !shouldTurn(drag.progress, speed)
     if (!drag.animations) {
       if (drag.cancelled) setTurning(null)
       else flip(page + drag.step)
     }
     for (const animation of drag.animations || []) {
-      if (drag.cancelled) animation.reverse()
-      else animation.play()
+      if (drag.cancelled && !drag.progress) animation.cancel()
+      else if (drag.cancelled) animation.reverse()
+      else {
+        animation.playbackRate = 1 + Math.min(1.2, Math.max(0, speed) * .48)
+        animation.play()
+      }
     }
   }
   function click(e) {

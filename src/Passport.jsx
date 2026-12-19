@@ -248,8 +248,20 @@ export function PassportPage() {
   }
   function close() {
     if (cover === 'closing') return
-    if (overview || extras || reducedMotion() || cover === 'opening') leave()
-    else setCover('closing')
+    if (reducedMotion()) return leave()
+    if (cover === 'opening') {
+      // 使用者還沒等書攤開就關閉，從當下位置收回。
+      for (const animation of dialog.current.getAnimations({ subtree: true })) {
+        if (animation.playbackRate > 0 && animation.playState === 'running') animation.reverse()
+      }
+      return
+    }
+    setOverview(false)
+    setExtras(false)
+    setFresh(null)
+    setPressing(false)
+    dialog.current.scrollTop = 0
+    setCover('closing')
   }
   useLayoutEffect(() => {
     if (!cover) return
@@ -261,14 +273,16 @@ export function PassportPage() {
       book.style.setProperty('--entry-scale', entry.width / book.offsetWidth * (innerWidth > 800 ? 2 : 1))
     }
     let active = true
-    Promise.allSettled(book.getAnimations().map(a => a.finished)).then(() => {
+    const motion = book.getAnimations()
+    Promise.allSettled(motion.map(a => a.finished)).then(() => {
       if (!active) return
-      if (cover === 'closing') leave()
+      if (cover === 'closing' || motion.some(a => a.playbackRate < 0)) leave()
       else setCover(null)
     })
     return () => { active = false }
   }, [cover])
   function switchPanel(panel) {
+    if (cover || turning) return
     turn(current)
     setExtras(panel === 'extras')
     setOverview(panel === 'overview')
@@ -302,6 +316,20 @@ export function PassportPage() {
   const filtered = overview ? filterChapters(ids, filter, query) : chapters
   const totalPages = Math.max(...filtered.map(list => Math.ceil(list.length / spreadSize)))
   const current = Math.max(0, Math.min(page, totalPages - 1))
+  useEffect(() => {
+    if (overview || extras) return
+    // 趁讀者看這頁，低優先載入相鄰跨頁，避免第一次捲起時露出空白章。
+    for (const index of [current - 1, current + 1]) {
+      if (index < 0 || index >= totalPages) continue
+      for (const list of chapters) {
+        for (const place of list.slice(index * spreadSize, (index + 1) * spreadSize)) {
+          const img = new Image()
+          img.fetchPriority = 'low'
+          img.src = art(stampArt(place, ids.includes(place.id)))
+        }
+      }
+    }
+  }, [current, totalPages, overview, extras, ids])
   const { turning, flip, gestures } = usePageTurn(frame, current, totalPages, setPage,
     Boolean(cover || overview || extras || fresh || reward))
   useLayoutEffect(() => {
@@ -372,9 +400,13 @@ export function PassportPage() {
         <div ref={frame} className={overview ? 'stamp-overview' : 'passport-book'}
           data-turn={turning?.direction} {...(!overview && gestures)}>
           {!overview && <>
-            {cover && <div className="passport-lid" aria-hidden="true">
-              <div className="lid-face" />
-            </div>}
+            {cover && <>
+              <div className="cover-stack" aria-hidden="true"><i /><i /><i /><i /></div>
+              <div className="passport-lid" aria-hidden="true"><div className="lid-face" /></div>
+            </>}
+            <div className="page-stack" aria-hidden="true" style={{ '--read': current / Math.max(1, totalPages - 1) }}>
+              <i /><i />
+            </div>
             <div className="book-ribbon" aria-hidden="true" />
             <Picture name={'passport/' + (wearing('captain') ? 'captain' : 'peek')} className="book-bear" />
             <div className="city-tabs" role="group" aria-label="選擇城市">
@@ -386,10 +418,10 @@ export function PassportPage() {
           </>}
           {sections.map((list, i) => <StampPage key={cities[i] + (turning?.to ?? current)} list={list} side={i} active={active}
             counts={counts} fresh={fresh} view={view} empty={filtered[i].length ? '這一頁沒有其他章了' : '沒有符合條件的景點'} />)}
-          {turning && <div className="previous-spread" inert aria-hidden="true">
+          {turning && <><div className="previous-spread" inert aria-hidden="true">
             {spread(current).map((list, i) => <StampPage key={cities[i]} list={list} side={i}
               active={active} counts={counts} view={view} />)}
-          </div>}
+          </div><canvas className="curl-sheet" aria-hidden="true" /></>}
           {!overview && <>
             <button className="page-edge left" disabled={!current} aria-label="點左側書頁翻回上一頁"
               onClick={() => flip(current - 1)}>‹</button>
