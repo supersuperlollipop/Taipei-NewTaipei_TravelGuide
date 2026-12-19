@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { landmarks, places } from '../src/travel.js'
 import {
   chapters, cities, filterChapters, findStamp, hasClassic, rewards, spreadSize, stampArt, stampDay,
@@ -10,7 +11,7 @@ import {
 const ids = chapters.flat().map(place => place.id)
 const artExists = name => existsSync(new URL('../public/art/' + name + '.webp', import.meta.url))
 
-test('雙北各五頁，每站只出現一次，彩章、未收集圖和獎品都存在', () => {
+test('雙北各五頁，每站只出現一次，獎品圖片都存在', () => {
   assert.equal(totals, 60)
   assert.deepEqual([...ids].sort(), places.map(p => p.id).sort())
   assert.equal(new Set(ids).size, totals)
@@ -19,12 +20,25 @@ test('雙北各五頁，每站只出現一次，彩章、未收集圖和獎品�
     list.forEach((place, index) => {
       assert.ok(place.area.startsWith(cities[city]))
       assert.deepEqual(findStamp(place.id), { city, page: Math.floor(index / spreadSize) })
-      assert.ok(artExists(stampArt(place)), place.id)
-      assert.ok(artExists(stampArt(place, false)), place.id)
     })
   })
   assert.equal(findStamp('invalid'), null)
   for (const r of rewards) assert.ok(artExists('passport/' + r.art))
+})
+
+test('每站都有獨立的護照彩章和線稿，不能退回景點插畫或重複使用同一張圖', () => {
+  const images = new Map()
+  for (const place of places) {
+    for (const ink of [true, false]) {
+      const art = stampArt(place, ink)
+      assert.equal(art, 'passport/' + place.id + (ink ? '' : '-outline'))
+      const data = readFileSync(new URL('../public/art/' + art + '.webp', import.meta.url))
+      assert.equal(data.toString('ascii', 8, 12), 'WEBP', art)
+      const digest = createHash('sha256').update(data).digest('hex')
+      assert.ok(!images.has(digest), art + ' 與 ' + images.get(digest) + ' 重複')
+      images.set(digest, art)
+    }
+  }
 })
 
 test('搜尋支援臺台、分區與收集狀態，兩個清單互補', () => {

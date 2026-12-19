@@ -1,4 +1,5 @@
 import { paperCurve } from './paper-curve.js'
+import { drawStamp } from './draw-stamp.js'
 
 function surface(width, height) {
   const canvas = document.createElement('canvas')
@@ -45,33 +46,8 @@ function printPage(page, paper, width, height) {
   for (const slot of page.querySelectorAll('.stamp-slot')) {
     const art = slot.querySelector('.stamp-art')
     const rect = art.getBoundingClientRect()
-    const x = rect.left - paper.left
-    const y = rect.top - paper.top
-    const d = rect.width
-    const img = art.querySelector('.ink, .sketch')
-    const scenic = art.classList.contains('scenic-stamp')
-    ctx.save()
-    ctx.beginPath()
-    ctx.arc(x + d / 2, y + d / 2, d / 2, 0, Math.PI * 2)
-    ctx.clip()
-    if (img?.naturalWidth) {
-      if (scenic && img.classList.contains('sketch')) {
-        ctx.filter = 'url(#pencil)'
-        ctx.globalCompositeOperation = 'multiply'
-      }
-      const size = Math.min(img.naturalWidth, img.naturalHeight)
-      ctx.drawImage(img, (img.naturalWidth - size) / 2, (img.naturalHeight - size) / 2, size, size, x, y, d, d)
-    }
-    ctx.restore()
-    if (scenic) {
-      ctx.strokeStyle = '#eb8767'
-      ctx.lineWidth = Math.max(1, d * .012)
-      ctx.setLineDash([d * .035, d * .021])
-      ctx.stroke()
-      ctx.setLineDash([])
-    }
-    const check = art.querySelector('.stamp-check')
-    if (check?.naturalWidth) ctx.drawImage(check, x + d * .4, y + d * .81, d * .2, d * .2)
+    drawStamp(ctx, art.querySelector('.ink, .sketch'), art.querySelector('.stamp-check'),
+      rect.left - paper.left, rect.top - paper.top, rect.width)
     label(slot.querySelector('span'), '#ffe4b9')
   }
   ctx.strokeStyle = '#e4b67e'

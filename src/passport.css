@@ -186,7 +186,7 @@ html:has(.passport-home[open]) { overflow: hidden }
 .stamp-slot:is(:hover,:focus-visible) { transform: translateY(-2%) scale(1.04); z-index: 1 }
 .stamp-art { position: relative; width: 96%; aspect-ratio: 1; flex: none }
 .stamp-art img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
-.stamp-art .stamp-check { inset: auto auto -1% 40%; width: 20%; height: auto; filter: drop-shadow(0 .15cqw .12cqw #883809a6) }
+.stamp-art .stamp-check { inset: 4% 4% auto auto; width: 20%; height: auto; filter: drop-shadow(0 .15cqw .12cqw #883809a6) }
 
 .stamp-slot > span { position: relative; isolation: isolate; font-size: max(13px,1.72cqw); line-height: 1.23; min-width: 84%; text-wrap: balance; margin-top: .14em }
 .stamp-slot > span::before { background: url('./grain.svg'), #ffe5bf; inset: -2% -3% }
@@ -195,13 +195,6 @@ html:has(.passport-home[open]) { overflow: hidden }
 .passport-book .stamp-slot > span { max-width: 100%; border-radius: 5px }
 .passport-book .stamp-slot > span::before { z-index: -1 }
 .passport-book .stamp-page[data-side="1"] h2 { translate: -5% }
-.scenic-stamp :is(.ink,.sketch) { border-radius: 50%; object-fit: cover; border: .28cqw solid #fff9e4; outline: .18cqw solid #7dbce7; outline-offset: -.05cqw }
-.stamp-page[data-side="1"] .ink { outline-color: #fa8d73 }
-.sketch-filter { position: absolute; pointer-events: none }
-.scenic-stamp .sketch { filter: url(#pencil); mix-blend-mode: multiply; clip-path: circle(50%) }
-.scenic-stamp::after { content: ''; position: absolute; inset: .12cqw; border-radius: 50%; border: .18cqw dashed #ef8768; pointer-events: none }
-.scenic-stamp:has(.ink)::after { border-color: #ffda77; inset: .45cqw; border-width: 1px }
-.stamp-check { z-index: 1 }
 .newly-stamped { z-index: 2; isolation: isolate }
 .stamp-art .wood-stamp {
   width: 111%; height: 111%; max-width: none; inset: -5.5%; opacity: 0; z-index: 2;
@@ -536,8 +529,6 @@ html:has(.prize-dialog[open]) { overflow: hidden }
   .passport-book .stamp-slot > span { background: #ffefda; padding-inline: .06em }
   .stamp-slot > span, .stamp-overview .stamp-slot > span { font-size: clamp(13px,3.65cqw,20px) }
   .stamp-slot > small { font-size: clamp(11px,3cqw,15px) }
-  .scenic-stamp :is(.sketch,.ink) { border-width: 2px; outline-width: 1px }
-  .scenic-stamp::after { border-width: 1px }
   .turn-pages { gap: 1vw }
   .turn-pages button { width: min(12vw,44px) }
   .stamp-overview .stamp-page { grid-template-columns: repeat(3,minmax(0,1fr)); padding: 4% 3%; gap: 3cqw 1cqw }

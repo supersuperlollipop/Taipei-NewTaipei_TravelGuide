@@ -27,7 +27,6 @@ export function filterChapters(ids, filter, query) {
 }
 
 export function stampArt(place, ink = true) {
-  if (!place.position) return place.view
   return 'passport/' + place.id + (ink ? '' : '-outline')
 }
 

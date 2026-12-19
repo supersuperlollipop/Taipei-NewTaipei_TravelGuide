@@ -98,7 +98,7 @@ function StampSlot({ place, fresh, view }) {
   const label = name + (date ? '，' + date + ' 集章' : collected ? '，已收集' : '，尚未收集') + '，查看景點'
   return <Link className={'stamp-slot' + (fresh ? ' newly-stamped' : '')}
     data-stamp={id} aria-label={label} title={label} to={'/attractions/' + id} state={{ fromPassport: view }}>
-    <div className={'stamp-art' + (place.position ? '' : ' scenic-stamp')}>
+    <div className="stamp-art">
       {(!collected || fresh) && <Picture className="sketch" name={stampArt(place, false)} />}
       {collected && <>
         <Picture className="ink" name={stampArt(place)} />
@@ -362,21 +362,6 @@ export function PassportPage() {
       if (event.key === 'ArrowRight') flip(current + 1)
     }} onCancel={e => { if (e.target === dialog.current) { e.preventDefault(); close() } }}
     onClick={e => { if (e.target === dialog.current) close() }}>
-    <svg width="0" height="0" aria-hidden="true" className="sketch-filter">
-      <defs>
-        <filter id="pencil" colorInterpolationFilters="sRGB">
-          <feColorMatrix type="saturate" values="0" result="gray" />
-          <feGaussianBlur in="gray" stdDeviation="1.45" result="blur" />
-          <feComposite in="gray" in2="blur" operator="arithmetic" k2="2.5" k3="-2.37" k4=".85" />
-          <feComponentTransfer>
-            <feFuncR type="linear" slope=".57" intercept=".43" />
-            <feFuncG type="linear" slope=".76" intercept=".19" />
-            <feFuncB type="linear" slope=".76" intercept=".10" />
-            <feFuncA type="linear" slope="0" intercept="1" />
-          </feComponentTransfer>
-        </filter>
-      </defs>
-    </svg>
     <div ref={wrap} className={'passport-wrap' + (overview || extras ? ' folio-panel' : '')}>
       <h1 ref={title} tabIndex={-1}><Picture name="passport/title" alt="旅行護照" /></h1>
       <button className="passport-close" aria-label="關閉旅行護照" onClick={close}>
