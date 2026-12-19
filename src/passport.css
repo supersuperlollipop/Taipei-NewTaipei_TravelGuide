@@ -153,8 +153,6 @@ html:has(.passport-home[open]) { overflow: hidden }
 }
 .midnight .passport-book::before { filter: hue-rotate(218deg) saturate(.7) }
 .midnight .stamp-page { background: #fff4e0df; border-radius: 2em }
-.book-bear { position: absolute; width: 11.5%; left: 11%; top: 6%; transform: translateY(-100%); pointer-events: none }
-.book-bear[src$="captain.webp"] { width: 10%; top: 7% }
 .city-tabs { display: none }
 .stamp-page {
   width: 47.3%; display: grid; grid-template-columns: repeat(3,minmax(0,1fr));
@@ -233,7 +231,7 @@ html:has(.passport-home[open]) { overflow: hidden }
 .passport-book { touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none }
 .passport-book a { -webkit-user-drag: none }
 .passport-home[data-cover] { --duration: 1.46s }
-.passport-home[data-cover=closing] { --duration: 1.02s }
+.passport-home[data-cover=closing] { --duration: 1.26s }
 .passport-home[data-cover]::backdrop { animation: soften-map var(--duration) ease both }
 .passport-home[data-cover=closing]::backdrop { animation: clear-map var(--duration) ease both }
 .passport-home[data-cover] :is(.passport-wrap,.passport-book,.passport-lid,.folio-toolbar,h1,.passport-close,.book-bear,.page-edge,.book-ribbon,.cover-stack i) {
@@ -246,8 +244,6 @@ html:has(.passport-home[open]) { overflow: hidden }
 [data-cover] .passport-wrap > :not(.passport-close) { pointer-events: none }
 [data-cover] .passport-book { --enter: spread-book; --exit: gather-book }
 [data-cover] :is(.folio-toolbar,h1,.passport-close,.page-edge) { --enter: appear; --exit: tuck-away }
-[data-cover] .book-bear { --enter: peek-out; --exit: tuck-away }
-[data-cover] .book-ribbon { --enter: sway; --exit: trail }
 [data-cover] .page-stack { visibility: hidden }
 .passport-lid {
   --enter: open-cover; --exit: shut-cover; position: absolute; inset: 0 0 6.2% 50%; z-index: 5;
@@ -340,31 +336,8 @@ html:has(.passport-home[open]) { overflow: hidden }
 }
 @keyframes appear { 0%,76% { opacity: 0 } 96%,100% { opacity: 1 } }
 @keyframes tuck-away { 0% { opacity: 1 } 16%,100% { opacity: 0 } }
-@keyframes peek-out {
-  0%,74% { opacity: 0; translate: 0 66% }
-  91% { opacity: 1; translate: 0 -6% }
-  100% { translate: 0 }
-}
-@keyframes sway {
-  0%,29% { rotate: -12deg; translate: 175% 0 }
-  57% { rotate: 21deg; translate: 70% 0 }
-  82% { rotate: -8deg; translate: 0 }
-  100% { rotate: 0deg; translate: 0 }
-}
-@keyframes trail {
-  0%,14% { rotate: 0deg; translate: 0 }
-  61% { rotate: -14deg; translate: 175% 0 }
-  80%,100% { rotate: 8deg; translate: 175% 0 }
-}
 @media (min-width: 801px) {
   .passport-book::before { clip-path: inset(0 0 6.2%) }
-  .book-ribbon {
-    position: absolute; top: 88%; height: 12%; width: 6.4%; left: 46.8%;
-    background: url('/art/passport/book.webp') center bottom / 1562.5% 833.33%;
-    clip-path: polygon(1% 0,50% 10%,99% 0,99% 100%,50% 72%,1% 100%); transform-origin: center top;
-    pointer-events: none;
-  }
-  .midnight .book-ribbon { filter: hue-rotate(218deg) saturate(.7) }
   /* 已讀頁堆在左邊，待讀頁留在右邊。 */
   .page-stack i {
     position: absolute; left: 4.3%; width: 45.7%; bottom: 12%; height: 10%; --stack: var(--read);
@@ -448,31 +421,17 @@ html:has(.passport-home[open]) { overflow: hidden }
 }
 .passport-book[data-turn] { --time: .82s; cursor: grabbing }
 [data-turn] .stamp-page { pointer-events: none }
-[data-turn] .book-bear { z-index: 2; animation: leaf-peek var(--time) ease-in-out both; transform-origin: 50% 100% }
 .curl-sheet {
   position: absolute; pointer-events: none; width: 100%; height: 150%; inset: -25% 0 auto;
   z-index: 3; animation: leaf-clock var(--time) cubic-bezier(.35,.06,.36,1) both;
 }
 @keyframes leaf-clock { from { opacity: .999 } to { opacity: 1 } }
-@keyframes leaf-peek {
-  0%,100% { transform: translateY(-100%) }
-  35% { transform: translateY(-100%) scaleY(.89) rotate(-5deg) }
-  72% { transform: translateY(-100%) rotate(4deg) }
-}
 @media (min-width: 801px) {
   [data-turn=next] .previous-spread [data-side="1"], [data-turn=prev] .previous-spread [data-side="0"],
   [data-turn=next] > [data-side="0"], [data-turn=prev] > [data-side="1"] { opacity: 0 }
 }
 @media (max-width: 800px) {
   .passport-home[data-cover] .passport-book { --enter: none; --exit: none }
-  [data-cover] .book-ribbon {
-    position: absolute; left: 19%; bottom: -5%; width: 11%; height: 11%; transform-origin: center top;
-    background: url('/art/passport/book.webp') center bottom / 1562.5% 833.33%;
-    clip-path: polygon(1% 0,50% 10%,99% 0,99% 100%,50% 72%,1% 100%);
-  }
-  .passport-home[data-cover] .book-ribbon { --enter: mobile-ribbon-in; --exit: mobile-ribbon-out }
-  @keyframes mobile-ribbon-in { 0%,53% { opacity: 1; rotate: -8deg } 74%,100% { opacity: 0; rotate: 6deg } }
-  @keyframes mobile-ribbon-out { 0%,35% { opacity: 0 } 55%,100% { opacity: 1; rotate: -7deg } }
   .passport-lid { inset: 0 1% 4% 1% }
   .page-edge { width: 9%; top: 41% }
   .page-edge::after { top: 227%; right: 8cqw; width: 8cqw }
@@ -561,7 +520,6 @@ html:has(.prize-dialog[open]) { overflow: hidden }
   .folio-panel .stamp-tools { gap: 8px }
   .folio-panel > .passport-close { top: 6px }
   .stamp-tools div button { white-space: nowrap }
-  .book-bear { z-index: 1 }
   .passport-book { display: block; padding: 8.8% 8.5% 12% }
   .passport-book::before, .passport-book::after {
     content: ''; z-index: -1; position: absolute; inset: 0 49.8% 0 0;
@@ -569,8 +527,6 @@ html:has(.prize-dialog[open]) { overflow: hidden }
   }
   .passport-book::after { inset: 0 0 0 50%; background-position: right top }
   .midnight .passport-book::after { filter: hue-rotate(218deg) saturate(.7) }
-  .book-bear { width: 18%; left: 8% }
-  .book-bear[src$="captain.webp"] { width: 16% }
   .passport-book .stamp-page:not(.current), .passport-book h2 { display: none }
   .city-tabs { display: flex; justify-content: center; gap: 2%; margin: 0 auto 3%; font-size: clamp(15px,4cqw,21px) }
   .city-tabs button { padding: .3em .72em; border-radius: 30px; min-height: 42px; background: #ffead2 }

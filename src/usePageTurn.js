@@ -83,7 +83,7 @@ export function usePageTurn(frame, page, pages, setPage, disabled) {
 
   function start(e) {
     suppressClick.current = false
-    if (disabled || turning || !e.isPrimary || e.button !== 0 || e.target.closest('.city-tabs')) return
+    if (disabled || turning || !e.isPrimary || e.button !== 0 || e.target.closest('.city-tabs,.book-bear')) return
     pointer.current = { id: e.pointerId, x: e.clientX, y: e.clientY, last: e.clientX, time: e.timeStamp, speed: 0 }
   }
   function move(e) {

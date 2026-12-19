@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { byId } from './travel'
 import { Picture, PlacePicture, art, useCollection } from './ui'
 import { reducedMotion, usePageTurn } from './usePageTurn'
+import { PassportEffects, PrizeCompanion } from './PassportEffects'
 import {
   chapters, cities, classic, filterChapters, findStamp, hasClassic, rewards, spreadSize,
   stampArt, stampDay, totals, unlockedBy, validDates,
@@ -127,6 +128,7 @@ function RewardDialog({ reward, close }) {
     onClick={e => { if (e.target === dialog.current) close() }}>
     <div>
       <button className="passport-close" aria-label="關閉獎勵" onClick={close}><Picture name="passport/close" /></button>
+      {unlocked && <PrizeCompanion captain={wearing('captain')} />}
       <p>{unlocked ? '已解鎖' : '尚未解鎖'}・{title}</p>
       <h2>{name}</h2>
       <Picture className={'prize-art' + (unlocked ? '' : ' locked')} name={'passport/' + icon} />
@@ -398,17 +400,16 @@ export function PassportPage() {
         <Milestones count={count} show={setReward} />
       </div> : totalPages ? <>
         <div ref={frame} className={overview ? 'stamp-overview' : 'passport-book'}
-          data-turn={turning?.direction} {...(!overview && gestures)}>
+          data-turn={turning?.direction} data-stamping={fresh || undefined} {...(!overview && gestures)}>
           {!overview && <>
             {cover && <>
               <div className="cover-stack" aria-hidden="true"><i /><i /><i /><i /></div>
-              <div className="passport-lid" aria-hidden="true"><div className="lid-face" /></div>
+              <div className="passport-lid" aria-hidden="true"><div className="lid-face"><i className="compass-gleam" /></div></div>
             </>}
             <div className="page-stack" aria-hidden="true" style={{ '--read': current / Math.max(1, totalPages - 1) }}>
               <i /><i />
             </div>
-            <div className="book-ribbon" aria-hidden="true" />
-            <Picture name={'passport/' + (wearing('captain') ? 'captain' : 'peek')} className="book-bear" />
+            <PassportEffects cover={cover} captain={wearing('captain')} fresh={fresh} turning={turning} />
             <div className="city-tabs" role="group" aria-label="選擇城市">
               {cities.map((name, i) => <button key={name} aria-pressed={active === i} disabled={!filtered[i].length}
                 onClick={() => { turn(sections[i].length ? current : 0); setCity(i) }}>
