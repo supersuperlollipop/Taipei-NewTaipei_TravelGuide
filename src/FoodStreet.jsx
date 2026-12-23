@@ -1,10 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useReducer, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { foodById, foods, mustDishes } from './food'
 import { drawFood, findFood, streetScenes, streetShops } from './food-explore'
 import { art, Picture, useTravel } from './ui'
 import { SceneSwitch } from './Scene'
+import { initialStreet, streetTransition } from './street-transition'
 import './food-street.css'
+import './street-light.css'
 
 const postcards = ['xiaolongbao', 'jiufen-taro-balls', 'yong-kang-beef-noodles']
 const stickers = {
@@ -48,7 +50,8 @@ function FoodDraw() {
   }
   return <>
     <button className="street-draw" aria-haspopup="dialog" onClick={draw}>
-      <Picture name="street/chef" /><span className="peach">今天吃什麼？ →</span>
+      <span className="street-chef"><Picture name="street/chef" /></span>
+      <span className="peach">今天吃什麼？ →</span>
     </button>
     <dialog ref={dialog} className="meal-ticket paper" aria-labelledby="meal-title">
       <button className="meal-close" aria-label="關閉扭蛋" onClick={() => dialog.current.close()}>×</button>
@@ -78,47 +81,47 @@ function savedScene() {
   return 'sun'
 }
 
-function StreetArt({ mode }) {
-  // 只載入選定的插畫，保留上一張直到新圖淡入。若使用者立刻切回，沿用已載好的圖。
-  const [ready, setReady] = useState(mode)
-  const [previous, setPrevious] = useState(null)
-  const [failed, setFailed] = useState(null)
-  function reveal(id) {
-    if (id !== mode) return
-    setFailed(null)
-    if (id === ready) return
-    setPrevious(ready)
-    setReady(id)
-  }
-  useEffect(() => {
-    if (mode === previous) {
-      setPrevious(ready)
-      setReady(mode)
-    }
-  }, [mode, previous, ready])
-
+function StreetWeather({ mode }) {
   return <>
-    <div className="street-art" data-light={ready} aria-hidden="true">
-      {Object.entries(streetScenes).map(([id, [wide, square]]) => {
-        if (id !== ready && id !== mode && id !== previous) return null
-        return <picture key={id} onTransitionEnd={() => { if (id === previous) setPrevious(null) }}
-          className={id === ready ? 'lit' : ''}>
-          <source media="(max-width: 740px)" srcSet={art('street/' + square)} />
-          <img src={art('street/' + wide)} alt="" onLoad={() => reveal(id)} onError={() => setFailed(id)} />
-        </picture>
-      })}
-      <div className="bun-steam"><i /><i /><i /></div>
-      <div className="tea-fizz"><i /><i /><i /></div>
-      {ready !== 'sun' && <div className="street-lights"><i /><i /><i /><i /></div>}
-      {ready === 'rain' ? <div className="street-shower">
-        <i /><i /><i /><i />
-        <div className="eave-drops"><i /><i /><i /><i /></div>
-      </div>
-        : <div className="street-petals"><i /><i /><i /><i /><i /></div>}
-      <StreetKitten />
-    </div>
-    {failed === mode && <span role="status" className="street-error">街景載入失敗，請切換場景再試</span>}
+    <div className="street-tint" />
+    {mode !== 'sun' && <div className="street-lights"><i /><i /><i /><i /></div>}
+    {mode === 'night' && <div className="street-stars"><i /><i /><i /><i /><i /><i /></div>}
+    {mode === 'sunset' && <div className="street-motes"><i /><i /><i /><i /><i /></div>}
+    {mode === 'sun' && <div className="street-butterfly" />}
+    {mode === 'rain' ? <div className="street-shower">
+      <i /><i /><i /><i />
+      <div className="eave-drops"><i /><i /><i /><i /></div>
+    </div> : <div className="street-petals"><i /><i /><i /><i /><i /></div>}
+    <div className="street-shimmer"><i /><i /><i /></div>
   </>
+}
+
+function StreetArt({ scene, dispatch }) {
+  const { frames, pending } = scene
+  const mode = frames.at(-1)?.mode
+  const layers = pending ? [...frames, pending] : frames
+  return <div className="street-art" data-light={mode} aria-hidden="true">
+    {layers.map(frame => {
+      const { key, mode } = frame
+      const [wide, square] = streetScenes[mode]
+      const visible = frame !== pending
+      return <div key={key} className="street-frame" data-sky={mode} hidden={!visible}
+        onAnimationEnd={event => {
+          if (event.target === event.currentTarget) dispatch({ type: 'settled', key })
+        }}>
+        <picture className={visible ? 'lit' : ''}>
+          <source media="(max-width: 740px)" srcSet={art('street/' + square)} />
+          <img src={art('street/' + wide)} alt=""
+            onLoad={() => dispatch({ type: 'loaded', key, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches })}
+            onError={() => dispatch({ type: 'failed', key })} />
+        </picture>
+        {visible && <StreetWeather mode={mode} />}
+      </div>
+    })}
+    <div className="bun-steam"><i /><i /><i /></div>
+    <div className="tea-fizz"><i /><i /><i /></div>
+    <StreetKitten />
+  </div>
 }
 
 function StreetKitten() {
@@ -145,7 +148,9 @@ function StreetKitten() {
 function StreetScene() {
   const { checkins } = useTravel()
   const [, setParams] = useSearchParams()
-  const [mode, setMode] = useState(savedScene)
+  const [scene, dispatch] = useReducer(streetTransition, null, () => initialStreet(savedScene()))
+  const current = scene.frames.at(-1)
+  const mode = scene.pending?.mode ?? current?.mode
   const [entering, setEntering] = useState(null)
   const navigate = useNavigate()
 
@@ -161,9 +166,19 @@ function StreetScene() {
     event.preventDefault()
     if (!entering) setEntering(id)
   }
-  function select(value) {
-    setMode(value)
-    try { localStorage.setItem(sceneKey, value) } catch { /* 本頁仍能切換 */ }
+  useEffect(() => {
+    if (!current) return
+    try { localStorage.setItem(sceneKey, current.mode) } catch { /* 本頁仍能切換 */ }
+    const media = matchMedia('(prefers-reduced-motion: reduce)')
+    function stopMotion() {
+      if (media.matches) dispatch({ type: 'settled', key: current.key })
+    }
+    media.addEventListener('change', stopMotion)
+    return () => media.removeEventListener('change', stopMotion)
+  }, [current])
+
+  function select(mode) {
+    dispatch({ type: 'select', mode })
   }
   function search(event) {
     event.preventDefault()
@@ -171,8 +186,9 @@ function StreetScene() {
     setParams(q ? { view: 'all', q } : { view: 'all' })
   }
   return <div className="street-window">
-    <header className="street-scene" data-enter={entering}>
-      <StreetArt mode={mode} />
+    <header className="street-scene" data-enter={entering} data-light={current?.mode} aria-busy={!!scene.pending}>
+      <StreetArt scene={scene} dispatch={dispatch} />
+      {scene.failed && <span role="status" className="street-error">街景載入失敗，請重新選擇場景</span>}
       <h1>童話美食街</h1>
       <form role="search" onSubmit={search} className="street-search paper">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">

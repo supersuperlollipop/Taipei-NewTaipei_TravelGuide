@@ -5,30 +5,30 @@
   background: #ffedce;
 }
 .street-scene { position: relative; aspect-ratio: 1860 / 846 }
-.street-scene[data-enter] { transform: scale(1.17); transition: transform .34s ease-in; pointer-events: none }
-.street-scene[data-enter=famous] { transform-origin: 16% 54% }
-.street-scene[data-enter=local] { transform-origin: 38% 54% }
-.street-scene[data-enter=sweet] { transform-origin: 64% 54% }
-.street-scene[data-enter=gift] { transform-origin: 88% 54% }
+.street-scene[data-enter] { pointer-events: none }
+.street-scene[data-enter] :is(.street-art, .storefronts) {
+  transform-origin: var(--shop-center) 54%;
+  transform: scale(1.12);
+  transition: transform .30s ease-in-out;
+}
+.storefronts { position: absolute; inset: 0; pointer-events: none }
+.street-scene:not([data-enter]) .storefronts > a { pointer-events: auto }
+.street-scene[data-enter=famous] { --shop-center: 16% }
+.street-scene[data-enter=local] { --shop-center: 38% }
+.street-scene[data-enter=sweet] { --shop-center: 64% }
+.street-scene[data-enter=gift] { --shop-center: 88% }
 .street-scene .scene-switch {
   position: absolute;
-  right: 17%;
+  right: 16%;
   top: 6%;
   margin: 0;
   padding: 3px;
-  gap: .33cqw;
+  gap: .6cqw;
   border: 1px solid #dda87b;
   background: var(--paper);
   box-shadow: var(--shadow);
 }
-.street-scene .scene-switch button { width: clamp(32px, 3.35cqw, 52px) }
-.street-art, .street-art picture, .street-art img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
+.street-scene .scene-switch button { width: clamp(32px, 3.06cqw, 48px) }
 .street-art .street-kitten {
   top: 92%; left: 41%; width: 4%; height: auto; position: absolute;
   opacity: 0; animation: kitten-cross 24s linear infinite;
@@ -53,92 +53,6 @@
     100% { transform: translateX(650%); opacity: 0 }
   }
 }
-.street-art { isolation: isolate; overflow: hidden }
-.street-art picture { opacity: 0; transition: opacity .45s }
-.street-art picture.lit { opacity: 1 }
-.street-error { position: absolute; z-index: 1; pointer-events: none; left: 35%; top: 32%; background: var(--paper); border-radius: 1em; padding: 4px 12px }
-.street-art i { position: absolute; display: block }
-.bun-steam i {
-  left: 16%; top: 26%; width: 1.1%; height: 9%;
-  border-radius: 50%; background: #fffdf4; filter: blur(.38cqw);
-  animation: bun-steam 3.5s ease-in-out infinite;
-}
-.bun-steam i:nth-child(2) { left: 17.8%; animation-delay: -1.3s }
-.bun-steam i:last-child { left: 15.2%; animation-delay: -2.4s }
-@keyframes bun-steam {
-  0%,100% { opacity: 0 }
-  40% { opacity: .8; transform: translate(-70%, -62%) rotate(16deg) }
-  100% { transform: translate(80%, -150%) scale(1.6) rotate(-22deg) }
-}
-.tea-fizz i {
-  left: 68%; top: 41%; width: .6%; aspect-ratio: 1; border-radius: 50%;
-  box-shadow: inset 1px 1px 1px white, 0 0 2px #fff0cb;
-  animation: tea-fizz 2.2s ease-in infinite;
-}
-.tea-fizz i:nth-child(2) { left: 69%; animation-delay: -.7s }
-.tea-fizz i:last-child { left: 67.5%; animation-delay: -1.6s }
-@keyframes tea-fizz {
-  0% { opacity: 0; transform: scale(.3) }
-  30%,80% { opacity: 1 }
-  100% { opacity: 0; transform: translate(60%, -15cqw) scale(1.5) }
-}
-.street-lights i {
-  width: 7%; aspect-ratio: 1; left: 94%; top: 30%; background: radial-gradient(#fff8a4a8, transparent 70%);
-  animation: lantern-pulse 2.4s infinite alternate;
-}
-.street-lights i:nth-child(2) { left: 74%; top: 37%; animation-delay: -1s }
-.street-lights i:nth-child(3) { left: 7%; top: 55%; animation-delay: -.7s }
-.street-lights i:last-child { left: 34%; top: 55%; animation-delay: -1.5s }
-@keyframes lantern-pulse { from { opacity: .38; scale: .8 } to { scale: 1.45 } }
-.street-petals i {
-  left: 4%; top: -4%; width: 1%; height: 1.35cqw;
-  background: linear-gradient(115deg, #fffeef, #ffa3bb);
-  border-radius: 80% 10% 85% 15%;
-  animation: street-petal 11s linear infinite;
-}
-.street-petals i:nth-child(2) { left: 21%; animation-delay: -3s; scale: .8 }
-.street-petals i:nth-child(3) { left: 47%; animation-delay: -7s }
-.street-petals i:nth-child(4) { left: 69%; animation-delay: -5s; scale: .7 }
-.street-petals i:last-child { left: 85%; animation-delay: -9s }
-@keyframes street-petal {
-  30% { transform: translate(8cqw, 16cqw) rotate(125deg) rotateX(55deg) }
-  68% { transform: translate(2cqw, 35cqw) rotate(218deg) rotateX(160deg) }
-  100% { transform: translate(10cqw, 54cqw) rotate(380deg); opacity: 0 }
-}
-.street-shower::before, .street-shower::after {
-  content: ''; position: absolute; inset: -100px -20px 0;
-  background: linear-gradient(101deg, transparent 48%, #e5f3ff73 50%, transparent 53%) 0 0 / 42px 90px;
-  mask-image: repeating-linear-gradient(transparent 0 65px, black 75px 84px, transparent 90px);
-  animation: street-rain .55s infinite linear;
-}
-.street-shower::after { background-size: 66px 90px; background-position: 18px 40px; animation-duration: .36s; opacity: .7 }
-@keyframes street-rain { to { transform: translateY(90px) } }
-.street-shower > i {
-  top: 89%; left: 59%; width: 4%; height: 1.2%;
-  border-radius: 50%; border: 1.5px solid white;
-  animation: street-ripple 1.7s ease-out infinite;
-}
-.street-shower > i:nth-child(2) { left: 47%; top: 93%; animation-delay: -.9s }
-.street-shower > i:nth-child(3) { left: 29%; top: 82%; animation-delay: -.5s }
-.street-shower > i:last-child { left: 74%; top: 84%; animation-delay: -1.3s }
-.eave-drops i {
-  width: max(2px, .27cqw); height: 1.4%; top: 57%; left: 28%;
-  background: #f1fbff; border-radius: 100% 100% 60% 60%;
-  box-shadow: 0 0 3px #bde5ff;
-  animation: eave-drop 2.9s ease-in infinite;
-}
-.eave-drops i:nth-child(2) { left: 45%; animation-delay: -1.6s }
-.eave-drops i:nth-child(3) { left: 55%; animation-delay: -.8s }
-.eave-drops i:last-child { left: 74%; animation-delay: -2.2s }
-@keyframes eave-drop {
-  0%, 65% { opacity: 0; transform: scale(.2) }
-  74% { opacity: 1; transform: scale(1) }
-  92%, 100% { opacity: 0; transform: translateY(10cqw) scaleY(1.6) }
-}
-@keyframes street-ripple { from { scale: 0 } to { scale: 1.4; opacity: 0 } }
-@media (prefers-reduced-motion: reduce) {
-  .street-art div { display: none }
-}
 .street-scene > :is(h1,form,a,button), .storefronts > a { position: absolute }
 .street-scene > :is(h1,a,button), .storefronts span {
   display: grid;
@@ -150,17 +64,17 @@
   white-space: nowrap;
 }
 .street-scene h1 {
-  left: 36%;
-  width: 28%;
-  top: -1%;
-  height: 29%;
-  padding-top: 5.2%;
-  font-size: 3.38cqw;
+  left: 37.7%;
+  width: 24.6%;
+  top: -1.6%;
+  height: 25.5%;
+  padding-top: 4.5%;
+  font-size: 2.94cqw;
   letter-spacing: .04em;
   background-image: url('/art/street/title.webp');
 }
 .street-search {
-  left: 2%;
+  left: 2.6%;
   top: 6%;
   width: clamp(222px, 24cqw, 370px);
   display: flex;
@@ -179,13 +93,13 @@
   background-image: url('/art/street/diary.webp');
   right: 2%;
   top: 5%;
-  width: 10%;
-  height: 18%;
-  padding: 2.6% 0 0 .5%;
+  width: 9.5%;
+  height: 17.1%;
+  padding: 2.47% 0 0 .5%;
   rotate: 4deg;
   color: white;
   text-shadow: 0 1px 3px #802715, 1px 1px 1px #9a2816;
-  font-size: 1.57cqw;
+  font-size: 1.5cqw;
 }
 .street-diary span {
   position: absolute;
@@ -205,7 +119,7 @@
 .storefronts a span {
   position: absolute;
   display: block;
-  top: 58%;
+  top: 56.5%;
   left: 11%;
   width: 78%;
   text-align: center;
@@ -213,45 +127,52 @@
   border-radius: 1.2cqw;
   background: url('./grain.svg'), linear-gradient(#fff3ca, #ffdb9f);
   box-shadow: inset 0 0 0 .25cqw #fff3c3, inset 0 0 0 .35cqw #d99a50, 0 .25cqw #9c5023;
-  padding: .42em 0;
-  font-size: 2.03cqw;
+  padding: .34em 0;
+  font-size: 1.98cqw;
   text-shadow: 0 1px white;
 }
-.storefronts a:first-child span { rotate: 2deg; top: 53% }
-.storefronts a:last-child span { rotate: -2deg }
+.storefronts a:first-child span { rotate: .8deg; top: 53.5% }
+.storefronts a:last-child span { rotate: -.8deg }
 .storefronts b { color: #ae3923 }
 .street-ranking {
-  right: 4%;
-  bottom: 2%;
-  width: 17%;
+  right: 5.1%;
+  bottom: 3%;
+  width: 15%;
   aspect-ratio: 1.32;
-  font-size: 2.35cqw;
+  font-size: 2.07cqw;
   background-image: url('/art/street/rank.webp');
   rotate: 2deg;
 }
 .street-ranking span { position: relative; top: -3%; text-shadow: 0 1px #fff5d4 }
-.street-draw { width: 37%; bottom: 1%; left: 4%; pointer-events: none }
+.street-draw { width: 37%; bottom: 1%; left: 4.7%; pointer-events: none }
 .street-draw > * { pointer-events: auto }
 .street-scene[data-enter] .street-draw > * { pointer-events: none }
-.street-draw img { width: 50%; justify-self: start }
+.street-chef { position: relative; width: 50%; justify-self: start }
+.street-chef img { width: 100% }
 .street-draw .peach {
   position: absolute;
   bottom: 10%;
   left: 48%;
-  padding: .75em 1em;
-  font-size: 1.97cqw;
+  padding: .59em 1.05em;
+  font-size: 1.9cqw;
+  background: url('./grain.svg'), linear-gradient(#ff9c81, #ef6352 56%, #df4b38);
+  color: #fff9e7;
+  text-shadow: 0 1px 2px #962719, 0 0 4px #b62e1c;
   outline: .12em dashed #fff4d6;
   outline-offset: -.32em;
 }
 .street-scene > :is(a,button), .storefronts span, .food-podium li {
-  transition: transform .23s, filter .23s;
+  transition: transform .23s, filter .52s;
+}
+.storefronts a:not(:hover,:focus-visible,.entering) span {
+  transition: transform .23s, filter .52s .24s, box-shadow .45s .24s;
 }
 .street-scene > :is(a,button):hover, .food-podium li:hover { transform: translateY(-4px) scale(1.05) }
 .storefronts a:is(:hover,:focus-visible,.entering) span {
   animation: sign-swing .68s ease-out;
   transform-origin: top;
-  transform: scale(1.05);
-  filter: drop-shadow(0 0 .75cqw #ffbc19);
+  transform: scale(1.035);
+  filter: drop-shadow(0 0 .45cqw #ffbc19);
   border-color: #ed9b14;
   background: url('./grain.svg'), radial-gradient(#fff9d8, #ffda70);
   box-shadow: inset 0 0 0 .22cqw #fff9d7, inset 0 0 0 .34cqw #ffd23c, 0 0 .55cqw .2cqw #ffcf29;
@@ -267,18 +188,18 @@
   left: auto; top: auto; right: -4%; bottom: -.35em; animation-delay: -.45s;
 }
 @keyframes sign-swing {
-  25% { transform: scale(1.07) rotate(-4deg) }
-  55% { transform: scale(1.06) rotate(2.5deg) }
-  80% { transform: scale(1.05) rotate(-1deg) }
+  25% { transform: scale(1.05) rotate(-3deg) }
+  55% { transform: scale(1.04) rotate(1.8deg) }
+  80% { transform: scale(1.035) rotate(-.8deg) }
 }
 .street-tools, .street-tools h2, .food-podium h2 a, .dish-count {
   display: flex; align-items: center; gap: .35em;
 }
-.street-tools { gap: 1em; margin: 1.6cqw 0 2.4cqw; font-size: clamp(15px, 1.7cqw, 23px) }
-.street-tools h2 { font-size: 1.75em }
-.street-tools img { width: 1.8em }
+.street-tools { gap: 1em; margin: 1.32cqw 0 2.1cqw; font-size: clamp(15px, 1.7cqw, 23px) }
+.street-tools h2 { font-size: 1.9em }
+.street-tools img { width: 1.92em }
 .street-tools::before { content: ''; order: 1; flex: 1; border-bottom: 2px dashed #ee9e84 }
-.street-tools a { order: 2; padding-block: .6em; color: #90331e }
+.street-tools a { order: 2; padding-block: .48em; color: #90331e }
 .street-tools a:hover { text-decoration: underline }
 .street-cards, .street-books { display: grid; gap: 1.6cqw }
 .street-cards { grid-template-columns: repeat(3, minmax(0,1fr)) }
@@ -361,7 +282,7 @@
 .dish-count progress::-webkit-progress-value { border-radius: 1em; background: linear-gradient(#ffa184, #ef6454) }
 .street-books .food-podium { --trim: #f3bf63; --paper-color: #fff1ce }
 .food-podium h2 { font-size: 1.53em }
-.food-podium h2 img { width: 1.85em }
+.food-podium h2 img { width: 2.2em }
 .food-podium ol { list-style: none; padding: 0; display: flex; align-items: end; width: 40% }
 .food-podium li { width: 33.33%; position: relative; z-index: 2 }
 .food-podium li:nth-child(2) { order: -1 }
@@ -399,8 +320,8 @@ body:has(.meal-ticket[open]) { overflow: hidden }
     from { opacity: .1; transform: translateY(50px) rotate(-12deg) scale(.4) }
     64% { transform: rotate(4deg) scale(1.04) }
   }
-  .street-draw img { animation: chef-wave 5s infinite; transform-origin: bottom }
-  .street-draw:is(:hover,:focus-visible) img { animation-duration: 1.8s }
+  .street-chef { animation: chef-wave 5s infinite; transform-origin: bottom }
+  .street-draw:is(:hover,:focus-visible) .street-chef { animation-duration: 1.8s }
   @keyframes chef-wave {
     7% { transform: rotate(-3deg) }
     12% { transform: rotate(2deg) }
@@ -408,8 +329,8 @@ body:has(.meal-ticket[open]) { overflow: hidden }
   }
 }
 @media (max-width: 950px) {
-  .street-diary { width: 12%; height: 22%; font-size: 1.9cqw; padding-top: 3.4% }
-  .street-ranking { width: 19%; font-size: 2.7cqw }
+  .street-diary { width: 11.4%; height: 20.8%; top: 6%; font-size: 1.83cqw; padding-top: 3% }
+  .street-ranking { width: 17.5%; font-size: 2.42cqw }
   .street-draw .peach { font-size: 2.3cqw }
   .street-cards .postcard .favorite { top: 12px; right: 12px; width: 37px; height: 37px; font-size: 29px }
   .street-cards .food-check { padding-inline: .55em; min-height: 34px }
@@ -418,11 +339,11 @@ body:has(.meal-ticket[open]) { overflow: hidden }
 }
 @media (max-width: 740px) {
   .street-scene { aspect-ratio: 1 }
-  .street-scene h1 { left: 26%; width: 48%; height: 22%; padding-top: 8%; font-size: 5.6cqw }
-  .street-search { top: 22%; left: 3%; width: 51%; max-width: 255px; font-size: 14px; padding: 2px 3px 3px 9px }
+  .street-scene h1 { left: 28%; width: 44%; height: 20.5%; padding-top: 7.4%; font-size: 5.15cqw }
+  .street-search { top: 21.5%; left: 3%; width: 49.5%; max-width: 255px; height: clamp(36px, 10.5cqw, 46px); font-size: 14px; padding: 2px 3px 3px 9px }
   .street-search input { font-size: 16px }
   .street-search input::placeholder { font-size: 14px }
-  .street-diary { width: 20%; height: 16.5%; font-size: 3.25cqw; right: 3%; top: 4%; padding-top: 5.2% }
+  .street-diary { width: 19%; height: 15.5%; font-size: 3.2cqw; right: 3%; top: 4%; padding-top: 5% }
   .storefronts a { width: 24%; height: 29%; top: 34% }
   .storefronts a:nth-child(1) { left: .5% }
   .storefronts a:nth-child(2) { left: 25% }
@@ -435,13 +356,13 @@ body:has(.meal-ticket[open]) { overflow: hidden }
     border-width: 1.5px;
     border-radius: 2cqw;
     padding-block: .6em;
-    font-size: 3.66cqw;
+    font-size: clamp(12px, 3.66cqw, 26px);
     box-shadow: inset 0 0 0 .55cqw #fff3c3, inset 0 0 0 .75cqw #d99a50, 0 2px #9c5023;
   }
-  .street-scene > .street-ranking { width: 30%; bottom: 3%; right: 3%; font-size: 4.1cqw; filter: none }
+  .street-scene > .street-ranking { width: 27%; bottom: 3%; right: 3%; font-size: 3.85cqw }
   .street-draw { width: 61%; left: 1%; bottom: 2% }
-  .street-draw img { width: 52% }
-  .street-draw .peach { font-size: 3.5cqw; padding: .85em .7em; bottom: 3% }
+  .street-chef { width: 52% }
+  .street-draw .peach { font-size: max(12px, 3.5cqw); min-height: 34px; padding: .7em .72em; bottom: 5% }
   .street-tools { gap: 8px; margin: 13px 0 0; font-size: clamp(13px, 3.55cqw, 17px) }
   .street-tools h2 { font-size: clamp(19px, 5.2cqw, 26px) }
   .street-cards {
@@ -459,18 +380,12 @@ body:has(.meal-ticket[open]) { overflow: hidden }
   .street-books section { font-size: clamp(12px, 3.12cqw, 18px) }
   .street-books h2 { font-size: 1.5em }
   .street-books .food-podium h2 { font-size: 1.36em }
-  .street-scene .scene-switch { top: 22%; right: 3%; gap: .35cqw; padding: 2px }
-  .street-scene .scene-switch button { width: clamp(30px, 9.6cqw, 44px) }
-  .bun-steam i { top: 34% }
-  .tea-fizz i { top: 45%; width: 1.2% }
-  .street-petals i { animation-duration: 7s }
-  .eave-drops i { top: 54% }
-  .street-lights i { top: 37% }
-  .street-lights i:nth-child(2) { left: 72%; top: 41% }
-  .street-lights i:nth-child(3), .street-lights i:last-child { top: 51% }
+  .street-scene .scene-switch { top: 21.5%; right: 3%; gap: .6cqw; padding: 2px }
+  .street-scene .scene-switch button { width: clamp(30px, 9cqw, 40px) }
 }
 @media (max-width: 419px) {
   .street-diary span { top: 0; font-size: 10px }
   .street-search svg { display: none }
+  .street-search button.peach { width: 2.25em }
   .street-search input::placeholder { font-size: 13px }
 }
