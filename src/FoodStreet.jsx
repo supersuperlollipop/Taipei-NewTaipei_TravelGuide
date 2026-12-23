@@ -147,7 +147,7 @@ function StreetScene() {
     const timer = setTimeout(() => {
       if (action) {
         setAction(null)
-        if (action.shop) navigate('?view=' + action.shop)
+        if (action.shop) navigate('?menu=' + action.shop, { state: { fromStreet: true } })
         else action.draw()
       }
       setFriend(null)

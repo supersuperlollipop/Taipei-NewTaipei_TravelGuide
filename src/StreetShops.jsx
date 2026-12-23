@@ -78,7 +78,7 @@ export function StreetShops({ entering, suggested, onEnter }) {
   return <div className="storefronts">
     {streetShops.map(([id, label]) => {
       const Act = actions[id]
-      return <Link key={id} to={'?view=' + id} onClick={event => onEnter(event, id)}
+      return <Link key={id} to={'?menu=' + id} state={{ fromStreet: true }} aria-haspopup="dialog" onClick={event => onEnter(event, id)}
         className={entering === id ? 'entering' : suggested === id ? 'suggested' : ''}>
         <div className="shop-act" aria-hidden="true"><Act /></div>
         <span>{label}<b aria-hidden="true"> →</b></span>

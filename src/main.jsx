@@ -119,7 +119,7 @@ function App() {
     const message = food.name + (cancel ? '已取消打卡' : '打卡成功！')
     setToast({ message: saved ? message : '瀏覽器無法儲存打卡，重新整理後會失效' })
   }
-  return <TravelContext.Provider value={{ favorites, plan, save, toggle, scene, checkins, checkIn, savedFood, toggleFood }}>
+  return <TravelContext.Provider value={{ favorites, plan, save, toggle, scene, checkins, checkIn, savedFood, toggleFood, toast }}>
     {expanded ? <header className="map-toolbar paper"><Link to="/">← 雙北漫遊</Link><SceneSwitch scene={scene} /></header> : <Header />}
     <main>
       <Routes location={background}>

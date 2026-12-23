@@ -1,7 +1,9 @@
 import React from 'react'
-import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { foodById, foodByPlace, foods, mustDishes } from './food'
 import { findFood, streetShops } from './food-explore'
+import { streetMenus } from './street-menu'
+import { StreetMenu } from './StreetMenu'
 import { byId, reviewedOn } from './travel'
 import { FoodStreet, FoodCheck, FoodHeart, FoodPicture } from './FoodStreet'
 import { Favorite, Picture, PlacePicture, useTravel } from './ui'
@@ -165,8 +167,13 @@ export function Food() {
     next.set('view', id)
     setParams(next)
   }
-  React.useEffect(() => { window.scrollTo(0, 0) }, [tab, params.size === 0])
-  if (!params.size) return <FoodStreet tried={tried} />
+  const menu = streetMenus.find(m => m.id === params.get('menu'))
+  const street = !params.size || !!menu
+  React.useEffect(() => { window.scrollTo(0, 0) }, [tab, street])
+  if (street) return <>
+    <FoodStreet tried={tried} />
+    {menu && <StreetMenu key={menu.id} menu={menu} />}
+  </>
   return <section className="wrap page guide-page food-page">
     <Link className="inline-link guide-back" to="/food">← 回童話美食街</Link>
     <header className="food-header">
@@ -214,6 +221,9 @@ export function Food() {
 
 function GuideBack({ parent, backLabel }) {
   const { state } = useLocation()
+  const navigate = useNavigate()
+  if (state?.fromStreetMenu) return <button className="inline-link guide-back"
+    onClick={() => navigate(-1)}>← 回到菜單</button>
   const from = state?.metroFrom
   const station = from && allStations.find(s => s.code === from.code && s.line.id === from.line)
   const listLink = state?.returnSearch ? parent + '?' + state.returnSearch : parent
