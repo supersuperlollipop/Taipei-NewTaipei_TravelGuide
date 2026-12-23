@@ -7,6 +7,8 @@ import { SceneSwitch } from './Scene'
 import { initialStreet, streetTransition } from './street-transition'
 import './food-street.css'
 import './street-light.css'
+import { StreetShops } from './StreetShops'
+import { StreetCat, StreetChef } from './StreetFriends'
 
 const postcards = ['xiaolongbao', 'jiufen-taro-balls', 'yong-kang-beef-noodles']
 const stickers = {
@@ -41,7 +43,7 @@ export function FoodHeart({ food }) {
   </button>
 }
 
-function FoodDraw() {
+function FoodDraw({ mode, greeting, onGreet, spinning, onSpin }) {
   const dialog = useRef(null)
   const [food, setFood] = useState(null)
   function draw() {
@@ -49,10 +51,8 @@ function FoodDraw() {
     dialog.current.showModal()
   }
   return <>
-    <button className="street-draw" aria-haspopup="dialog" onClick={draw}>
-      <span className="street-chef"><Picture name="street/chef" /></span>
-      <span className="peach">今天吃什麼？ →</span>
-    </button>
+    <StreetChef mode={mode} greeting={greeting} onGreet={onGreet}
+      spinning={spinning} onDraw={() => onSpin(draw)} />
     <dialog ref={dialog} className="meal-ticket paper" aria-labelledby="meal-title">
       <button className="meal-close" aria-label="關閉扭蛋" onClick={() => dialog.current.close()}>×</button>
       <h2 id="meal-title">漫漫的美食扭蛋</h2>
@@ -115,34 +115,18 @@ function StreetArt({ scene, dispatch }) {
             onLoad={() => dispatch({ type: 'loaded', key, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches })}
             onError={() => dispatch({ type: 'failed', key })} />
         </picture>
-        {visible && <StreetWeather mode={mode} />}
+        {visible && <>
+          <div className="cat-paving" style={{
+            '--wide-street': 'url(' + art('street/' + wide) + ')',
+            '--square-street': 'url(' + art('street/' + square) + ')',
+          }} />
+          <StreetWeather mode={mode} />
+        </>}
       </div>
     })}
     <div className="bun-steam"><i /><i /><i /></div>
     <div className="tea-fizz"><i /><i /><i /></div>
-    <StreetKitten />
   </div>
-}
-
-function StreetKitten() {
-  return <svg className="street-kitten" viewBox="0 0 82 62" fill="#fff3dd" stroke="#793f30"
-    strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <ellipse cx="46" cy="56" rx="30" ry="4" fill="#723b425c" stroke="none" />
-    <g className="kitten-tail" fill="none">
-      <path d="M25 37Q7 36 10 17T4 9" strokeWidth="7" />
-      <path d="M25 37Q7 36 10 17T4 9" stroke="#e58444" strokeWidth="4" />
-    </g>
-    <g className="kitten-paws" strokeWidth="6" stroke="#995a40"><path d="M26 43v10h2M48 43v10h2" /></g>
-    <g className="kitten-paws front" strokeWidth="6" stroke="#fff1d9"><path d="M21 42v10h2M54 42v10h2" /></g>
-    <g className="kitten-body">
-      <path d="M49 25C18 14 10 40 20 44Q34 51 54 45Q68 35 49 25Z" />
-      <path d="M16 37Q18 19 37 24Q36 42 16 37" stroke="none" fill="#b76b42" />
-      <path d="M44 25L44 9L55 16Q61 14 67 16L76 10L75 26Q79 42 61 42Q40 42 44 25Z" />
-      <path d="M45 25L45 11L55 17Q55 25 45 25" stroke="none" fill="#c97b46" />
-      <path d="M55 28v1M68 28v1" strokeWidth="4" />
-      <path d="M60 33q2 3 4 0M49 32l-7 1M73 32l6 1" fill="none" />
-    </g>
-  </svg>
 }
 
 function StreetScene() {
@@ -151,21 +135,57 @@ function StreetScene() {
   const [scene, dispatch] = useReducer(streetTransition, null, () => initialStreet(savedScene()))
   const current = scene.frames.at(-1)
   const mode = scene.pending?.mode ?? current?.mode
-  const [entering, setEntering] = useState(null)
+  const [action, setAction] = useState(null)
+  const [friend, setFriend] = useState(null)
+  const nextShop = useRef(0)
   const navigate = useNavigate()
+  const entering = action?.shop
 
+  // 抽扭蛋與進店共用一個待執行動作，離開頁面或按 Esc 就取消。
   useEffect(() => {
-    if (!entering) return
-    const timer = setTimeout(() => navigate('?view=' + entering), 320)
-    return () => clearTimeout(timer)
-  }, [entering, navigate])
+    if (!action && !friend) return
+    const timer = setTimeout(() => {
+      if (action) {
+        setAction(null)
+        if (action.shop) navigate('?view=' + action.shop)
+        else action.draw()
+      }
+      setFriend(null)
+    }, action ? 640 : 4200)
+    function cancel(event) {
+      if (event.key === 'Escape') {
+        setFriend(null)
+        setAction(null)
+      }
+    }
+    window.addEventListener('keydown', cancel)
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('keydown', cancel)
+    }
+  }, [action, friend, navigate])
 
   function enter(event, id) {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    if (!action && matchMedia('(prefers-reduced-motion: reduce)').matches) return
     event.preventDefault()
-    if (!entering) setEntering(id)
+    if (!action) {
+      setFriend(null)
+      setAction({ shop: id })
+    }
   }
+  function spin(draw) {
+    if (action) return
+    setFriend(null)
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) draw()
+    else setAction({ draw })
+  }
+  function guide() {
+    if (action) return
+    setFriend(streetShops[nextShop.current][0])
+    nextShop.current = (nextShop.current + 1) % streetShops.length
+  }
+
   useEffect(() => {
     if (!current) return
     try { localStorage.setItem(sceneKey, current.mode) } catch { /* 本頁仍能切換 */ }
@@ -178,6 +198,7 @@ function StreetScene() {
   }, [current])
 
   function select(mode) {
+    setFriend(null)
     dispatch({ type: 'select', mode })
   }
   function search(event) {
@@ -201,13 +222,11 @@ function StreetScene() {
       <Link to="?view=book" className="street-diary">
         打卡手帳 <span>{checkins.ids.length} / {foods.length}</span>
       </Link>
-      <div className="storefronts">
-        {streetShops.map(([id, label]) => <Link key={id} to={'?view=' + id}
-          onClick={event => enter(event, id)} className={entering === id ? 'entering' : ''}>
-          <span>{label}<b aria-hidden="true"> →</b></span>
-        </Link>)}
-      </div>
-      <FoodDraw />
+      <StreetShops entering={entering} suggested={friend} onEnter={enter} />
+      <FoodDraw mode={current?.mode ?? 'sun'} greeting={friend === 'chef'}
+        onGreet={() => !action && setFriend(friend === 'chef' ? null : 'chef')}
+        spinning={!!action?.draw} onSpin={spin} />
+      {current && <StreetCat friend={friend} onGuide={guide} />}
       <Link to="?view=rank" className="street-ranking"><span>餐廳排行榜</span></Link>
     </header>
   </div>

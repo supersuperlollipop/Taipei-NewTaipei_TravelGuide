@@ -5,18 +5,8 @@
   background: #ffedce;
 }
 .street-scene { position: relative; aspect-ratio: 1860 / 846 }
-.street-scene[data-enter] { pointer-events: none }
-.street-scene[data-enter] :is(.street-art, .storefronts) {
-  transform-origin: var(--shop-center) 54%;
-  transform: scale(1.12);
-  transition: transform .30s ease-in-out;
-}
 .storefronts { position: absolute; inset: 0; pointer-events: none }
 .street-scene:not([data-enter]) .storefronts > a { pointer-events: auto }
-.street-scene[data-enter=famous] { --shop-center: 16% }
-.street-scene[data-enter=local] { --shop-center: 38% }
-.street-scene[data-enter=sweet] { --shop-center: 64% }
-.street-scene[data-enter=gift] { --shop-center: 88% }
 .street-scene .scene-switch {
   position: absolute;
   right: 16%;
@@ -29,30 +19,6 @@
   box-shadow: var(--shadow);
 }
 .street-scene .scene-switch button { width: clamp(32px, 3.06cqw, 48px) }
-.street-art .street-kitten {
-  top: 92%; left: 41%; width: 4%; height: auto; position: absolute;
-  opacity: 0; animation: kitten-cross 24s linear infinite;
-}
-.kitten-tail { transform-origin: 25px 37px; animation: kitten-swish .64s ease-in-out infinite alternate }
-.kitten-paws { transform-origin: 40px 42px; animation: kitten-step .26s ease-in-out infinite alternate }
-.kitten-paws.front { animation-delay: -.26s }
-.kitten-body { animation: kitten-bob .26s ease-in-out infinite alternate }
-@keyframes kitten-cross {
-  0%, 68% { transform: translateX(0); opacity: 0 }
-  70%, 97% { opacity: 1 }
-  100% { transform: translateX(850%); opacity: 0 }
-}
-@keyframes kitten-step { from { translate: -4px -3px } to { translate: 4px 1px } }
-@keyframes kitten-swish { from { rotate: -16deg } to { rotate: 15deg } }
-@keyframes kitten-bob { to { translate: 0 -1.7px } }
-@media (max-width: 740px) {
-  .street-art .street-kitten { top: 80%; width: 6%; left: 30%; animation-name: kitten-cross-mobile }
-  @keyframes kitten-cross-mobile {
-    0%, 68% { transform: translateX(0); opacity: 0 }
-    70%, 97% { opacity: 1 }
-    100% { transform: translateX(650%); opacity: 0 }
-  }
-}
 .street-scene > :is(h1,form,a,button), .storefronts > a { position: absolute }
 .street-scene > :is(h1,a,button), .storefronts span {
   display: grid;
@@ -145,9 +111,8 @@
 }
 .street-ranking span { position: relative; top: -3%; text-shadow: 0 1px #fff5d4 }
 .street-draw { width: 37%; bottom: 1%; left: 4.7%; pointer-events: none }
-.street-draw > * { pointer-events: auto }
+.street-draw > button { pointer-events: auto }
 .street-scene[data-enter] .street-draw > * { pointer-events: none }
-.street-chef { position: relative; width: 50%; justify-self: start }
 .street-chef img { width: 100% }
 .street-draw .peach {
   position: absolute;
@@ -164,11 +129,11 @@
 .street-scene > :is(a,button), .storefronts span, .food-podium li {
   transition: transform .23s, filter .52s;
 }
-.storefronts a:not(:hover,:focus-visible,.entering) span {
+.storefronts a:not(:hover,:focus-visible,.entering,.suggested) span {
   transition: transform .23s, filter .52s .24s, box-shadow .45s .24s;
 }
 .street-scene > :is(a,button):hover, .food-podium li:hover { transform: translateY(-4px) scale(1.05) }
-.storefronts a:is(:hover,:focus-visible,.entering) span {
+.storefronts a:is(:hover,:focus-visible,.entering,.suggested) span {
   animation: sign-swing .68s ease-out;
   transform-origin: top;
   transform: scale(1.035);
@@ -178,13 +143,13 @@
   box-shadow: inset 0 0 0 .22cqw #fff9d7, inset 0 0 0 .34cqw #ffd23c, 0 0 .55cqw .2cqw #ffcf29;
   outline: 2px solid #fff8bc;
 }
-.storefronts a:is(:hover,:focus-visible,.entering) span::before,
-.storefronts a:is(:hover,:focus-visible,.entering) span::after {
+.storefronts a:is(:hover,:focus-visible,.entering,.suggested) span::before,
+.storefronts a:is(:hover,:focus-visible,.entering,.suggested) span::after {
   content: '✦'; color: #fffde3; position: absolute; left: -4%; top: -.52em;
   text-shadow: 0 0 3px #ffaf02, 0 0 5px #ffbb00;
   animation: lantern-pulse .75s infinite alternate;
 }
-.storefronts a:is(:hover,:focus-visible,.entering) span::after {
+.storefronts a:is(:hover,:focus-visible,.entering,.suggested) span::after {
   left: auto; top: auto; right: -4%; bottom: -.35em; animation-delay: -.45s;
 }
 @keyframes sign-swing {
@@ -320,8 +285,7 @@ body:has(.meal-ticket[open]) { overflow: hidden }
     from { opacity: .1; transform: translateY(50px) rotate(-12deg) scale(.4) }
     64% { transform: rotate(4deg) scale(1.04) }
   }
-  .street-chef { animation: chef-wave 5s infinite; transform-origin: bottom }
-  .street-draw:is(:hover,:focus-visible) .street-chef { animation-duration: 1.8s }
+  .street-draw:not([data-spin]) .street-chef { animation: chef-wave 5s infinite; transform-origin: bottom }
   @keyframes chef-wave {
     7% { transform: rotate(-3deg) }
     12% { transform: rotate(2deg) }
@@ -361,7 +325,6 @@ body:has(.meal-ticket[open]) { overflow: hidden }
   }
   .street-scene > .street-ranking { width: 27%; bottom: 3%; right: 3%; font-size: 3.85cqw }
   .street-draw { width: 61%; left: 1%; bottom: 2% }
-  .street-chef { width: 52% }
   .street-draw .peach { font-size: max(12px, 3.5cqw); min-height: 34px; padding: .7em .72em; bottom: 5% }
   .street-tools { gap: 8px; margin: 13px 0 0; font-size: clamp(13px, 3.55cqw, 17px) }
   .street-tools h2 { font-size: clamp(19px, 5.2cqw, 26px) }
