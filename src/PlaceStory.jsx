@@ -22,7 +22,7 @@ const focus = {
   'astronomy-museum': '22% 55%', fugui: '65% 70%', 'dadaocheng-wharf': '70% 65%',
 }
 
-function Credit({ place }) {
+export function PhotoCredit({ place }) {
   const photo = placePhotos[place.id]
   return <div className="story-credit">
     <span>攝影・{photo.author}（{photo.year ? photo.year + ' 年' : '年份未註明'}）</span>
@@ -101,7 +101,7 @@ function Album({ place }) {
       <form method="dialog"><button>關閉 ×</button></form>
       {index ? <><img src={src} alt={photo.alt} /><p>{photo.alt}</p></>
         : <Picture name={art} alt={label} />}
-      {(index || place.id === 'jiufen') && <Credit place={place} />}
+      {(index || place.id === 'jiufen') && <PhotoCredit place={place} />}
     </dialog>
   </section>
 }
@@ -161,7 +161,7 @@ function StoryInfo({ place, food, hours }) {
     ['開放時間與費用', hours],
     ['旅行提醒', <p>{place.tip}</p>],
     ['順路美食', food],
-    ['影像來源', <Credit place={place} />],
+    ['影像來源', <PhotoCredit place={place} />],
   ].filter(([, content]) => content)
   return <section className="story-info" aria-label="旅行資訊">
     <div className="info-links">

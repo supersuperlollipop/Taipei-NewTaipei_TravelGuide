@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Routes, Route, Link, useLocation } from 'react-router-dom'
 import { places, themes, byId } from './travel'
@@ -86,7 +86,10 @@ function App() {
   const background = passport ? location.state?.map || { pathname: '/' } : location
   const expanded = background.pathname === '/map'
   const scene = useScene(background.pathname === '/' || expanded)
-  useEffect(() => { window.scrollTo(0, 0) }, [background.pathname])
+  const exploreMemory = useRef(null)
+  useEffect(() => {
+    if (background.pathname !== '/attractions') window.scrollTo(0, 0)
+  }, [background.pathname])
   useEffect(() => {
     if (!toast) return
     const timeout = setTimeout(() => setToast(null), 2400)
@@ -122,7 +125,7 @@ function App() {
       <Routes location={background}>
         <Route path="/" element={<Home />} />
         <Route path="/map" element={<TravelMap expanded />} />
-        <Route path="/attractions" element={<Attractions />} />
+        <Route path="/attractions" element={<Attractions memory={exploreMemory} />} />
         <Route path="/attractions/:id" element={<AttractionDetail />} />
         <Route path="/food" element={<Food />} />
         <Route path="/food/:id" element={<FoodDetail />} />

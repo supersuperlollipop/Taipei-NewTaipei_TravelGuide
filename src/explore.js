@@ -9,7 +9,7 @@ const streets = section('老街', '老街與巷弄', 2, [
   'jiufen', 'dihua-street', 'shifen', 'tamsui-old-street', 'pingxi', 'sanxia',
   'yingge-street', 'shenkeng', 'shiding', 'wulai-street', 'houtong',
 ])
-const shores = section('海岸', '海岸與夕陽', 3, [
+const shores = section('水岸', '水岸與夕陽', 3, [
   'tamsui', 'dadaocheng-wharf', 'laomei', 'fugui', 'customs-wharf', 'bitan', 'yehliu',
 ])
 const night = section('夜景', '城市與夜景', 4, ['taipei-101', 'miramar', 'xiangshan'])
@@ -79,4 +79,16 @@ export function filterGroups(groups, { group, city, district, query, type }) {
       && (!district || place.area.endsWith('・' + district)) && (!type || place.type === type))
     return { ...item, places: searchPlaces(local, query || '') }
   }).filter(item => item.places.length)
+}
+
+export function currentGroup(groups, name) {
+  // 舊連結的「海岸」在自然踏青中仍是獨立的海岸分類。
+  if (name === '海岸' && groups.some(item => item.name === '水岸')) return '水岸'
+  return groups.some(item => item.name === name) ? name : ''
+}
+
+export function pickPlace(results, previous) {
+  const matches = results.flatMap(item => item.places)
+  const choices = matches.length > 1 ? matches.filter(place => place.id !== previous?.id) : matches
+  return choices[Math.floor(Math.random() * choices.length)]
 }

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44">
+  <defs>
+    <linearGradient id="honey" x2="0" y2="1">
+      <stop stop-color="#ffce50"/>
+      <stop offset="1" stop-color="#ed850e"/>
+    </linearGradient>
+  </defs>
+  <g fill="url(#honey)" stroke="#d7750d" stroke-width="1" transform="rotate(-9 22 22)">
+    <ellipse cx="8" cy="18" rx="3.3" ry="4.7" transform="rotate(-28 8 18)"/>
+    <ellipse cx="17" cy="11" rx="3.5" ry="5" transform="rotate(-12 17 11)"/>
+    <ellipse cx="27" cy="11" rx="3.5" ry="5" transform="rotate(12 27 11)"/>
+    <ellipse cx="36" cy="18" rx="3.3" ry="4.7" transform="rotate(28 36 18)"/>
+    <path d="M22 19c5 0 8 5 11 10 3 7-2 10-7 8q-4-2-8 0c-5 2-10-1-7-8 3-5 6-10 11-10Z"/>
+  </g>
+</svg>

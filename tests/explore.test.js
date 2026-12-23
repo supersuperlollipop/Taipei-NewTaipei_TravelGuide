@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import test from 'node:test'
-import { groupsFor, filterGroups } from '../src/explore.js'
+import { currentGroup, groupsFor, filterGroups, pickPlace } from '../src/explore.js'
 import { places, themes } from '../src/travel.js'
 
 test('全部主題及六種玩法各自完整分區，同一景點不重複', () => {
@@ -21,10 +21,31 @@ test('全部主題及六種玩法各自完整分區，同一景點不重複', ()
 
 test('約會主題的七區與每區前三張預覽', () => {
   const groups = groupsFor('情侶約會')
-  assert.deepEqual(groups.map(g => g.name), ['公園', '老街', '海岸', '夜景', '藝術', '夜市', '自然'])
+  assert.deepEqual(groups.map(g => g.name), ['公園', '老街', '水岸', '夜景', '藝術', '夜市', '自然'])
   assert.deepEqual(groups[0].places.slice(0, 3).map(p => p.name), ['大安森林公園', '大湖公園', '臺北植物園'])
   assert.equal(groups.flatMap(g => g.places).length, 37)
   for (const group of groups) assert.ok(group.places.length >= 3)
+})
+
+test('原海岸連結可找到水岸景點，自然踏青保留海岸風光', () => {
+  for (const theme of ['', '情侶約會', '親子出遊', '免費散步']) {
+    const groups = groupsFor(theme)
+    assert.equal(currentGroup(groups, '海岸'), '水岸')
+    assert.equal(currentGroup(groups, '水岸'), '水岸')
+    assert.equal(currentGroup(groups, '不存在'), '')
+  }
+  assert.equal(currentGroup(groupsFor('自然踏青'), '海岸'), '海岸')
+})
+
+test('漫漫從符合篩選的完整清單抽選，有其他選擇時不連續重複', () => {
+  const groups = groupsFor('情侶約會')
+  const matches = filterGroups(groups, { group: '公園', city: '新北市' })
+  const [first, second] = matches[0].places
+  assert.equal(pickPlace(matches, first), second)
+  assert.equal(pickPlace(matches, second), first)
+  const one = filterGroups(groups, { district: '瑞芳區', query: '九份' })
+  assert.equal(pickPlace(one, pickPlace(one)).id, 'jiufen')
+  assert.equal(pickPlace([]), undefined)
 })
 
 test('地區、關鍵字與分類可交叉查找，保留舊連結的類型條件', () => {
