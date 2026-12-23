@@ -96,10 +96,10 @@ function Icon({ mode }) {
   </svg>
 }
 
-export function SceneSwitch({ scene }) {
-  return <div className="scene-switch" role="group" aria-label="地圖場景">
-    <button type="button" className="scene-auto" aria-pressed={scene.auto}
-      title={scene.auto ? scene.description : '依臺灣時間和雙北天氣切換'} onClick={() => scene.select('auto')}>自動</button>
+export function SceneSwitch({ scene, label = '地圖場景', allowAuto = true }) {
+  return <div className="scene-switch" role="group" aria-label={label}>
+    {allowAuto && <button type="button" className="scene-auto" aria-pressed={scene.auto}
+      title={scene.auto ? scene.description : '依臺灣時間和雙北天氣切換'} onClick={() => scene.select('auto')}>自動</button>}
     {Object.entries(modes).map(([id, label]) => <button key={id} type="button" title={label}
       aria-label={label} aria-pressed={!scene.auto && scene.mode === id}
       data-current={scene.auto && scene.mode === id} onClick={() => scene.select(id)}>

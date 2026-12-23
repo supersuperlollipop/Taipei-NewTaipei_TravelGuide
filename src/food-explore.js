@@ -1,6 +1,13 @@
 import { foods, mustDishes } from './food.js'
 import { byId, matchesSearch } from './travel.js'
 
+export const streetScenes = {
+  sun: ['day', 'mobile'],
+  sunset: ['sunset', 'mobile-sunset'],
+  night: ['night', 'mobile-night'],
+  rain: ['rain', 'mobile-rain'],
+}
+
 export const streetShops = [
   ['famous', '著名餐廳'], ['local', '國民美食'], ['sweet', '甜點飲品'], ['gift', '伴手禮'],
 ]

@@ -1,8 +1,9 @@
-import React, { useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import React, { useEffect, useRef, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { foodById, foods, mustDishes } from './food'
-import { drawFood, findFood, streetShops } from './food-explore'
+import { drawFood, findFood, streetScenes, streetShops } from './food-explore'
 import { art, Picture, useTravel } from './ui'
+import { SceneSwitch } from './Scene'
 import './food-street.css'
 
 const postcards = ['xiaolongbao', 'jiufen-taro-balls', 'yong-kang-beef-noodles']
@@ -67,47 +68,140 @@ function FoodDraw() {
   </>
 }
 
+const sceneKey = 'shuangbei.food.scene'
+
+function savedScene() {
+  try {
+    const name = localStorage.getItem(sceneKey)
+    if (Object.hasOwn(streetScenes, name)) return name
+  } catch { /* 無法讀取時沿用晴天 */ }
+  return 'sun'
+}
+
+function StreetArt({ mode }) {
+  // 只載入選定的插畫，保留上一張直到新圖淡入。若使用者立刻切回，沿用已載好的圖。
+  const [ready, setReady] = useState(mode)
+  const [previous, setPrevious] = useState(null)
+  const [failed, setFailed] = useState(null)
+  function reveal(id) {
+    if (id !== mode) return
+    setFailed(null)
+    if (id === ready) return
+    setPrevious(ready)
+    setReady(id)
+  }
+  useEffect(() => {
+    if (mode === previous) {
+      setPrevious(ready)
+      setReady(mode)
+    }
+  }, [mode, previous, ready])
+
+  return <>
+    <div className="street-art" data-light={ready} aria-hidden="true">
+      {Object.entries(streetScenes).map(([id, [wide, square]]) => {
+        if (id !== ready && id !== mode && id !== previous) return null
+        return <picture key={id} onTransitionEnd={() => { if (id === previous) setPrevious(null) }}
+          className={id === ready ? 'lit' : ''}>
+          <source media="(max-width: 740px)" srcSet={art('street/' + square)} />
+          <img src={art('street/' + wide)} alt="" onLoad={() => reveal(id)} onError={() => setFailed(id)} />
+        </picture>
+      })}
+      <div className="bun-steam"><i /><i /><i /></div>
+      <div className="tea-fizz"><i /><i /><i /></div>
+      {ready !== 'sun' && <div className="street-lights"><i /><i /><i /><i /></div>}
+      {ready === 'rain' ? <div className="street-shower">
+        <i /><i /><i /><i />
+        <div className="eave-drops"><i /><i /><i /><i /></div>
+      </div>
+        : <div className="street-petals"><i /><i /><i /><i /><i /></div>}
+      <StreetKitten />
+    </div>
+    {failed === mode && <span role="status" className="street-error">街景載入失敗，請切換場景再試</span>}
+  </>
+}
+
+function StreetKitten() {
+  return <svg className="street-kitten" viewBox="0 0 82 62" fill="#fff3dd" stroke="#793f30"
+    strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <ellipse cx="46" cy="56" rx="30" ry="4" fill="#723b425c" stroke="none" />
+    <g className="kitten-tail" fill="none">
+      <path d="M25 37Q7 36 10 17T4 9" strokeWidth="7" />
+      <path d="M25 37Q7 36 10 17T4 9" stroke="#e58444" strokeWidth="4" />
+    </g>
+    <g className="kitten-paws" strokeWidth="6" stroke="#995a40"><path d="M26 43v10h2M48 43v10h2" /></g>
+    <g className="kitten-paws front" strokeWidth="6" stroke="#fff1d9"><path d="M21 42v10h2M54 42v10h2" /></g>
+    <g className="kitten-body">
+      <path d="M49 25C18 14 10 40 20 44Q34 51 54 45Q68 35 49 25Z" />
+      <path d="M16 37Q18 19 37 24Q36 42 16 37" stroke="none" fill="#b76b42" />
+      <path d="M44 25L44 9L55 16Q61 14 67 16L76 10L75 26Q79 42 61 42Q40 42 44 25Z" />
+      <path d="M45 25L45 11L55 17Q55 25 45 25" stroke="none" fill="#c97b46" />
+      <path d="M55 28v1M68 28v1" strokeWidth="4" />
+      <path d="M60 33q2 3 4 0M49 32l-7 1M73 32l6 1" fill="none" />
+    </g>
+  </svg>
+}
+
 function StreetScene() {
   const { checkins } = useTravel()
   const [, setParams] = useSearchParams()
+  const [mode, setMode] = useState(savedScene)
+  const [entering, setEntering] = useState(null)
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    if (!entering) return
+    const timer = setTimeout(() => navigate('?view=' + entering), 320)
+    return () => clearTimeout(timer)
+  }, [entering, navigate])
+
+  function enter(event, id) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    event.preventDefault()
+    if (!entering) setEntering(id)
+  }
+  function select(value) {
+    setMode(value)
+    try { localStorage.setItem(sceneKey, value) } catch { /* 本頁仍能切換 */ }
+  }
   function search(event) {
     event.preventDefault()
     const q = event.currentTarget.elements.q.value.trim()
     setParams(q ? { view: 'all', q } : { view: 'all' })
   }
-  return <header className="street-scene">
-    <h1>童話美食街</h1>
-    <form role="search" onSubmit={search} className="street-search paper">
-      <input aria-label="搜尋美食" name="q" type="search" placeholder="搜尋店名或餐點" />
-      <button className="peach" aria-label="搜尋">→</button>
-    </form>
-    <Link to="?view=book" className="street-diary">
-      打卡手帳 <span>{checkins.ids.length} / {foods.length}</span>
-    </Link>
-    <div className="storefronts">
-      {streetShops.map(([id, label]) => <Link key={id} to={'?view=' + id}>
-        <span>{label}<b aria-hidden="true"> →</b></span>
-      </Link>)}
-    </div>
-    <FoodDraw />
-    <Link to="?view=rank" className="street-ranking"><span>餐廳排行榜</span></Link>
-  </header>
+  return <div className="street-window">
+    <header className="street-scene" data-enter={entering}>
+      <StreetArt mode={mode} />
+      <h1>童話美食街</h1>
+      <form role="search" onSubmit={search} className="street-search paper">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
+          <circle cx="10" cy="10" r="7" /><path d="m15 15 7 7" />
+        </svg>
+        <input aria-label="搜尋美食" name="q" type="search" placeholder="搜尋店名或餐點" />
+        <button className="peach" aria-label="搜尋">→</button>
+      </form>
+      <SceneSwitch label="美食街場景" allowAuto={false} scene={{ mode, select }} />
+      <Link to="?view=book" className="street-diary">
+        打卡手帳 <span>{checkins.ids.length} / {foods.length}</span>
+      </Link>
+      <div className="storefronts">
+        {streetShops.map(([id, label]) => <Link key={id} to={'?view=' + id}
+          onClick={event => enter(event, id)} className={entering === id ? 'entering' : ''}>
+          <span>{label}<b aria-hidden="true"> →</b></span>
+        </Link>)}
+      </div>
+      <FoodDraw />
+      <Link to="?view=rank" className="street-ranking"><span>餐廳排行榜</span></Link>
+    </header>
+  </div>
 }
 
-function Highlights({ cities, types }) {
-  const [, setParams] = useSearchParams()
+function Highlights() {
   return <section className="street-picks">
     <div className="street-tools">
       <h2><Picture name="notebook" />美食手帳</h2>
-      <select aria-label="縣市" value="" onChange={e => setParams({ view: 'all', city: e.target.value })}>
-        <option value="">雙北全區</option>
-        {cities.map(city => <option key={city}>{city}</option>)}
-      </select>
-      <select aria-label="美食類型" value="" onChange={e => setParams({ view: 'all', type: e.target.value })}>
-        <option value="">全部類型</option>
-        {types.map(type => <option key={type}>{type}</option>)}
-      </select>
-      <Link className="peach" to="?view=all">查看全部 →</Link>
+      <Link to="?view=all">查看全部 {foods.length} 家 〉</Link>
     </div>
     <div className="street-cards">
       {postcards.map(id => {
@@ -129,22 +223,22 @@ function Highlights({ cities, types }) {
 function DishBook({ tried }) {
   const count = mustDishes.filter(name => tried.has(name)).length
   return <section className="dish-book">
-    <h2><Link to="?view=must">來臺必吃圖鑑 <span>{count} / {mustDishes.length} →</span></Link></h2>
-    <div className="dish-stickers">
-      {Object.entries(stickers).map(([dish, icon]) =>
-        <Link key={dish} to={'?view=must&dish=' + dish} title={dish}
-          aria-label={dish + (tried.has(dish) ? '，已打卡' : '，找店家')}>
-          <Picture name={'street/' + icon} />
-          {tried.has(dish) && <b>✓</b>}
-        </Link>)}
-      <Link className="more-dishes" to="?view=must">全部<br />圖鑑</Link>
+    <div className="dish-pages" aria-hidden="true">
+      <Picture name="street/dumplings" /><Picture name="street/pork" />
+    </div>
+    <div>
+      <h2><Link to="?view=must">來臺必吃圖鑑</Link></h2>
+      <div className="dish-count">
+        {count} / {mustDishes.length}
+        <progress aria-label="必吃料理打卡進度" value={count} max={mustDishes.length} />
+      </div>
     </div>
   </section>
 }
 
 function FoodPodium() {
   return <section className="food-podium">
-    <h2><Picture name="passport/trophy" />漫漫私房榜</h2>
+    <h2><Link to="?view=rank"><Picture name="passport/trophy" />漫漫私房榜</Link></h2>
     <ol>
       {podium.map(food => <li key={food.id}>
         <Link to={'/food/' + food.id} title={food.name} aria-label={'第 ' + food.rank + ' 名，' + food.name}>
@@ -153,15 +247,14 @@ function FoodPodium() {
         </Link>
       </li>)}
     </ol>
-    <Link className="peach" to="?view=rank">查看完整榜單 →</Link>
   </section>
 }
 
-export function FoodStreet({ tried, cities, types }) {
+export function FoodStreet({ tried }) {
   return <section className="food-street">
     <StreetScene />
     <div className="wrap">
-      <Highlights cities={cities} types={types} />
+      <Highlights />
       <div className="street-books">
         <DishBook tried={tried} />
         <FoodPodium />

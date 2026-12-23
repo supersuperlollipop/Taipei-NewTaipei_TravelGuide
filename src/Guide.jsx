@@ -166,7 +166,7 @@ export function Food() {
     setParams(next)
   }
   React.useEffect(() => { window.scrollTo(0, 0) }, [tab, params.size === 0])
-  if (!params.size) return <FoodStreet tried={tried} cities={cities} types={foodTypeOptions} />
+  if (!params.size) return <FoodStreet tried={tried} />
   return <section className="wrap page guide-page food-page">
     <Link className="inline-link guide-back" to="/food">← 回童話美食街</Link>
     <header className="food-header">

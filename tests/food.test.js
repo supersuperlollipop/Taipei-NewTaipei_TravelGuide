@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { existsSync } from 'node:fs'
 import { foods, foodById, foodByPlace, mustDishes } from '../src/food.js'
-import { findFood, streetShops, drawFood } from '../src/food-explore.js'
+import { findFood, streetScenes, streetShops, drawFood } from '../src/food-explore.js'
 import { byId, matches } from '../src/travel.js'
 
 test('雙北店家各有獨立識別碼、地址、時段、價目、插畫和查核連結', () => {
@@ -84,5 +84,14 @@ test('收藏與打卡互相獨立，美食扭蛋重抽時避開上一家', () =>
     const picked = drawFood(shop)
     assert.ok(foods.includes(picked))
     assert.notEqual(picked.id, shop.id)
+  }
+})
+
+test('美食街四種天氣各有獨立的桌機和手機街景', () => {
+  assert.deepEqual(Object.keys(streetScenes), ['sun', 'sunset', 'night', 'rain'])
+  const files = Object.values(streetScenes).flat()
+  assert.equal(new Set(files).size, 8)
+  for (const name of files) {
+    assert.ok(existsSync(new URL('../public/art/street/' + name + '.webp', import.meta.url)), name)
   }
 })
