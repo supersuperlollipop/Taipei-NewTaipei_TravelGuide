@@ -22,6 +22,12 @@ export function menuPosition(count, item, size) {
   return { page, pages: Math.ceil(count / size), start: page * size }
 }
 
+// 切換單雙頁時，舊頁碼可能剛好指向同一家店，不能再疊一份舊版面。
+export function menuSpreads(start, size, turn) {
+  if (!turn || turn.single !== (size === 1) || turn.from * size !== start) return [start]
+  return [start, turn.to * size]
+}
+
 export function menuPrice(shop) {
   // 分開顯示第一個價格與備註，保留年份、服務費和不同份量的價格。
   const parts = shop.price.match(/^(.*?)(約?\s*[\d,]+(?:–[\d,]+)?\s*元起?)(.*)$/)

@@ -5,15 +5,21 @@ import { dragProgress, shouldTurn } from './paper-curve.js'
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // 點按、鍵盤和拖曳共用同一組書頁動畫。放手前只預覽，翻完才更新頁碼。
-export function usePageTurn(frame, page, pages, setPage, disabled) {
+export function usePageTurn(frame, page, pages, setPage, disabled, options = {}) {
+  const { createCurl = createPaperCurl, single, loop = false } = options
   const [turning, setTurning] = useState(null)
   const pointer = useRef(null)
+  const returning = useRef(false)
   const suppressClick = useRef(false)
 
   useLayoutEffect(() => {
     if (!turning) return
     const book = frame.current
-    if (disabled || !book) {
+    if (disabled || !book || turning.single !== single || page !== turning.from) {
+      // 翻頁中跨過手機斷點，按原先的版面抵達選中的店家；未放手的拖曳則取消。
+      if (!disabled && book && turning.single !== single && !pointer.current?.held && !returning.current) {
+        setPage(turning.to, turning.single ? 1 : 2)
+      }
       pointer.current = null
       setTurning(null)
       return
@@ -35,7 +41,7 @@ export function usePageTurn(frame, page, pages, setPage, disabled) {
     let dirty = true
     function paint() {
       if (dirty) {
-        render = createPaperCurl(book, turning.direction === 'prev', turning.tilt)
+        render = createCurl(book, turning.direction === 'prev', turning.tilt, single)
         if (!render) {
           for (const animation of animations) animation.finish()
           return
@@ -63,7 +69,7 @@ export function usePageTurn(frame, page, pages, setPage, disabled) {
     // 改變視窗大小或切換減少動態效果，瀏覽器可能會取消動畫。
     Promise.allSettled(animations.map(a => a.finished)).then(() => {
       if (!active) return
-      if (!drag?.cancelled) setPage(turning.to)
+      if (!returning.current) setPage(turning.to)
       setTurning(null)
     })
     return () => {
@@ -74,15 +80,17 @@ export function usePageTurn(frame, page, pages, setPage, disabled) {
       book.removeEventListener('load', prepare, true)
       window.removeEventListener('resize', prepare)
     }
-  }, [turning, frame, setPage, disabled])
+  }, [turning, frame, setPage, disabled, createCurl, single, page])
 
-  function flip(to) {
+  function flip(requested) {
+    const to = loop ? (requested + pages) % pages : requested
     if (disabled || turning || to < 0 || to >= pages || to === page) return
+    returning.current = false
     if (reducedMotion()) setPage(to)
     else {
-      const direction = to > page ? 'next' : 'prev'
+      const direction = requested > page ? 'next' : 'prev'
       const tilt = (pointer.current?.tilt ?? .135) * (direction === 'next' ? 1 : -1)
-      setTurning({ to, direction, tilt })
+      setTurning({ from: page, to, direction, tilt, single })
     }
   }
 
@@ -98,11 +106,11 @@ export function usePageTurn(frame, page, pages, setPage, disabled) {
 
   function start(e) {
     suppressClick.current = false
-    if (disabled || turning || !e.isPrimary || e.button !== 0 || e.target.closest('.city-tabs,.book-bear')) return
+    if (disabled || turning || !e.isPrimary || e.button !== 0 || e.target.closest('.city-tabs,.book-bear,.menu-actions,.menu-end button')) return
     const bounds = e.currentTarget.getBoundingClientRect()
-    const single = matchMedia('(max-width: 800px)').matches
+    const onePage = single ?? matchMedia('(max-width: 800px)').matches
     pointer.current = { id: e.pointerId, x: e.clientX, y: e.clientY, last: e.clientX, time: e.timeStamp, speed: 0,
-      single, width: bounds.width * (single ? .89 : .924),
+      single: onePage, width: bounds.width * (options.width ?? (onePage ? .89 : .924)),
       tilt: ((e.clientY - bounds.top) / bounds.height - .48) * .34 }
   }
   function move(e) {
@@ -138,14 +146,14 @@ export function usePageTurn(frame, page, pages, setPage, disabled) {
     drag.held = false
     drag.schedule?.()
     const speed = e.timeStamp - drag.time > 90 ? 0 : drag.speed
-    drag.cancelled = e.type !== 'pointerup' || !shouldTurn(drag.progress, speed)
+    returning.current = e.type !== 'pointerup' || !shouldTurn(drag.progress, speed)
     if (!drag.animations) {
-      if (drag.cancelled) setTurning(null)
+      if (returning.current) setTurning(null)
       else flip(page + drag.step)
     }
     for (const animation of drag.animations || []) {
-      if (drag.cancelled && !drag.progress) animation.cancel()
-      else if (drag.cancelled) animation.reverse()
+      if (returning.current && !drag.progress) animation.cancel()
+      else if (returning.current) animation.reverse()
       else {
         animation.playbackRate = 1.16 + Math.min(.8, Math.max(0, speed) * .4)
         animation.play()

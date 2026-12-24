@@ -67,28 +67,36 @@ function printPage(page, paper, width, height) {
 
 // 換頁的正反面各印一次。翻過曲面最前端的部分取背面，從書脊向外畫可自然遮住底層。
 export function createPaperCurl(book, backwards, tilt) {
-  const canvas = book.querySelector('canvas')
-  const ctx = canvas.getContext('2d')
-  if (!ctx) return null
   const single = matchMedia('(max-width: 800px)').matches
   const side = single ? '.current' : '[data-side="1"]'
   const right = book.querySelector((backwards ? '.open-spread ' : '.previous-spread ') + side)
   const left = book.querySelector((backwards ? '.previous-spread ' : '.open-spread ') + '[data-side="0"]')
   const bounds = book.getBoundingClientRect()
   const page = right.getBoundingClientRect()
-  const scale = Math.max(1, Math.min(1.65, devicePixelRatio))
   const w = bounds.width * (single ? .89 : .462)
   const h = page.height + bounds.width * (single ? .045 : .023)
   const spine = bounds.width * (single ? .055 : .5)
   const top = page.top - bounds.top - bounds.width * (single ? .014 : .01)
+  return renderSheet(book, backwards, tilt, { single, right, left, w, h, spine, top, print: printPage })
+}
+
+// 護照和菜單各自排版，只共用紙張的捲曲、投影及正反面切換。
+export function renderSheet(book, backwards, tilt, layout) {
+  const { single, right, left, w, h, spine, top, print, liftScale = 1, paper = '#fff0d5' } = layout
+  const canvas = book.querySelector('canvas')
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return null
+  const bounds = book.getBoundingClientRect()
+  const scale = Math.max(1, Math.min(1.65, devicePixelRatio))
   const size = Math.round(w * scale)
   const height = Math.round(h * scale)
   const segments = Math.min(180, Math.ceil(w / 3))
   const area = canvas.getBoundingClientRect()
   canvas.width = Math.round(area.width * scale)
   canvas.height = Math.round(area.height * scale)
-  const front = printPage(right, { left: bounds.left + spine, top: bounds.top + top, width: w, height: h }, size, height)
-  const back = single ? null : printPage(left, { left: bounds.left + spine - w, top: bounds.top + top, width: w, height: h }, size, height)
+  const front = print(right, { left: bounds.left + spine, top: bounds.top + top, width: w, height: h }, size, height)
+  const back = single ? null : print(left, { left: bounds.left + spine - w, top: bounds.top + top, width: w, height: h }, size, height)
+  if (!front || (!single && !back)) return null
   // 手機沒有可攤開的左頁，翻過去時只露出紙背，避免出現鏡像文字。
   const crease = w * .065
   const offset = bounds.top - area.top + top
@@ -103,7 +111,7 @@ export function createPaperCurl(book, backwards, tilt) {
     const points = paperCurve(single ? t * singleRotation : t, segments)
     const lift = Math.sin(Math.PI * t)
     const projected = points.map(({ x, z }, i) => {
-      const rise = z * w
+      const rise = z * w * liftScale
       const trim = trims[i]
       const skew = rise * tilt
       return { x: x * w + skew, y: trim - rise * .23,
@@ -113,10 +121,10 @@ export function createPaperCurl(book, backwards, tilt) {
     const fold = points.findIndex(p => p.angle > Math.PI / 2)
     const peak = fold < 0 ? segments : fold - 1
 
-    // 紙張尚未抬起、即將貼平時，與原來的文字及印章交接。
+    // 紙張尚未抬起、即將貼平時，與原來的圖文交接。
     const flat = Math.max(0, 1 - (single ? t : Math.min(t, 1 - t)) / .055)
     canvas.style.opacity = 1 - flat
-    // 透明時下方只留同一組印章，畫布完全遮住後才換底頁。
+    // 透明時下方只留同一頁，畫布完全遮住後才換底頁。
     book.style.setProperty('--flat-start', progress < .5 && flat > 0 ? 1 : 0)
     book.style.setProperty('--flat-end', progress > .5 && flat > 0 ? 1 : 0)
 
@@ -166,7 +174,7 @@ export function createPaperCurl(book, backwards, tilt) {
       for (let i = to; i >= from; i--) ctx.lineTo(projected[i].bottom, projected[i].base)
       ctx.closePath()
       if (!face) {
-        ctx.fillStyle = '#fff0d5'
+        ctx.fillStyle = paper
         ctx.fill()
       }
       const start = projected[from]

@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { findFood } from '../src/food-explore.js'
 import { foods } from '../src/food.js'
-import { menuPosition, menuPrice, streetMenus } from '../src/street-menu.js'
+import { menuPosition, menuPrice, menuSpreads, streetMenus } from '../src/street-menu.js'
 
 test('四本菜單首頁對應分鏡，保留各分類所有原始店家且不重複', () => {
   assert.deepEqual(streetMenus.map(m => m.shops.slice(0, 2).map(s => s.id)), [
@@ -33,6 +33,17 @@ test('翻遍單頁和跨頁時，最後一間不會遺漏，切換尺寸保留�
   }
   assert.equal(menuPosition(3, '2', 2).page, 0)
   assert.equal(menuPosition(3, '2', 1).page, 1)
+})
+
+test('翻頁依序保留目前頁和目標頁，換成單頁時不殘留重複的店家', () => {
+  const forward = { from: 1, to: 2, single: false }
+  assert.deepEqual(menuSpreads(2, 2, forward), [2, 4])
+  assert.deepEqual(menuSpreads(2, 1, forward), [2])
+  assert.deepEqual(menuSpreads(4, 1, null), [4])
+  const back = { from: 0, to: 7, single: true }
+  assert.deepEqual(menuSpreads(0, 1, back), [0, 7])
+  assert.deepEqual(menuSpreads(0, 2, back), [0])
+  assert.deepEqual(menuSpreads(6, 1, back), [6])
 })
 
 test('菜單保留原有價格、份量和備註，包含年份、套餐、服務費與價差', () => {

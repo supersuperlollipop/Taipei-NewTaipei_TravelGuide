@@ -120,6 +120,7 @@ body:has(.street-menu[open]) { padding-inline-end: var(--street-scroll-gap, 0px)
   mask-image: radial-gradient(ellipse 54% 54%,black 72%, transparent 100%);
   transition: transform .26s ease-out;
 }
+.menu-dish img[hidden] { display: none }
 .menu-shop:is(:hover,:focus-visible) .food-picture { transform: scale(1.055) rotate(-1.5deg) }
 .menu-bill { line-height: 1.25; width: 100%; font-size: calc(2.45cqw * var(--type)) }
 .menu-bill p { margin: 0 }
@@ -358,13 +359,69 @@ body:has(.street-menu[open]) { padding-inline-end: var(--street-scroll-gap, 0px)
 }
 @keyframes menu-trim { 0%,60% { opacity: 0 } 100% { opacity: 1 } }
 @keyframes menu-unfold {
-  0%,24% { transform: translateX(-25%) rotate(-3deg) }
-  0%,51% { clip-path: inset(-18% -6% -18% 50%) }
-  91%,100% { transform: translateX(0) rotate(0); clip-path: inset(-18% -6% -18% -6%) }
+  0%,26% { transform: translateX(-25%) rotate(-2deg) }
+  88% { transform: translateX(.3%) rotate(.14deg) }
+  100% { transform: none }
 }
 @keyframes menu-cover-open {
-  0%,24% { transform: rotateY(0); animation-timing-function: cubic-bezier(.36,.04,.34,1) }
-  91%,100% { transform: rotateY(-180deg) }
+  0%,26% { transform: rotateY(var(--inside,0deg)); animation-timing-function: cubic-bezier(.38,.02,.35,1) }
+  91%,100% { transform: rotateY(calc(var(--inside,0deg) - 180deg)) }
+}
+/* 封面、內襯和左頁沿同一條書脊轉動，關書沿原路收回。 */
+.street-menu[data-book][data-phase=closing]::backdrop { animation: menu-clear .55s .28s ease-in both }
+.street-menu[data-book] .menu-cover {
+  background-image: linear-gradient(115deg, transparent 32%, #fff7c647 50%, transparent 68%),
+    url('./grain.svg'),linear-gradient(100deg,var(--edge),var(--leather) 14%,var(--edge));
+  background-size: 300% 100%, auto, auto;
+}
+.street-menu[data-book]:is([data-phase=opening],[data-phase=closing]) .menu-cover {
+  animation: menu-cover-open var(--sequence), menu-glint var(--sequence);
+}
+@keyframes menu-glint {
+  0%,16% { background-position: 100% 0,0 0,0 0 }
+  55%,100% { background-position: 0 0,0 0,0 0 }
+}
+.street-menu[data-book]:is([data-phase=opening],[data-phase=closing]) .menu-deck::before {
+  content: ''; position: absolute; inset: 0 0 0 50%; pointer-events: none;
+  border-radius: 0 3.2cqw 1.4cqw 0; z-index: 1; transform-origin: left;
+  background: linear-gradient(90deg,#57241788,#8138203d 68%,transparent);
+  animation: menu-cover-shadow var(--sequence);
+}
+@keyframes menu-cover-shadow {
+  0%,32% { transform: scaleX(1); opacity: 1 }
+  56% { transform: scaleX(.45); opacity: .65 }
+  90%,100% { transform: scaleX(.08); opacity: 0 }
+}
+@media (min-width: 661px) {
+  .street-menu[data-book] .menu-case { background: none; box-shadow: none }
+  .street-menu[data-book] .menu-case::before, .street-menu[data-book] .menu-case::after {
+    content: ''; position: absolute; inset: 0 0 0 50%; pointer-events: none; z-index: -1;
+    border: .24cqw solid var(--edge); border-radius: 0 4cqw 2cqw 0;
+    background: url('./grain.svg'),linear-gradient(90deg,var(--edge),var(--leather) 9% 92%,var(--edge));
+    box-shadow: inset 0 0 0 .26cqw var(--gold), inset 0 0 0 .8cqw #63161755, inset 0 0 0 .94cqw var(--gold),
+      0 .8cqw var(--edge), 0 1.25cqw .75cqw #41181f7a, 0 2cqw 2cqw #51211860;
+  }
+  .street-menu[data-book] .menu-case::after {
+    inset: 0 50% 0 0; border-radius: 4cqw 0 0 2cqw;
+    background: url('./grain.svg'),linear-gradient(-90deg,var(--edge),var(--leather) 9% 92%,var(--edge));
+  }
+  .street-menu[data-book] .menu-spread { perspective: 165cqw }
+  .street-menu[data-book]:is([data-phase=opening],[data-phase=closing]) .menu-case::after,
+  .street-menu[data-book]:is([data-phase=opening],[data-phase=closing]) .menu-leaf:first-child {
+    --inside: 180deg; backface-visibility: hidden; transform-origin: right;
+    animation: menu-cover-open var(--sequence);
+  }
+}
+@media (max-width: 660px) {
+  .street-menu[data-book]:is([data-phase=opening],[data-phase=closing]) .menu-deck::before { left: 0 }
+  .street-menu[data-book]:is([data-phase=opening],[data-phase=closing]) .menu-case {
+    animation-name: menu-single-arrive;
+  }
+  @keyframes menu-single-arrive {
+    0%,25% { transform: rotate(-2deg) }
+    55% { transform: translateX(3%) rotate(.5deg) }
+    100% { transform: none }
+  }
 }
 .street-menu[data-menu=local]:is([data-phase=opening],[data-phase=closing]) .menu-case { animation-name: board-drop }
 @keyframes board-drop {
@@ -402,40 +459,41 @@ body:has(.street-menu[open]) { padding-inline-end: var(--street-scroll-gap, 0px)
 }
 @keyframes untie { 0%,18% { transform: none } 46%,100% { transform: translate(-90%,24%) rotate(-30deg) scale(.5); opacity: 0 } }
 
-/* 跨頁的舊右頁先立起，從書脊翻入新左頁，反向翻頁則左右互換。 */
 [data-phase=turning] .menu-deck { --flip: var(--menu-time) ease-in-out both }
-.menu-spread.outgoing { pointer-events: none }
-[data-direction=next] { --fold: -90deg; --hinge: left; --other: right; --travel: -103% }
-[data-direction=prev] { --fold: 90deg; --hinge: right; --other: left; --travel: 103% }
-[data-phase=turning]:is([data-menu=famous],[data-menu=sweet]) .outgoing .menu-leaf {
-  animation: old-sheet var(--flip); transform-origin: var(--hinge);
+.menu-spread.outgoing, .street-menu[data-book][data-phase=turning] .menu-spread { pointer-events: none }
+.street-menu[data-direction=next] { --travel: -103% }
+.street-menu[data-direction=prev] { --travel: 103% }
+/* 翻起的紙面由畫布呈現，底下露出的兩頁維持原位。 */
+.menu-curl {
+  position: absolute; inset: -17% 0 auto; width: 100%; height: 125%;
+  pointer-events: none; z-index: 2; animation: leaf-clock var(--menu-time) linear both;
 }
-[data-direction=next]:is([data-menu=famous],[data-menu=sweet]) .outgoing .menu-leaf:last-child,
-[data-direction=prev]:is([data-menu=famous],[data-menu=sweet]) .outgoing .menu-leaf:first-child { animation-name: lift-sheet }
-[data-direction=next]:is([data-menu=famous],[data-menu=sweet]) .current .menu-leaf:first-child,
-[data-direction=prev]:is([data-menu=famous],[data-menu=sweet]) .current .menu-leaf:last-child {
-  animation: land-sheet var(--flip); transform-origin: var(--other);
+@media (min-width: 661px) {
+  .street-menu[data-book][data-direction=next] .outgoing .menu-leaf:last-child,
+  .street-menu[data-book][data-direction=prev] .outgoing .menu-leaf:first-child { opacity: var(--flat-start,1) }
+  .street-menu[data-book][data-direction=next] .current .menu-leaf:first-child,
+  .street-menu[data-book][data-direction=prev] .current .menu-leaf:last-child { opacity: var(--flat-end,0) }
+  .street-menu[data-book][data-direction=next] .current .menu-leaf:last-child,
+  .street-menu[data-book][data-direction=prev] .current .menu-leaf:first-child { opacity: calc(1 - var(--flat-start,1)) }
+  .street-menu[data-book][data-direction=next] .outgoing .menu-leaf:first-child,
+  .street-menu[data-book][data-direction=prev] .outgoing .menu-leaf:last-child { opacity: calc(1 - var(--flat-end,0)) }
 }
-@keyframes old-sheet { 0%, 49% { opacity: 1 } 50%, 100% { opacity: 0 } }
-@keyframes lift-sheet {
-  0% { transform: none }
-  49% { transform: rotateY(var(--fold)); filter: brightness(.78); opacity: 1 }
-  50%, 100% { transform: rotateY(var(--fold)); opacity: 0 }
-}
-@keyframes land-sheet {
-  0%,49% { opacity: 0; transform: rotateY(calc(-1 * var(--fold))) }
-  50% { opacity: 1; transform: rotateY(calc(-1 * var(--fold))); filter: brightness(.79) }
-  100% { transform: none }
+@media (max-width: 660px) {
+  .street-menu[data-book][data-direction=next] .outgoing { opacity: var(--flat-start,1) }
+  .street-menu[data-book][data-direction=next] .current { opacity: calc(1 - var(--flat-start,1)) }
+  .street-menu[data-book][data-direction=prev] .current { opacity: var(--flat-end,0) }
+  .street-menu[data-book][data-direction=prev] .outgoing { opacity: calc(1 - var(--flat-end,0)) }
 }
 [data-menu=sweet][data-phase=turning] .menu-deck::after {
-  content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
-  background: url('/art/petals.webp') 32% 45% / 24% auto no-repeat, url('/art/petals.webp') 70% 13% / 20% auto no-repeat;
-  animation: page-flowers var(--flip);
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: url('/art/petals.webp') 35% 40% / 12% auto no-repeat, url('/art/petals.webp') 70% 13% / 10% auto no-repeat;
+  animation: leaf-flowers var(--flip);
 }
-@keyframes page-flowers {
+[data-menu=sweet][data-direction=prev] .menu-deck::after { scale: -1 1 }
+@keyframes leaf-flowers {
   from { opacity: 0; transform: translate(14%,12%) }
-  45% { opacity: 1 }
-  to { opacity: 0; transform: translate(-23%,-24%) rotate(-16deg) }
+  45% { opacity: .9 }
+  to { opacity: 0; transform: translate(-19%,-14%) rotate(-12deg) }
 }
 [data-menu=local][data-phase=turning] .outgoing .menu-leaf { animation: peel-order var(--flip) }
 [data-menu=local][data-phase=turning] .outgoing .menu-leaf::after {
@@ -461,7 +519,6 @@ body:has(.street-menu[open]) { padding-inline-end: var(--street-scroll-gap, 0px)
 @keyframes gift-slide-out { to { transform: translateX(var(--travel)) } }
 @keyframes gift-slide-in { from { transform: translateX(calc(-1 * var(--travel))) } }
 @media (max-width: 660px) {
-  .street-menu:is([data-menu=sweet],[data-menu=famous]):is([data-phase=opening],[data-phase=closing]) .menu-case { animation-name: gift-arrive }
   .menu-cover { left: 0; font-size: 9cqw }
   [data-menu=gift] .menu-cover .menu-bow { top: 23% }
   [data-direction] .menu-spread .menu-leaf:only-child { transform-origin: center }

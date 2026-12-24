@@ -1,8 +1,10 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { FoodPicture } from './FoodStreet'
-import { Picture, useTravel } from './ui'
-import { menuPosition, menuPrice } from './street-menu'
+import { art, Picture, useTravel } from './ui'
+import { usePageTurn } from './usePageTurn'
+import { createMenuCurl } from './menu-curl'
+import { menuPosition, menuPrice, menuSpreads } from './street-menu'
 import './street-menu.css'
 
 function useMedia(query) {
@@ -59,7 +61,7 @@ function MenuCover({ menu }) {
   </div>
 }
 
-function MenuShop({ shop }) {
+function MenuShop({ shop, book }) {
   const { checkins, savedFood, checkIn, toggleFood } = useTravel()
   const checked = checkins.ids.includes(shop.id)
   const saved = savedFood.ids.includes(shop.id)
@@ -70,7 +72,10 @@ function MenuShop({ shop }) {
       <small><svg viewBox="0 0 18 22" aria-hidden="true">
         <path fill="#df3e2e" fillRule="evenodd" d="M9 22C8 19 0 13 0 9a9 9 0 1 1 18 0Q18 13 9 22M9 5a4 4 0 1 0 .01 0" />
       </svg>{shop.area}</small>
-      <div className="menu-dish"><FoodPicture food={shop} /></div>
+      <div className="menu-dish">
+        <FoodPicture food={shop} />
+        {book && <img hidden alt="" src={art(shop.artSheet)} data-cell={shop.artIndex} />}
+      </div>
       <div className="menu-bill">
         <p>{dish}</p>
         <strong>{amount}</strong>
@@ -92,9 +97,9 @@ function MenuShop({ shop }) {
   </article>
 }
 
-function MenuSpread({ menu, start, size, first, old = false }) {
-  return <div className={old ? 'menu-spread outgoing' : 'menu-spread current'} inert={old}>
-    {menu.shops.slice(start, start + size).map(shop => <MenuShop key={shop.id} shop={shop} />)}
+function MenuSpread({ menu, start, size, first, old = false, book, moving }) {
+  return <div className={old ? 'menu-spread outgoing' : 'menu-spread current'} inert={old || !!moving}>
+    {menu.shops.slice(start, start + size).map(shop => <MenuShop key={shop.id} shop={shop} book={book} />)}
     {size === 2 && start + 1 === menu.shops.length && <div className="menu-leaf menu-end">
       <Picture name="passport/cheer" />
       <strong>這一趟，最想吃哪家？</strong>
@@ -106,6 +111,7 @@ function MenuSpread({ menu, start, size, first, old = false }) {
 
 export function StreetMenu({ menu }) {
   const dialog = useRef(null)
+  const deck = useRef(null)
   const swipe = useRef(null)
   const queuedPage = useRef(null)
   const reversing = useRef(false)
@@ -116,9 +122,43 @@ export function StreetMenu({ menu }) {
   const [params, setParams] = useSearchParams()
   const reduced = useMedia('(prefers-reduced-motion: reduce)')
   const size = useMedia('(max-width: 660px)') ? 1 : 2
-  const { page, pages, start } = menuPosition(menu.shops.length, params.get('item'), size)
+  const book = menu.id === 'famous' || menu.id === 'sweet'
+  const item = params.get('item')
+  // 落頁與撤下畫布同時完成，避免等待網址更新時閃回原頁。
+  const [shown, setShown] = useState(item)
+  useLayoutEffect(() => setShown(item), [item])
+  const { page, pages, start } = menuPosition(menu.shops.length, book ? shown : item, size)
   const [motion, setMotion] = useState(() => reduced ? null : { kind: 'opening' })
-  const duration = reduced ? 0 : motion?.kind === 'opening' ? 820 : motion?.kind === 'closing' ? 540 : 580
+  const [closePending, setClosePending] = useState(false)
+  const commitPage = useCallback((index, originalSize = size) => {
+    const value = String(index * originalSize + 1)
+    setShown(value)
+    setParams({ menu: menu.id, item: value }, { replace: true, state })
+  }, [size, menu.id, setParams, state])
+  const { turning, flip, gestures, settle } = usePageTurn(deck, page, pages, commitPage, !book || !!motion,
+    { createCurl: createMenuCurl, single: size === 1, loop: true, width: 1 })
+  const timings = book ? { opening: 1150, closing: 830, turning: size === 1 ? 650 : menu.id === 'sweet' ? 740 : 790 }
+    : { opening: 820, closing: 540, turning: 580 }
+  const duration = reduced ? 0 : timings[motion?.kind ?? 'turning']
+  useLayoutEffect(() => {
+    if (closePending && !turning) {
+      setClosePending(false)
+      setMotion({ kind: 'closing' })
+    }
+  }, [closePending, turning])
+  useEffect(() => {
+    if (!book || navigator.connection?.saveData) return
+    const sheets = new Set()
+    for (const next of [(page + 1) % pages, (page + pages - 1) % pages]) {
+      for (const shop of menu.shops.slice(next * size, (next + 1) * size)) sheets.add(shop.artSheet)
+    }
+    for (const sheet of sheets) {
+      const image = new Image()
+      image.fetchPriority = 'low'
+      image.src = art(sheet)
+      image.decode?.().catch(() => {})
+    }
+  }, [book, menu.shops, page, pages, size])
 
   useLayoutEffect(() => {
     const node = dialog.current
@@ -171,6 +211,7 @@ export function StreetMenu({ menu }) {
       queuedPage.current = to
       return
     }
+    if (book) return flip(to)
     const next = (to + pages) % pages
     setMotion(reduced ? null : { kind: 'turning', direction: to > page ? 'next' : 'prev', start })
     setParams({ menu: menu.id, item: String(next * size + 1) }, { replace: true, state })
@@ -178,6 +219,11 @@ export function StreetMenu({ menu }) {
   function close() {
     if (motion?.kind === 'closing' || reversing.current) return
     queuedPage.current = null
+    if (turning) {
+      setClosePending(true)
+      settle()
+      return
+    }
     if (motion?.kind === 'opening') {
       reversing.current = true
       for (const animation of dialog.current.getAnimations({ subtree: true })) {
@@ -205,24 +251,35 @@ export function StreetMenu({ menu }) {
     turn(page + (dx < 0 ? 1 : -1))
   }
 
+  const swipeHandlers = {
+    onPointerDown: e => { swipe.current = { id: e.pointerId, x: e.clientX, y: e.clientY } },
+    onPointerCancel: () => { swipe.current = null },
+    onPointerUp: endSwipe,
+    onClickCapture: e => {
+      if (swipe.current?.swiped && e.detail) {
+        e.preventDefault()
+        e.stopPropagation()
+        swipe.current = null
+      }
+    },
+  }
   return <dialog ref={dialog} className="street-menu" aria-labelledby="street-menu-title"
-    data-menu={menu.id} data-phase={motion?.kind} data-direction={motion?.direction}
+    data-menu={menu.id} data-book={book || undefined} data-phase={turning ? 'turning' : motion?.kind}
+    data-direction={turning?.direction ?? motion?.direction}
     style={{ '--menu-time': duration + 'ms' }}
     onCancel={event => { event.preventDefault(); close() }} onKeyDown={keys}
     onClick={event => { if (!motion && event.target === dialog.current) close() }}>
     <div className="menu-stage"><div className="menu-motion">
       <div className="menu-case">
-        <div className="menu-deck" inert={!!motion && !reduced} onPointerDown={e => {
-          swipe.current = { id: e.pointerId, x: e.clientX, y: e.clientY }
-        }} onPointerCancel={() => { swipe.current = null }} onPointerUp={endSwipe}
-          onClickCapture={e => {
-            if (swipe.current?.swiped && e.detail) {
-              e.preventDefault()
-              e.stopPropagation()
-              swipe.current = null
-            }
-          }}>
-          <MenuSpread key={start} menu={menu} start={start} size={size} first={() => turn(0)} />
+        <div className="menu-deck" ref={deck} inert={!!motion && !reduced} {...(book ? gestures : swipeHandlers)}>
+          {book && <div hidden>
+            <Picture name="blossom" className="menu-blossom" />
+            {menu.id === 'sweet' && <Picture name="petals" className="menu-petals" />}
+          </div>}
+          {menuSpreads(start, size, turning).map(index =>
+            <MenuSpread key={index} menu={menu} start={index} size={size} first={() => turn(0)}
+              book={book} old={!!turning && index === start} moving={turning} />)}
+          {turning && <canvas className="menu-curl" aria-hidden="true" />}
           {motion?.kind === 'turning' && <MenuSpread key={'old' + motion.start}
             menu={menu} start={motion.start} size={size} old />}
         </div>
