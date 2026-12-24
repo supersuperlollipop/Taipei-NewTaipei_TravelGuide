@@ -1,0 +1,285 @@
+/* 漫漫的眼睛和前掌分開動，爪子留在書緣上。 */
+.book-bear {
+  --enter: bear-arrive; --exit: bear-duck; --portrait: url('/art/passport/peek.webp');
+  position: absolute; z-index: 2; left: 11%; top: 6%; width: 11.5%; aspect-ratio: 420/308;
+  transform: translateY(-100%); transform-origin: bottom; border-radius: 48% 48% 26% 26%;
+}
+.book-bear.captain { --portrait: url('/art/passport/captain.webp'); width: 10%; top: 7%; aspect-ratio: 1 }
+.book-bear:disabled { opacity: 1 }
+.book-bear > *, .book-bye, .prize-companion, .book-ribbon, .passport-sparks { pointer-events: none }
+[data-cover] .book-bear, [data-turn] .book-bear { pointer-events: none }
+.bear-head, .bear-eyes, .bear-eyes::before, .bear-paws {
+  position: absolute; inset: 0; transform-origin: 50% 88%;
+}
+.bear-head { transition: rotate .24s, translate .24s }
+.book-bear:not(.captain) .bear-head {
+  clip-path: polygon(0 0,100% 0,100% 80%,83% 72%,76% 75%,71% 83%,70% 91%,33% 91%,29% 82%,21% 77%,0 80%);
+}
+.bear-paws {
+  background: var(--portrait) center / contain no-repeat;
+  clip-path: polygon(0 100%,0 76%,17% 73%,24% 75%,31% 79%,35% 88%,35% 100%,69% 100%,69% 85%,73% 77%,80% 72%,87% 70%,100% 74%,100% 100%);
+}
+.bear-eyes { opacity: 0 }
+.bear-eyes::before {
+  content: ''; background: var(--portrait) center / contain no-repeat; translate: -1.5% 8%;
+  mask-image: radial-gradient(ellipse 7.1% 5.8% at 41.5% 49.7%,black 77%,transparent),
+    radial-gradient(ellipse 6.6% 5.4% at 69.8% 42%,black 76%,transparent);
+}
+.bear-eyes i {
+  position: absolute; width: 6.7%; aspect-ratio: .88; border-radius: 50%; left: 36.8%; top: 52%;
+  background: radial-gradient(circle at 35% 25%,#fff 0 12%,transparent 16%),
+    radial-gradient(circle at 68% 74%,#fddda2 0 6%,transparent 10%),linear-gradient(#1d0f0c 40%,#5c321c);
+  box-shadow: inset 0 0 0 1px #321607,0 1px 0 #f7c199;
+}
+.bear-eyes i + i { left: 64.9%; top: 44.4% }
+.captain .bear-eyes::before {
+  translate: 0 6%;
+  mask-image: radial-gradient(ellipse 4.3% 2.9% at 41.4% 28.6%,black 78%,transparent),
+    radial-gradient(ellipse 3.8% 2.9% at 61.9% 27%,black 78%,transparent);
+}
+.captain .bear-eyes i { width: 4.8%; left: 39%; top: 31.5% }
+.captain .bear-eyes i + i { left: 59.7%; top: 30.6% }
+.passport-home:not([data-cover]) .passport-book:not([data-turn]) .book-bear:not([data-pose]) .bear-eyes {
+  animation: bear-blink 6.8s steps(1,end) infinite;
+}
+@keyframes bear-blink {
+  0%,44%,48%,87% { opacity: 0 }
+  14%,46%,50% { opacity: 1 }
+}
+@keyframes bear-arrive {
+  0%,72% { opacity: 0; translate: 8% 30%; clip-path: inset(0 0 44%) }
+  83% { opacity: 1; translate: 1% 2%; clip-path: inset(0 0 6%) }
+  91% { translate: 0 -6%; clip-path: inset(0) }
+  100% { translate: 0; clip-path: inset(0) }
+}
+@keyframes bear-duck {
+  0% { opacity: 1; translate: 0 }
+  15%,100% { opacity: 0; translate: 0 38%; clip-path: inset(0 0 50%) }
+}
+@media (hover: hover) {
+  .book-bear:not([data-pose]):hover .bear-head { rotate: 6deg; translate: 0 -4% }
+}
+[data-turn=next] { --way: 1 }
+[data-turn=prev] { --way: -1 }
+[data-turn] .bear-head { animation: leaf-look var(--time) ease-in-out both }
+[data-turn] .bear-eyes { opacity: 1 }
+[data-turn] .bear-eyes i { animation: leaf-eyes var(--time) ease-in-out both }
+@keyframes leaf-look {
+  0%,100% { rotate: 0deg }
+  22% { rotate: calc(5deg * var(--way)); translate: 1% 1% }
+  68% { rotate: calc(-4deg * var(--way)); translate: -1% -3% }
+}
+@keyframes leaf-eyes {
+  0%,100% { translate: 0 }
+  18% { translate: calc(25% * var(--way)) 10% }
+  72% { translate: calc(-23% * var(--way)) 5% }
+}
+.book-bear[data-pose=hello] .bear-head { animation: bear-nod .86s ease-in-out }
+@keyframes bear-nod {
+  20% { rotate: 6deg; translate: 0 3% }
+  49% { rotate: -7deg; translate: 0 -6% }
+  74% { rotate: 3deg; translate: 0 -1% }
+}
+.stamp-cheer {
+  position: absolute; inset: auto 0 0; width: 69%; margin: auto; opacity: 0;
+  animation: celebrate 1.48s ease-in-out both;
+}
+.book-bear[data-pose=stamp]:not(.captain) :is(.bear-head,.bear-paws) { animation: make-room 1.48s both }
+.book-bear.captain[data-pose=stamp] .bear-head { animation: captain-hop 1.48s ease-in-out }
+@keyframes captain-hop {
+  37%,84% { translate: 0 }
+  60% { translate: 0 -11%; rotate: 7deg }
+}
+@keyframes make-room { 0%,35%,95%,100% { opacity: 1 } 43%,84% { opacity: 0 } }
+@keyframes celebrate {
+  0%,36%,95%,100% { opacity: 0; transform: scale(.78) }
+  45%,83% { opacity: 1; transform: translateY(0) }
+  63% { opacity: 1; transform: translateY(-15%) rotate(6deg) }
+}
+
+/* 半開時先從右頁後探頭，等左頁落下再扶住書緣。 */
+.book-peek {
+  --layer: 4; position: absolute; inset: 3% 2% 8.6% 50%; transform-origin: left bottom;
+  pointer-events: none; animation: fan-pages var(--duration) ease-in-out both;
+}
+.book-peek img {
+  position: absolute; width: 26%; right: 13%; top: 1%; rotate: 9deg;
+  animation: peek-over var(--duration) ease-in-out both;
+}
+.book-peek img[src$="captain.webp"] { --rise: -56% }
+@keyframes peek-over {
+  0%,52%,74%,100% { translate: 0; opacity: 0 }
+  61%,66% { translate: 0 var(--rise,-83%); opacity: 1 }
+}
+/* 揮手時分開肩膀和前掌，身體大半藏在封底後方。 */
+.book-bye {
+  position: absolute; z-index: -2; width: 31%; left: 85%; top: 6%; transform-origin: 50% 55%;
+  rotate: 34deg; opacity: 0; animation: wave-goodbye var(--duration) ease-in-out both;
+}
+.book-bye.captain { width: 26%; left: 88% }
+.wave-body { width: 100%; clip-path: polygon(0 0,71% 0,72% 34%,76% 41%,77% 100%,0 100%) }
+.wave-paw {
+  position: absolute; inset: 0; width: 100%; transform-origin: 74% 42%;
+  clip-path: polygon(72% 34%,75% 17%,94% 17%,94% 56%,77% 54%,71% 43%);
+  animation: bear-wave var(--duration) ease-in-out both;
+}
+.captain .wave-paw {
+  transform-origin: 70% 51%;
+  clip-path: polygon(70% 39%,73% 31%,92% 31%,92% 56%,76% 59%,65% 49%);
+}
+.captain .wave-body { clip-path: polygon(0 0,73% 0,70% 42%,69% 49%,81% 57%,81% 100%,0 100%) }
+.wave-lines {
+  position: absolute; left: 95%; top: 24%; width: 6%; height: 13%;
+  border-radius: 50%; border-right: .42cqw solid #fffbd7;
+  filter: drop-shadow(1px 1px 1px #e67800) drop-shadow(0 0 3px #ffb112);
+  animation: bear-wave var(--duration) ease-in-out both; transform-origin: -280% 130%;
+}
+.wave-lines::before { content: ''; position: absolute; inset: -18% -180% -14% 100%; border: inherit; border-radius: inherit }
+@keyframes wave-goodbye {
+  0%,28% { translate: -54% 13%; opacity: 0 }
+  45%,73% { translate: 0; opacity: 1 }
+  91%,100% { translate: -52% 12%; opacity: 0 }
+}
+@keyframes bear-wave {
+  0%,38%,65%,89%,100% { rotate: -3deg }
+  51%,77% { rotate: -21deg }
+}
+.prize-companion { position: absolute; top: 4%; left: 3%; width: 13%; transform: rotate(-7deg) }
+.prize-companion > img:first-child { width: 100%; animation: trophy-hop .72s ease-out }
+.tiny-trophy {
+  width: 51%; position: absolute; top: -19%; right: -17%;
+  animation: trophy-hop .72s .1s ease-out backwards;
+}
+@keyframes trophy-hop {
+  from { transform: translateY(30%) scale(.8); opacity: 0 }
+  60% { transform: translateY(-7%) rotate(7deg) }
+  to { transform: none }
+}
+
+/* 書籤固定在書脊，末端比上方稍晚回正。 */
+.book-ribbon {
+  --enter: sway; --exit: trail; --closed-x: 175%;
+  position: absolute; top: 88%; height: 12%; width: 6.4%; left: 46.8%;
+  transform-origin: center top; filter: drop-shadow(1px 2px 1px #6e270955);
+}
+.book-ribbon span {
+  position: absolute; inset: 0; transform-origin: center top;
+  background: url('/art/passport/book.webp') center bottom / 1562.5% 833.33%;
+  clip-path: polygon(1% 0,50% 10%,99% 0,99% 100%,50% 72%,1% 100%);
+}
+.midnight .book-ribbon span { filter: hue-rotate(218deg) saturate(.7) }
+@keyframes sway {
+  0%,29% { rotate: -12deg; translate: var(--closed-x) 0 }
+  57% { rotate: 21deg; translate: calc(var(--closed-x) * .4) 0 }
+  82% { rotate: -8deg; translate: 0 }
+  94% { rotate: 3deg }
+  100% { rotate: 0deg; translate: 0 }
+}
+@keyframes trail {
+  0%,14% { rotate: 0deg; translate: 0 }
+  61% { rotate: -14deg; translate: var(--closed-x) 0 }
+  80%,100% { rotate: 8deg; translate: var(--closed-x) 0 }
+}
+.passport-home:not([data-cover]) .passport-book:not([data-turn],[data-stamping]) .book-ribbon span {
+  animation: ribbon-breeze 6s ease-in-out infinite;
+}
+@keyframes ribbon-breeze {
+  0%,64%,100% { rotate: 0deg }
+  75% { rotate: 4deg }
+  87% { rotate: -2deg }
+}
+[data-stamping] .book-ribbon { animation: ribbon-hop 1.45s ease-out }
+@keyframes ribbon-hop {
+  43%,95% { rotate: 0deg }
+  54% { rotate: 10deg }
+  71% { rotate: -5deg }
+}
+[data-turn] .book-ribbon { animation: leaf-ribbon var(--time) ease-in-out both }
+[data-turn] .book-ribbon span { animation: leaf-fold var(--time) ease-in-out both }
+@keyframes leaf-ribbon {
+  0%,100% { rotate: 0deg }
+  32% { rotate: calc(15deg * var(--way)) }
+  66% { rotate: calc(-9deg * var(--way)) }
+  87% { rotate: calc(3deg * var(--way)) }
+}
+@keyframes leaf-fold {
+  0%,100% { transform: none }
+  46% { transform: skewX(calc(-6deg * var(--way))) }
+  78% { transform: skewX(calc(4deg * var(--way))) }
+}
+
+/* 星芒與金粉只在動作附近短暫出現。 */
+.passport-sparks {
+  position: absolute; z-index: 6; inset: 0; --size: clamp(9px,1.6cqw,23px);
+  filter: drop-shadow(0 0 2px #fa9200) drop-shadow(0 0 5px #ffcf57);
+}
+.passport-sparks i, .compass-gleam {
+  position: absolute; opacity: 0; width: var(--size); aspect-ratio: 1;
+  background: radial-gradient(#fffef0 23%,#ffed91 47%,#ffba38);
+  clip-path: polygon(50% 0,61% 36%,91% 50%,61% 60%,50% 100%,39% 60%,9% 50%,39% 36%);
+}
+.passport-sparks i {
+  animation: gold-drift .58s ease-out var(--wait) both;
+}
+.passport-sparks i:nth-child(even) { width: calc(.45 * var(--size)); clip-path: circle() }
+.passport-sparks i:nth-child(1) { left: 4%; top: 17%; --wait: .09s }
+.passport-sparks i:nth-child(2) { left: 22%; top: 4%; --wait: .22s }
+.passport-sparks i:nth-child(3) { left: 85%; top: 10%; --wait: .04s }
+.passport-sparks i:nth-child(4) { left: 99%; top: 38%; --wait: .19s }
+.passport-sparks i:nth-child(5) { left: 95%; top: 63%; --wait: .15s }
+.passport-sparks i:nth-child(6) { left: 9%; top: 71%; --wait: .08s }
+.passport-sparks i:nth-child(7) { left: 18%; top: 94%; --wait: .03s }
+.passport-sparks i:nth-child(8) { left: 65%; top: 93%; --wait: .2s }
+@keyframes gold-drift {
+  0% { opacity: 0; transform: translateY(9px) scale(.2) }
+  42% { opacity: 1; transform: rotate(18deg) scale(1.2) }
+  100% { opacity: 0; transform: translateY(-18px) rotate(54deg) scale(.36) }
+}
+.cover-dust { inset: -11% -3% 5% 45%; --size: clamp(14px,2.5cqw,32px) }
+[data-cover=opening] .cover-dust::before {
+  content: ''; position: absolute; width: 15%; aspect-ratio: 1; top: -6%; right: 1%;
+  background: #fff9bf; opacity: 0; transform-origin: 18% 90%;
+  clip-path: polygon(13% 70%,13% 8%,20% 5%,17% 70%,33% 76%,70% 21%,77% 25%,35% 79%,44% 89%,95% 68%,98% 75%,44% 93%,44% 89%,35% 79%,33% 76%,17% 70%);
+  animation: cover-rays var(--duration) ease-out both;
+}
+@keyframes cover-rays {
+  0%,24% { opacity: 0; scale: .4 }
+  36% { opacity: 1; scale: .93 }
+  48%,100% { opacity: 0; scale: 1.1 }
+}
+.cover-dust i { animation-duration: calc(.5 * var(--duration)); animation-delay: calc(.21 * var(--duration) + var(--wait)) }
+[data-cover=closing] .cover-dust i { animation-delay: calc(.29 * var(--duration) + var(--wait)) }
+[data-cover=closing] .cover-dust i:nth-child(4) { top: 18% }
+.compass-gleam {
+  --size: 10%; left: 56%; top: 19%; animation: gold-drift .52s ease-out .19s both;
+}
+[data-cover=closing] .compass-gleam { animation-delay: .63s }
+.bear-dust, .prize-dust { inset: -3% -14% 20% }
+[data-pose=stamp] .bear-dust i { animation-delay: calc(.56s + var(--wait)) }
+.passport-sparks:not(.cover-dust) i:nth-child(n+7) { display: none }
+.prize-dust { --size: 12px }
+.ribbon-dust { inset: 91% 44% 0; --size: clamp(7px,1.14cqw,15px) }
+[data-stamping] .ribbon-dust i { animation-delay: calc(.59s + var(--wait)) }
+[data-turn] .ribbon-dust i { animation: leaf-glow var(--time) ease-out both }
+@keyframes leaf-glow {
+  0%,15%,100% { opacity: 0; transform: scale(.15) }
+  42% { opacity: 1; transform: scale(1.08) rotate(-15deg) }
+  88% { opacity: 0; transform: translate(calc(-1cqw * var(--way)), -1cqw) rotate(25deg) scale(.5) }
+}
+@media (max-width: 800px) {
+  .book-bear { width: 18%; left: 8% }
+  .book-bear.captain { width: 16% }
+  .book-peek { inset: 4% 4% 8% }
+  .book-peek img { right: 9% }
+  .book-bye, .book-bye.captain { width: 41%; left: 52%; top: -32%; rotate: 8deg; animation-name: wave-phone }
+  @keyframes wave-phone {
+    0%,28%,91%,100% { translate: -6% 50%; opacity: 0 }
+    45%,73% { translate: 0; opacity: 1 }
+  }
+  .book-ribbon { --closed-x: -278%; left: 45.5%; width: 9%; height: 9%; top: 92.7% }
+  .ribbon-dust { inset: 94% 42% 0 }
+  .cover-dust { left: -3% }
+}
+@media (prefers-reduced-motion: reduce) {
+  .book-bear[data-pose=hello] .bear-head { filter: drop-shadow(0 0 5px gold) }
+}

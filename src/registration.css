@@ -1,0 +1,204 @@
+.masthead .member-entry {
+  order: 4; flex: none; gap: .32em; padding: .22em .78em .22em .27em;
+  color: #fffaf1; text-shadow: 0 1px 2px #7a2012; white-space: nowrap;
+  font-size: clamp(15px, 1.25vw, 23px);
+}
+.member-entry img { width: 2em; height: 2em; object-fit: contain; border-radius: 50% }
+@media (min-width: 901px) {
+  .masthead:has(.scene-switch) { gap: .64vw; padding-inline: .8vw }
+  .masthead:has(.scene-switch) nav img { width: 2.5vw }
+  .masthead:has(.scene-switch) .logo-bear { width: 6vw }
+  .masthead:has(.scene-switch) .brand { font-size: 2vw }
+}
+@media (min-width: 901px) and (max-width: 1250px) {
+  .masthead:has(.scene-switch) nav img { width: 2.22vw }
+  .masthead:not(:has(.scene-switch)) nav img { width: 2.4vw }
+}
+@media (min-width: 901px) and (max-width: 1100px) {
+  .masthead:has(.scene-switch) nav img, .masthead:has(.scene-switch)::before { display: none }
+  .masthead:has(.scene-switch) nav a.active span { margin: 0; padding-inline: .55em }
+  .masthead:has(.scene-switch) nav a { font-size: max(13px,1.32vw) }
+}
+@media (max-width: 900px) {
+  .masthead .member-entry { order: 0; margin-left: auto }
+  .masthead .scene-switch + .member-entry { margin-left: 0 }
+  .masthead .menu-toggle { margin-left: 1vw }
+}
+@media (max-width: 690px) {
+  .masthead:has(.scene-switch) .member-entry { padding: .16em; min-width: 36px }
+  .masthead:has(.scene-switch) .member-entry span { display: none }
+  .masthead:has(.scene-switch) .logo-bear { width: min(12vw,75px) }
+  .masthead:has(.scene-switch) { padding-inline: 1.5vw; gap: 0 }
+  .masthead:has(.scene-switch) .brand { font-size: min(5vw,24px) }
+  .masthead .scene-switch button:not(.scene-auto) { width: clamp(28px, 8vw, 38px) }
+  .masthead .scene-switch { margin-right: 1vw }
+}
+@media (max-width: 419px) {
+  .masthead:has(.scene-switch) .logo-bear { display: none }
+}
+@media (max-width: 360px) {
+  .masthead .scene-auto { font-size: 12px; padding-inline: .2em }
+  .masthead:has(.scene-switch) .brand { font-size: 4.4vw }
+}
+
+.registration {
+  isolation: isolate; position: relative; min-height: calc(100dvh - var(--header));
+  display: grid; place-items: center; overflow: hidden; padding: 24px 0;
+  background: #99d7f9; text-align: center;
+}
+.register-sky, .register-sky::after { position: absolute; inset: 0; pointer-events: none }
+.register-sky { z-index: -1; display: grid; place-items: center; overflow: hidden }
+.register-sky::after { content: ''; background: #28204445 }
+.register-sky > div {
+  position: absolute; width: max(108vw, 145dvh); aspect-ratio: 3/2;
+  filter: blur(4px); top: 50%; left: 50%; transform: translate(-50%,-50%);
+}
+.register-sky img:first-child { width: 100%; height: 100% }
+.register-sky img:not(:first-child) { position: absolute; transform: translate(-50%,-100%) }
+.register-wrap {
+  container-type: inline-size;
+  width: min(91vw, 1220px, max(740px, calc((100dvh - var(--header) - 48px) * 1.33)));
+}
+.register-book {
+  --hide: url('./grain.svg'), linear-gradient(#ff9379,#ef6356 55%,#dc5144);
+  margin: 5.4cqw 0 3.4cqw; position: relative; isolation: isolate;
+  background: var(--hide); display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
+  padding: 1.95cqw; border-radius: 5.6cqw; border: .2cqw solid #a4422e;
+  box-shadow: inset 0 .4cqw .45cqw #fff79a88, 0 .6cqw #ac3d30, 0 1.2cqw 2cqw #401e2370;
+  font-size: max(16px,1.95cqw);
+}
+.register-book::before, .register-book h1::before, .register-submit::before {
+  content: ''; pointer-events: none; position: absolute; inset: .53cqw;
+  border: max(1.5px,.2cqw) dashed #ffefc8; border-radius: inherit;
+}
+.register-book::after {
+  content: ''; position: absolute; bottom: -3.7cqw; left: 47.6%; width: 4.8cqw; height: 6.6cqw;
+  clip-path: polygon(0 0,100% 0,100% 100%,50% 73%,0 100%);
+  background: linear-gradient(90deg,#c26b1a,#ffe7a3 6%,#f5a11c 12%,#ffd355 65%,#cf6613);
+}
+.register-book h1 {
+  display: flex; align-items: center; gap: .18em; justify-content: center; z-index: 3;
+  position: absolute; top: -4.9cqw; left: 50%; transform: translateX(-50%);
+  padding: .22em .85em .26em .48em; white-space: nowrap; font-size: 4cqw; letter-spacing: .04em;
+  background: var(--hide); color: #fff4c7; text-shadow: 0 .07em .08em #943423;
+  border-radius: 45% 45% 16% 16% / 40% 40% 24% 24%; border: .2cqw solid #a23a2b;
+  box-shadow: inset 0 .25cqw .4cqw #ffdf98, 0 .38cqw #a5372c, 0 .6cqw .5cqw #54200055;
+}
+.register-book h1 img { width: 1.53em }
+.register-close {
+  position: absolute; z-index: 4; right: 2%; top: -2cqw; width: max(42px,6.2cqw);
+  border-radius: 50%; filter: drop-shadow(0 3px 2px #6e261d77);
+}
+.register-close:hover { transform: rotate(6deg) scale(1.06) }
+.register-welcome, .register-panel {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 60.5cqw; position: relative; z-index: 1;
+  border: 1px solid #ce8958; box-shadow: inset 0 0 1.4cqw #e7b66866,0 .28cqw #e7b572,0 .55cqw #ffedba,0 .81cqw #99491d;
+}
+.register-welcome {
+  padding: 4cqw .5cqw 2.4cqw; border-radius: 3.9cqw 12% 12% 3cqw / 4cqw 5% 5% 3cqw;
+  background: linear-gradient(90deg,transparent 91%,#c284432d),var(--paper);
+}
+.register-welcome h2 { z-index: 1; font-size: 3.55cqw; letter-spacing: .06em; white-space: nowrap }
+.register-welcome h2::before, .register-welcome h2::after { content: '✦'; color: #f7ae20; font-size: .68em }
+.register-welcome img {
+  width: 100%; margin: -1.7cqw 0 -.7cqw; mix-blend-mode: multiply;
+  mask-image: radial-gradient(ellipse 65% 65%, #000 65%, transparent 100%);
+}
+.register-welcome p { font-size: max(13px,1.56cqw); position: relative }
+.register-welcome a { display: inline-block; padding-block: 6px; text-decoration: underline; text-underline-offset: 3px }
+.register-panel {
+  border-radius: 12% 3.9cqw 3cqw 12% / 5% 4cqw 3cqw 5%;
+  background: linear-gradient(90deg,#b8753736,transparent 9%),var(--paper);
+  padding: 4cqw 4.65cqw 2.6cqw;
+}
+.register-panel::after {
+  content: ''; position: absolute; right: 1.4%; bottom: 1%; width: 13%; aspect-ratio: 1;
+  background: url('/art/blossom.webp') center / contain no-repeat; pointer-events: none;
+}
+.register-form, .register-form form { display: grid; width: 100%; min-width: 0; gap: 1.24cqw }
+.register-form { font-size: max(15px,1.95cqw) }
+.register-form h2 { font-size: 1.55em }
+.register-form button { min-height: 36px }
+.register-tabs {
+  display: grid; grid-template-columns: 1fr 1fr; font-size: 1.55em;
+  border-bottom: 2px solid #db8655; margin-bottom: .75cqw;
+}
+.register-tabs button {
+  position: relative; border-radius: .86em .86em 0 0; padding-block: .2em; border: 1px solid #e9b97e;
+  background: url('./grain.svg'),linear-gradient(#fff9e8,#ffe6c7); border-bottom: none;
+}
+.register-tabs button[aria-pressed=true] {
+  color: white; text-shadow: 0 2px 2px #9e361e; background: var(--hide); border-color: #b84b34;
+  outline-offset: 2px;
+}
+.register-tabs button[aria-pressed=true]::before {
+  content: ''; position: absolute; inset: 4px 4px 0; border: 1px dashed #fff7d8;
+  border-radius: inherit; border-bottom: 0;
+}
+.google-entry, .register-field {
+  display: flex; align-items: center; height: max(42px,5.65cqw); gap: .65em;
+  border: 1px solid #d59b68; border-radius: .75em; padding: 0 .92em;
+  box-shadow: inset 0 3px 5px #9c612a24,0 2px 0 white; background: #fffaf2;
+}
+.google-entry { justify-content: center; border-radius: 4em; box-shadow: inset 0 2px white, 0 3px 4px #97512b33; font-size: 1.1em }
+.google-entry svg { width: 1.32em }
+.register-or { display: flex; gap: 1em; align-items: center; font-size: .85em }
+.register-or::before, .register-or::after { content: ''; flex: 1; height: 1px; background: #deb376 }
+.register-field svg { fill: none; stroke: #824225; stroke-width: 2; width: 1.32em; stroke-linecap: round; display: block; flex: none }
+.register-field input { flex: 1; width: 0; min-width: 0; height: 100%; font-size: max(16px,1em) }
+.register-field input::placeholder { color: #79503a; opacity: 1 }
+.register-field:focus-within { outline: 2px solid #bc512c }
+.register-field input:focus { outline: none }
+.register-field button { padding-inline: .4em; margin-right: -.4em }
+.register-form .forgot-link { justify-self: end; font-size: .85em; margin-top: -.8cqw; text-decoration: underline; text-underline-offset: .24em }
+.register-form .register-submit { width: 92%; margin: .2cqw auto .4cqw; font-size: 1.3em; color: #fff; text-shadow: 0 2px 2px #99311a; padding: .35em .6em }
+.register-link { justify-self: center; font-size: .95em }
+.register-link:hover, .forgot-link:hover { color: #ac3322 }
+.register-form button:disabled { opacity: .73; cursor: not-allowed }
+.register-note { color: #83452a; font-size: max(13px,.75em); text-wrap: balance }
+.register-note[role=alert] { color: #a22420 }
+.member-seal { width: 45%; margin: auto }
+.member-email { overflow-wrap: anywhere }
+@media (prefers-reduced-motion: no-preference) {
+  .register-book { animation: register-open .56s cubic-bezier(.22,.72,.24,1) both }
+  .register-form form { transform-origin: left; animation: register-change .35s ease-out }
+  .member-seal { animation: register-stamp .55s ease-out }
+}
+@keyframes register-open { from { opacity: 0; transform: perspective(1200px) rotateX(12deg) translateY(5%) scale(.91) } }
+@keyframes register-change { from { opacity: 0; transform: perspective(900px) rotateY(-22deg) } }
+@keyframes register-stamp { 0% { opacity: 0; transform: scale(1.45) rotate(9deg) } 65% { transform: scale(.94) } }
+@media (min-width: 781px) and (max-height: 750px) {
+  .registration { padding: 18px 0 10px }
+  .register-form { gap: 1cqw }
+  .register-panel { padding-block: 3.9cqw 2.2cqw }
+  .register-form .forgot-link { min-height: 30px }
+}
+@media (min-width: 781px) and (max-height: 655px) {
+  .registration { padding-bottom: 4px }
+  .register-wrap { width: min(90vw, 680px) }
+  .register-form, .register-form form { gap: 5px }
+  .register-form .register-link { min-height: 30px }
+  .register-welcome p { font-size: 12px }
+}
+@media (max-width: 780px) {
+  .register-wrap { width: min(92vw,455px) }
+  .register-book { display: block; padding: 3.3cqw; margin: 9cqw 0 6cqw; border-radius: 8cqw }
+  .register-book::before { inset: 1cqw }
+  .register-book::after { width: 9cqw; left: 45.5%; height: 10cqw; bottom: -6cqw }
+  .register-book h1 { font-size: 7cqw; top: -7.5cqw }
+  .register-close { width: 10.5cqw; min-width: 36px; top: -2cqw; right: .5cqw }
+  .register-welcome, .register-panel { min-height: auto; background: var(--paper); border: none; box-shadow: none }
+  .register-welcome { border-radius: 5cqw 5cqw 0 0; padding: 10cqw 1.5cqw 2.5cqw 31cqw; min-height: 34cqw }
+  .register-welcome img { position: absolute; bottom: 0; left: .5cqw; width: 31cqw }
+  .register-welcome h2 { font-size: 5cqw }
+  .register-welcome p { font-size: max(12px,3.25cqw); text-wrap: balance }
+  .register-panel { padding: 2.5cqw 6cqw 5cqw; border-radius: 0 0 5cqw 5cqw; box-shadow: 0 1cqw #e6af75 }
+  .register-form { gap: 2cqw; font-size: max(16px,4.5cqw) }
+  .register-form form { gap: 3cqw }
+  .google-entry, .register-field { height: max(44px,12cqw) }
+  .register-form .forgot-link { margin-block: -2cqw }
+  .register-form .register-submit { margin-bottom: 1.5cqw }
+  .register-submit::before { inset: 1.2cqw }
+  .register-panel::after { width: 10% }
+}

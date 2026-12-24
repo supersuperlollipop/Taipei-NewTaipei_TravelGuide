@@ -1,0 +1,145 @@
+.metro-lines, .metro-line-btn, .station-search, .station-options button,
+.station-index, .metro-station, .metro-transfer, .station-group h3 { display: flex; align-items: center }
+.station-index { justify-content: space-between }
+.station-guide p, .station-index span, .station-group small,
+.metro-station small, .station-options small, .metro-local small, .metro-trip small {
+  font: 500 15px/1.7 system-ui, 'Microsoft JhengHei', sans-serif;
+  color: var(--brown);
+}
+.station-search {
+  position: relative; width: min(40%, 385px); gap: 10px; padding: 4px 18px 4px 10px;
+  background: #fffaf2; border: 1px solid #d7a371; border-radius: 34px;
+  box-shadow: inset 0 2px 4px #8f4d1c13, 0 3px 0 #ebcaa6; z-index: 4;
+}
+.station-search:focus-within { outline: 2px solid #ae5836 }
+.station-search input { width: 100%; min-width: 0; outline: none; height: 42px }
+.station-search input::placeholder { color: #93604b }
+.station-search > img { width: 39px }
+.station-options {
+  position: absolute; top: calc(100% + 9px); left: 0; width: 100%;
+  border-radius: 18px; border: 1px solid #d5ac81; box-shadow: var(--shadow);
+  max-height: min(45vh, 380px); overflow-y: auto; padding: 6px;
+}
+.station-options button { width: 100%; text-align: left; padding: 8px 12px; border-radius: 12px; gap: 10px }
+.station-options small { display: block; font-size: 13px }
+.station-options button:hover, .station-options button[aria-selected=true] { background: #ffdfc5 }
+.station-options p { padding: 12px }
+.metro-lines { gap: 10px; flex-wrap: wrap; margin: 20px 0 30px }
+.metro-line-btn {
+  padding: 6px 12px 6px 7px; gap: 6px; font-size: 15px; flex: auto; justify-content: center;
+  border: 1px solid #dbb48b; border-radius: 30px; box-shadow: 0 2px 0 #c6916040;
+  background: #fffaf1; white-space: nowrap; transition: translate .2s;
+}
+.metro-line-btn:hover { translate: 0 -2px }
+.metro-line-btn[aria-current] {
+  background: #ffe7cf; border-color: var(--line-color); box-shadow: inset 0 0 0 1px var(--line-color), 0 3px 4px #aa67402b;
+}
+.line-badge, .ticket-code {
+  display: inline-grid; place-items: center; border: 2px solid #fffaf1; color: #fff;
+  background: var(--line-color); font: 800 13px/1 system-ui, sans-serif; border-radius: 50%;
+  width: 32px; height: 32px; box-shadow: 0 1px 3px #57250840; flex: none;
+}
+.line-O, .line-Y, .line-LB, .line-G-3, .line-R-3 { color: #442411 }
+.line-BR { background: #915b15 }
+.metro-spread { display: grid; grid-template-columns: minmax(270px, 29%) minmax(0, 1fr); gap: clamp(22px, 3vw, 46px); align-items: start }
+.station-book, .station-ticket, .metro-local {
+  border: 1px solid #dfb58b; border-radius: 20px; box-shadow: var(--shadow);
+}
+.station-book { position: sticky; top: 18px; padding: 0 10px 12px }
+.station-index { padding: 15px 12px; border-bottom: 2px dashed #e4c39d; margin-bottom: 8px }
+.station-index strong { font-size: 20px }
+.station-index select { display: none }
+.station-track {
+  position: relative; max-height: min(63vh, 636px); overflow: auto; scrollbar-color: #cf9e76 transparent;
+  scrollbar-width: thin; overscroll-behavior: contain; padding: 4px;
+}
+.metro-station {
+  position: relative; width: 100%; text-align: left; border-radius: 14px; gap: 10px; min-height: 52px;
+  padding: 8px 10px; font-size: clamp(16px, 1.25vw, 19px); isolation: isolate;
+}
+.station-code { width: 39px; font: 700 14px system-ui,sans-serif; color: #764532; flex: none }
+.metro-station small { margin-left: auto; text-align: center; background: #f7e7ce; min-width: 24px; border-radius: 15px; font-size: 13px }
+.station-dot { width: 15px; height: 15px; background: #fffaf1; border: 3px solid var(--line-color); border-radius: 50%; flex: none }
+.metro-station::before {
+  content: ''; position: absolute; left: 16px; width: 3px; top: 0; bottom: 0; background: var(--line-color); z-index: -1;
+}
+.metro-station:first-child::before, .metro-fork + .metro-station::before { top: 50% }
+.metro-station:last-child::before, .metro-station:has(+ .metro-fork)::before { bottom: 50% }
+.metro-station:hover { background: #ffedd3 }
+.metro-station[aria-pressed=true] { background: #ffddc5; box-shadow: inset 0 0 0 1px #ebaa84 }
+.metro-station[aria-pressed=true] .station-dot { background: var(--line-color); box-shadow: 0 0 0 3px white }
+.metro-station[aria-pressed=true] small { background: #fff7ef }
+.metro-fork { display: block; padding: 10px; border-block: 1px dashed #d7a371; font-size: 14px; color: var(--brown) }
+.station-ticket {
+  position: relative; isolation: isolate; overflow: hidden; min-height: 156px; display: flex;
+  align-items: center; padding: 18px 26px; background: #fff0d9;
+}
+.station-ticket > img {
+  position: absolute; z-index: -1; right: 0; bottom: 0; width: 75%; height: 100%; object-fit: cover; object-position: 63% 80%;
+  mask-image: linear-gradient(90deg, transparent, black 35%);
+}
+.station-ticket h2 { font-size: clamp(26px, 2.7vw, 38px); text-shadow: 0 2px 1px #fff4db; letter-spacing: .05em }
+.ticket-code { width: auto; padding: 4px 13px; border-radius: 18px; font-size: 16px; color: var(--ink); background: #fff9ef; border-color: var(--line-color) }
+.metro-transfer { background: #fffbefa8; font-size: 14px; border-radius: 20px; padding-right: 9px; gap: 7px; margin-top: 5px }
+.metro-transfer:hover { background: #fffaf1 }
+.metro-transfer .line-badge { width: 28px; height: 28px; font-size: 11px }
+.station-group h3 { gap: 8px; margin: 24px 0 15px; font-size: 22px }
+.station-group h3 img { width: 38px; height: 38px; object-fit: contain }
+.station-group h3 small { margin-left: 4px }
+.station-group h3::after { content: ''; flex: 1; border-top: 2px dashed #dbb88d; margin-left: 8px }
+.station-trips { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 20px }
+.metro-trip { display: flex; flex-direction: column; padding: 11px 11px 16px; border-radius: 13px }
+.metro-trip a { flex: 1; display: flex; flex-direction: column }
+.metro-trip img.scenic, .metro-trip img.cutout { aspect-ratio: 1.9; border-radius: 8px }
+.metro-trip small, .metro-local small { font-size: 14px; color: #995131 }
+.metro-trip h4, .metro-local h4 { margin: 0 4px; font-size: 22px }
+.metro-trip p { margin: 6px 4px 12px; color: #603c29 }
+.metro-trip .inline-link { margin: auto 4px 0; font-size: 15px }
+.metro-trip .favorite { top: 18px; right: 18px }
+.metro-trip:only-child { grid-column: 1/-1 }
+.metro-trip:only-child a { display: grid; grid-template-columns: 42% auto; grid-template-rows: auto auto 1fr auto; column-gap: 18px }
+.metro-trip:only-child img { grid-row: 1/5; height: 100%; min-height: 172px; max-height: 225px; aspect-ratio: auto }
+.metro-trip:only-child .favorite { right: auto; left: 18px }
+.metro-local { grid-column: 1/-1; display: flex; align-items: center; padding: 22px; gap: 22px }
+.metro-local:only-child { background: url('./grain.svg'), linear-gradient(115deg,#ffebc8,#fffaf1 55%) }
+.metro-local img { width: clamp(80px, 10vw, 135px); flex: none }
+.metro-local h4 { margin: 4px 0 }
+.metro-local .inline-link { display: inline-block; margin-top: 12px; font-size: 15px }
+.station-guide .metro-note { margin-top: 24px; font-size: 13px }
+@media (max-width: 960px) {
+  .metro-spread { grid-template-columns: minmax(0,1fr) }
+  .station-book { position: static; padding-bottom: 5px }
+  .station-index { padding: 9px 10px; margin-bottom: 3px }
+  .station-index strong { font-size: 16px }
+  .station-index span { font-size: 13px }
+  .station-index select {
+    display: block; max-width: 50%; padding: 5px; font-size: 14px;
+    background: #fffaf1; border: 1px solid #dbb48b; border-radius: 10px;
+  }
+  .station-track { display: flex; max-height: none }
+  .metro-station { width: auto; flex: none; flex-direction: column; gap: 1px; padding: 6px 14px }
+  .metro-station small { display: none }
+  .station-dot { margin: 3px }
+  .metro-station::before { inset: 15px 0 auto; height: 3px; width: auto }
+  .metro-station:first-child::before, .metro-fork + .metro-station::before { top: 15px; left: 50% }
+  .metro-station:last-child::before, .metro-station:has(+ .metro-fork)::before { bottom: auto; right: 50% }
+  .station-code { text-align: center; font-size: 12px }
+  .metro-fork { flex: none; display: grid; place-items: center; max-width: 110px; border-block: 0; border-inline: 1px dashed #d7a371 }
+}
+@media (max-width: 620px) {
+  .station-search { width: 100% }
+  .metro-lines { gap: 8px; margin: 18px 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)) }
+  .metro-line-btn { font-size: clamp(11px, 3.1vw, 14px); padding: 6px 2px; gap: 3px }
+  .line-badge { width: 25px; height: 25px; font-size: 10px; border-width: 1px }
+  .station-ticket { min-height: 120px; padding: 14px }
+  .station-ticket > img { width: 68%; mask-image: linear-gradient(90deg, transparent, black 55%) }
+  .station-ticket h2 { font-size: clamp(21px,5.5vw,26px) }
+  .metro-transfer { background: #fffaf1eb; font-size: 12px }
+  .station-trips { grid-template-columns: minmax(0,1fr) }
+  .metro-trip:only-child a { display: flex }
+  .metro-trip:only-child img { aspect-ratio: 1.9; height: auto; min-height: 0 }
+  .metro-trip:only-child .favorite { left: auto; right: 18px }
+  .metro-local { gap: 6px; padding: 16px; flex-direction: column; align-items: start }
+  .metro-local img { width: 75px; align-self: center }
+  .station-group h3 { font-size: 19px; margin: 15px 0 10px }
+}

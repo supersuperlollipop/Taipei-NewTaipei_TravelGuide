@@ -1,0 +1,146 @@
+.metro-page {
+  width: min(100%, 1720px);
+  margin: auto;
+  container-type: inline-size;
+}
+.rail-banner {
+  position: relative;
+  aspect-ratio: 1122/158;
+  background: url('/art/metro/banner.webp') center / cover no-repeat;
+}
+.rail-banner .station-search {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  left: 2.2%;
+  width: max(237px, 25.6%);
+  padding: .3cqw 1cqw;
+  min-height: 32%;
+  font-size: clamp(15px, 1.5cqw, 23px);
+  border: 2px solid #e4ac72;
+  box-shadow: 0 3px 4px #ad602438, inset 0 0 0 3px #ffedcf;
+}
+.rail-banner .station-search input { height: 2em }
+.rail-banner .station-search > img { width: 2em }
+.rail-banner .station-options { font-size: 16px; min-width: min(320px, 88vw) }
+.rail-paper {
+  margin: .6% 1% 0;
+  background: linear-gradient(#fffdfbd9, #fffdfbd9), var(--paper);
+  border: 2px solid #efc175;
+  border-radius: clamp(17px, 2cqw, 36px);
+  box-shadow: inset 0 0 0 4px #fffefa, 0 2px 4px #88452022;
+}
+.rail-paper .metro-lines {
+  justify-content: space-evenly;
+  gap: .6cqw;
+  margin: 0 1.4%;
+  padding: 1.5% 0 1.2%;
+  border-bottom: 2px dashed #efc998;
+}
+.rail-paper .metro-line-btn {
+  gap: .4em;
+  padding: .42em .52em;
+  font-size: 1.21cqw;
+  box-shadow: 0 .2em #efd1ae;
+}
+.rail-paper .metro-line-btn[data-preview=true] { background: #fff0e8; border-color: var(--line-color) }
+.rail-paper .metro-line-btn .line-badge {
+  width: 2.09em; height: 1.75em; font-size: .91em; border-radius: .6em; border: none; box-shadow: none;
+}
+.rail-paper .metro-line-btn :is(.line-R-3,.line-G-3) {
+  width: 1.22em; height: 1.22em; border-radius: 50%; color: transparent; overflow: hidden;
+}
+.rail-network { position: relative }
+.rail-viewport {
+  width: 100%;
+  aspect-ratio: 1960 / 1540;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #ce9364 #fff7ed;
+  border-radius: 0 0 2cqw 2cqw;
+  user-select: none;
+}
+.rail-viewport[data-zoomed=true] { cursor: grab; overscroll-behavior-x: contain }
+.rail-viewport[data-zoomed=true]:active { cursor: grabbing }
+.rail-diagram {
+  display: block;
+  width: 100%;
+  font-family: 'Microsoft JhengHei', 'PingFang TC', system-ui, sans-serif;
+  color: #4e3225;
+}
+.rail-diagram a { cursor: pointer }
+.rail-legend { font-size: 21px; fill: #7e4b31; font-weight: 600 }
+.rail-legend line { stroke: #967053; stroke-width: 5px; stroke-dasharray: 7 8; stroke-linecap: round }
+.rail-track { fill: none; stroke-linejoin: round; stroke-linecap: round; outline: none }
+.rail-track path { transition: stroke-width .18s, stroke-opacity .18s }
+.rail-track:focus-visible path:first-of-type { stroke: #704a96; stroke-opacity: .5 }
+.rail-ticket { font-weight: 800 }
+.rail-ticket:hover rect:first-of-type { stroke: #bc5e3c; stroke-width: 4px }
+.rail-stop text {
+  fill: currentColor;
+  paint-order: stroke;
+  stroke: #fffcf7;
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+.rail-stop:is(:hover,:focus-visible) .rail-dot { fill: #ffae70; stroke: #7e2c21; r: 14px }
+.rail-stop:is(:hover,:focus-visible) text { fill: #ad2c21; font-weight: 900; stroke: #ffe4ac; stroke-width: 9px }
+.rail-tools { position: absolute; right: 2.6%; top: 69%; z-index: 1 }
+.rail-tools > span { display: none }
+.rail-tools > div {
+  display: flex;
+  flex-direction: column;
+  background: #fffaef;
+  border: 1px solid #de9e64;
+  box-shadow: 0 3px #e0b88370;
+  border-radius: 28px;
+  padding: 2px;
+}
+.rail-tools button { width: clamp(40px,3.45cqw,60px); min-height: clamp(42px,4.25cqw,68px); font: 700 23px system-ui }
+.rail-tools button + button { border-top: 1px solid #e0b883 }
+.rail-tools button:nth-child(2):not(:last-child) { font-size: 14px }
+.rail-tools button:hover { color: #b63c2e }
+
+.rail-detail { max-width: 1290px; padding: 15px 2% 40px; margin: auto }
+.rail-return { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 12px }
+.rail-platform { position: relative }
+.rail-platform img { width: 100% }
+.rail-platform button { position: absolute; right: 3%; bottom: 16%; width: 5.4%; aspect-ratio: 1; border-radius: 50% }
+main:has(.metro-page) + footer .station { display: none }
+@media (max-width: 1120px) {
+  .rail-paper .metro-lines { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; padding-block: 16px }
+  .rail-paper .metro-line-btn { font-size: clamp(13px, 1.6vw, 16px); min-height: 40px }
+}
+@media (max-width: 900px) {
+  .rail-paper .metro-lines { gap: 8px }
+  .rail-banner { background-size: 144% auto; background-position: right top; aspect-ratio: auto; height: calc(20.3cqw + 59px) }
+  .rail-banner .station-search {
+    left: 5%; top: auto; bottom: 6px; translate: none; width: 90%; min-height: 44px; padding: 4px 13px; font-size: 16px;
+  }
+  .rail-banner .station-options { min-width: 100% }
+  .rail-network { display: flex; flex-direction: column-reverse }
+  .rail-network .rail-viewport + .rail-tools {
+    position: static; display: flex; justify-content: space-between; align-items: center;
+    margin: 12px 2.2% 6px; gap: 8px;
+  }
+  .rail-tools > span { display: block; color: #894128; font-size: 14px }
+  .rail-tools > div { flex-direction: row }
+  .rail-tools button + button { border-top: 0 }
+  .rail-viewport[data-zoomed=true] { aspect-ratio: auto; height: min(55svh, 620px) }
+  .rail-platform button {
+    width: 40px; right: 3%; bottom: 12%;
+    background: #fff4db; border: 2px solid #b77e48; box-shadow: var(--shadow);
+  }
+  .rail-platform button::before { content: '↑'; font-size: 19px }
+}
+@media (max-width: 620px) {
+  .rail-paper { margin: 6px 1.8% }
+  .rail-paper .metro-lines { margin-inline: 2%; gap: 8px 5px; padding: 11px 0 14px }
+  .rail-paper .metro-line-btn { padding: .45em 1px; font-size: clamp(11px, 3.2cqw, 16px); gap: .18em }
+  .rail-tools > span { font-size: clamp(11px, 3.1cqw, 14px) }
+  .rail-detail { padding: 6px 2% 22px }
+  .rail-detail .rail-return { margin-bottom: 4px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail-track path { transition: none }
+}

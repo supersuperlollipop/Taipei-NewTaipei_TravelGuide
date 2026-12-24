@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-pages/
+.env
+.env.*
+!.env.example
+/.art-tools/
+/Shuangbei-Art-HUAM/
+/雙北漫遊-美術設定集-01.png

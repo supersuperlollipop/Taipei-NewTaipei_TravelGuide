@@ -1,0 +1,354 @@
+.food-street { max-width: 1920px; margin: auto; container-type: inline-size }
+.street-window {
+  overflow: hidden;
+  box-shadow: 0 3px 8px #8a42193b;
+  background: #ffedce;
+}
+.street-scene { position: relative; aspect-ratio: 1860 / 846 }
+.storefronts { position: absolute; inset: 0; pointer-events: none }
+.street-scene:not([data-enter]) .storefronts > a { pointer-events: auto }
+.street-scene .scene-switch {
+  position: absolute;
+  right: 16%;
+  top: 6%;
+  margin: 0;
+  padding: 3px;
+  gap: .6cqw;
+  border: 1px solid #dda87b;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+.street-scene .scene-switch button { width: clamp(32px, 3.06cqw, 48px) }
+.street-scene > :is(h1,form,a,button), .storefronts > a { position: absolute }
+.street-scene > :is(h1,a,button), .storefronts span {
+  display: grid;
+  place-items: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 3px 2px #5d2b1e55);
+  line-height: 1;
+  white-space: nowrap;
+}
+.street-scene h1 {
+  left: 37.7%;
+  width: 24.6%;
+  top: -1.6%;
+  height: 25.5%;
+  padding-top: 4.5%;
+  font-size: 2.94cqw;
+  letter-spacing: .04em;
+  background-image: url('/art/street/title.webp');
+}
+.street-search {
+  left: 2.6%;
+  top: 6%;
+  width: clamp(222px, 24cqw, 370px);
+  display: flex;
+  align-items: center;
+  border: 2px solid #c58051;
+  border-radius: 40px;
+  box-shadow: inset 0 1px white, var(--shadow);
+  padding: 3px 4px 4px 14px;
+  font-size: clamp(15px, 1.35cqw, 21px);
+}
+.street-search svg { width: 1.15em; margin-right: .55em; color: #863b26 }
+.street-search input { flex: 1; width: 0; min-width: 0 }
+.street-search input::placeholder { color: #76503d }
+.street-search button.peach { width: 2.6em; height: 1.9em; padding: 0; border-width: 1px }
+.street-diary {
+  background-image: url('/art/street/diary.webp');
+  right: 2%;
+  top: 5%;
+  width: 9.5%;
+  height: 17.1%;
+  padding: 2.47% 0 0 .5%;
+  rotate: 4deg;
+  color: white;
+  text-shadow: 0 1px 3px #802715, 1px 1px 1px #9a2816;
+  font-size: 1.5cqw;
+}
+.street-diary span {
+  position: absolute;
+  top: -6%;
+  right: -6%;
+  font-size: .78em;
+  background: #b94238;
+  border: 1.5px solid #ffeacf;
+  padding: .24em .58em;
+  border-radius: 30px;
+}
+.storefronts a { width: 20%; top: 26%; height: 42% }
+.storefronts a:nth-child(1) { left: 6% }
+.storefronts a:nth-child(2) { left: 27.6% }
+.storefronts a:nth-child(3) { right: 26.2% }
+.storefronts a:nth-child(4) { right: 2.7% }
+.storefronts a span {
+  position: absolute;
+  display: block;
+  top: 56.5%;
+  left: 11%;
+  width: 78%;
+  text-align: center;
+  border: .18cqw solid #9f501e;
+  border-radius: 1.2cqw;
+  background: url('./grain.svg'), linear-gradient(#fff3ca, #ffdb9f);
+  box-shadow: inset 0 0 0 .25cqw #fff3c3, inset 0 0 0 .35cqw #d99a50, 0 .25cqw #9c5023;
+  padding: .34em 0;
+  font-size: 1.98cqw;
+  text-shadow: 0 1px white;
+}
+.storefronts a:first-child span { rotate: .8deg; top: 53.5% }
+.storefronts a:last-child span { rotate: -.8deg }
+.storefronts b { color: #ae3923 }
+.street-ranking {
+  right: 5.1%;
+  bottom: 3%;
+  width: 15%;
+  aspect-ratio: 1.32;
+  font-size: 2.07cqw;
+  background-image: url('/art/street/rank.webp');
+  rotate: 2deg;
+}
+.street-ranking span { position: relative; top: -3%; text-shadow: 0 1px #fff5d4 }
+.street-draw { width: 37%; bottom: 1%; left: 4.7%; pointer-events: none }
+.street-draw > button { pointer-events: auto }
+.street-scene[data-enter] .street-draw > * { pointer-events: none }
+.street-chef img { width: 100% }
+.street-draw .peach {
+  position: absolute;
+  bottom: 10%;
+  left: 48%;
+  padding: .59em 1.05em;
+  font-size: 1.9cqw;
+  background: url('./grain.svg'), linear-gradient(#ff9c81, #ef6352 56%, #df4b38);
+  color: #fff9e7;
+  text-shadow: 0 1px 2px #962719, 0 0 4px #b62e1c;
+  outline: .12em dashed #fff4d6;
+  outline-offset: -.32em;
+}
+.street-scene > :is(a,button), .storefronts span, .food-podium li {
+  transition: transform .23s, filter .52s;
+}
+.storefronts a:not(:hover,:focus-visible,.entering,.suggested) span {
+  transition: transform .23s, filter .52s .24s, box-shadow .45s .24s;
+}
+.street-scene > :is(a,button):hover, .food-podium li:hover { transform: translateY(-4px) scale(1.05) }
+.storefronts a:is(:hover,:focus-visible,.entering,.suggested) span {
+  animation: sign-swing .68s ease-out;
+  transform-origin: top;
+  transform: scale(1.035);
+  filter: drop-shadow(0 0 .45cqw #ffbc19);
+  border-color: #ed9b14;
+  background: url('./grain.svg'), radial-gradient(#fff9d8, #ffda70);
+  box-shadow: inset 0 0 0 .22cqw #fff9d7, inset 0 0 0 .34cqw #ffd23c, 0 0 .55cqw .2cqw #ffcf29;
+  outline: 2px solid #fff8bc;
+}
+.storefronts a:is(:hover,:focus-visible,.entering,.suggested) span::before,
+.storefronts a:is(:hover,:focus-visible,.entering,.suggested) span::after {
+  content: '✦'; color: #fffde3; position: absolute; left: -4%; top: -.52em;
+  text-shadow: 0 0 3px #ffaf02, 0 0 5px #ffbb00;
+  animation: lantern-pulse .75s infinite alternate;
+}
+.storefronts a:is(:hover,:focus-visible,.entering,.suggested) span::after {
+  left: auto; top: auto; right: -4%; bottom: -.35em; animation-delay: -.45s;
+}
+@keyframes sign-swing {
+  25% { transform: scale(1.05) rotate(-3deg) }
+  55% { transform: scale(1.04) rotate(1.8deg) }
+  80% { transform: scale(1.035) rotate(-.8deg) }
+}
+.street-tools, .street-tools h2, .food-podium h2 a, .dish-count {
+  display: flex; align-items: center; gap: .35em;
+}
+.street-tools { gap: 1em; margin: 1.32cqw 0 2.1cqw; font-size: clamp(15px, 1.7cqw, 23px) }
+.street-tools h2 { font-size: 1.9em }
+.street-tools img { width: 1.92em }
+.street-tools::before { content: ''; order: 1; flex: 1; border-bottom: 2px dashed #ee9e84 }
+.street-tools a { order: 2; padding-block: .48em; color: #90331e }
+.street-tools a:hover { text-decoration: underline }
+.street-cards, .street-books { display: grid; gap: 1.6cqw }
+.street-cards { grid-template-columns: repeat(3, minmax(0,1fr)) }
+.street-cards .postcard { padding: 1cqw; border-radius: 14px }
+.street-cards .postcard:nth-child(2)::before { background-color: #ffcc65ef }
+.street-cards .postcard:nth-child(3)::before { background-color: #deb1d4ed }
+.street-cards a { display: block }
+.street-cards a > img { width: 100%; border-radius: 9px; aspect-ratio: 2; object-fit: cover }
+.street-cards .postcard h3 { font-size: clamp(16px, 1.83cqw, 26px); margin-top: .26em }
+.street-cards .postcard small { margin-top: .1em; margin-bottom: 0; font-size: clamp(13px, 1.3cqw, 19px) }
+.street-cards small::before { content: ''; width: .68em; height: .68em; background: #fff6db; border: .19em solid #e95944; border-radius: 50% 50% 0 50%; rotate: 45deg }
+.street-cards .food-check {
+  position: absolute;
+  right: 4%;
+  bottom: 6%;
+  min-height: 36px;
+  padding: .26em 1.1em;
+  background: linear-gradient(#ff9d83, #f97561);
+  box-shadow: 0 2px #b74033, inset 0 2px #ffd5c3;
+  color: #541f13;
+  font-size: clamp(14px, 1.38cqw, 21px);
+}
+.street-cards .food-check[aria-pressed=true] {
+  background: transparent;
+  color: #c53729;
+  border: 3px double;
+  box-shadow: none;
+  rotate: -10deg;
+}
+.shop-picture { position: relative }
+.shop-picture .taste-mark { top: auto; bottom: 8px }
+.street-books { grid-template-columns: 1fr 1fr; margin: 3.4cqw -1.4% 1.6cqw; gap: 1.35cqw }
+.street-books section {
+  --trim: #f4937e;
+  --paper-color: #ffe7dc;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  position: relative;
+  padding: 2.6% 5% 2.6% 2%;
+  border: .26em solid var(--trim);
+  border-radius: 1.1em;
+  box-shadow: inset 0 0 0 2px #ffffff9c, inset 0 0 8px var(--trim), 0 3px 0 #b85c3455, var(--shadow);
+  background: url('./grain.svg'), radial-gradient(#fffaf2, var(--paper-color));
+  font-size: min(1.55cqw,22px);
+  min-height: 6.9em;
+}
+.street-books section::before {
+  content: ''; position: absolute; inset: .35em;
+  border: 1px dashed var(--trim); border-radius: .7em; pointer-events: none;
+}
+.street-books section::after {
+  content: ''; position: absolute; inset: 3% -.32em; pointer-events: none;
+  background:
+    radial-gradient(circle at left, #fff7e9 .29em, var(--trim) .34em, #fffb .43em, transparent .48em) left / 1em 20% repeat-y,
+    radial-gradient(circle at right, #fff7e9 .29em, var(--trim) .34em, #fffb .43em, transparent .48em) right / 1em 20% repeat-y;
+}
+.street-books h2 { font-size: 1.7em }
+.street-books h2 a::after {
+  content: '›'; display: flex; align-items: center; justify-content: end;
+  position: absolute; inset: 0; padding-right: 4%; z-index: 1;
+  color: #913b23; font: 500 1.1em system-ui;
+}
+.street-books section:has(a:hover) { border-color: #ec8051 }
+.dish-pages {
+  display: flex; align-items: center; justify-content: space-around;
+  width: 44%; aspect-ratio: 1.82; rotate: -6deg;
+  background: url('/art/passport/book.webp') center / 100% 100% no-repeat;
+  filter: drop-shadow(0 3px 2px #74341840);
+}
+.dish-pages::before {
+  content: ''; position: absolute; width: 11%; height: 25%; left: 11%; top: -13%;
+  background: linear-gradient(100deg,#f18933,#ffcf52); clip-path: polygon(0 0,100% 0,100% 100%,50% 75%,0 100%);
+}
+.dish-pages img { width: 38%; height: 70%; object-fit: contain }
+.dish-count { justify-content: center; gap: .6em; margin-top: .35em; color: #90331e }
+.dish-count progress { width: 6.4em; height: .72em; appearance: none; border: 0; background: #f5d1bb; border-radius: 1em; accent-color: var(--coral) }
+.dish-count progress::-moz-progress-bar { background: var(--coral) }
+.dish-count progress::-webkit-progress-bar { border-radius: 1em; background: #f5d1bb; box-shadow: inset 0 1px 3px #94512b55, 0 0 0 2px white }
+.dish-count progress::-webkit-progress-value { border-radius: 1em; background: linear-gradient(#ffa184, #ef6454) }
+.street-books .food-podium { --trim: #f3bf63; --paper-color: #fff1ce }
+.food-podium h2 { font-size: 1.53em }
+.food-podium h2 img { width: 2.2em }
+.food-podium ol { list-style: none; padding: 0; display: flex; align-items: end; width: 40% }
+.food-podium li { width: 33.33%; position: relative; z-index: 2 }
+.food-podium li:nth-child(2) { order: -1 }
+.food-podium li a { display: block; text-align: center }
+.food-podium li img { width: 98%; aspect-ratio: 1.26; object-fit: contain; margin: auto }
+.food-podium span {
+  display: block;
+  background: url('./grain.svg'), linear-gradient(120deg, #ffe5c6, #ea9466);
+  box-shadow: inset 0 0 0 1px #ac5b36, inset 0 4px #fff4c39c, 0 2px #995a35;
+  border-radius: .3em .3em .15em .15em;
+  font-size: 1.08em; text-shadow: 0 1px white; line-height: 1.31;
+}
+.food-podium li:nth-child(2) span { background: url('./grain.svg'), #e8dcd3; line-height: 1.6 }
+.food-podium li:first-child span { background: url('./grain.svg'), linear-gradient(115deg,#ffe9a3,#feb429); line-height: 2.18 }
+
+body:has(.meal-ticket[open]) { overflow: hidden }
+.meal-ticket {
+  width: min(90%, 385px);
+  color: var(--ink);
+  text-align: center;
+  border: 5px double #d69260;
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+}
+.meal-ticket::backdrop { background: #3816086b; backdrop-filter: blur(6px) }
+.meal-close { position: absolute; right: 6px; top: 6px; width: 44px; height: 44px; font-size: 28px }
+.meal-ticket h2 { font-size: clamp(18px, 5vw, 24px) }
+.meal-ticket .actions { gap: 22px; margin: 16px 0 6px }
+.draw-result .food-picture { margin: 12px auto; border-radius: 14px; max-height: 36vh }
+.draw-result h3 { font-size: 1.25rem }
+.draw-result p { color: var(--brown) }
+@media (prefers-reduced-motion: no-preference) {
+  .draw-result { animation: meal-pop .55s ease-out }
+  @keyframes meal-pop {
+    from { opacity: .1; transform: translateY(50px) rotate(-12deg) scale(.4) }
+    64% { transform: rotate(4deg) scale(1.04) }
+  }
+  .street-draw:not([data-spin]) .street-chef { animation: chef-wave 5s infinite; transform-origin: bottom }
+  @keyframes chef-wave {
+    7% { transform: rotate(-3deg) }
+    12% { transform: rotate(2deg) }
+    18% { transform: rotate(0) }
+  }
+}
+@media (max-width: 950px) {
+  .street-diary { width: 11.4%; height: 20.8%; top: 6%; font-size: 1.83cqw; padding-top: 3% }
+  .street-ranking { width: 17.5%; font-size: 2.42cqw }
+  .street-draw .peach { font-size: 2.3cqw }
+  .street-cards .postcard .favorite { top: 12px; right: 12px; width: 37px; height: 37px; font-size: 29px }
+  .street-cards .food-check { padding-inline: .55em; min-height: 34px }
+  .street-tools { gap: 8px; margin: 14px 0 28px }
+  .street-tools h2 { font-size: 1.65em }
+}
+@media (max-width: 740px) {
+  .street-scene { aspect-ratio: 1 }
+  .street-scene h1 { left: 28%; width: 44%; height: 20.5%; padding-top: 7.4%; font-size: 5.15cqw }
+  .street-search { top: 21.5%; left: 3%; width: 49.5%; max-width: 255px; height: clamp(36px, 10.5cqw, 46px); font-size: 14px; padding: 2px 3px 3px 9px }
+  .street-search input { font-size: 16px }
+  .street-search input::placeholder { font-size: 14px }
+  .street-diary { width: 19%; height: 15.5%; font-size: 3.2cqw; right: 3%; top: 4%; padding-top: 5% }
+  .storefronts a { width: 24%; height: 29%; top: 34% }
+  .storefronts a:nth-child(1) { left: .5% }
+  .storefronts a:nth-child(2) { left: 25% }
+  .storefronts a:nth-child(3) { right: 25% }
+  .storefronts a:nth-child(4) { right: .5% }
+  .storefronts a span, .storefronts a:first-child span {
+    left: 1.5%;
+    width: 97%;
+    top: 51%;
+    border-width: 1.5px;
+    border-radius: 2cqw;
+    padding-block: .6em;
+    font-size: clamp(12px, 3.66cqw, 26px);
+    box-shadow: inset 0 0 0 .55cqw #fff3c3, inset 0 0 0 .75cqw #d99a50, 0 2px #9c5023;
+  }
+  .street-scene > .street-ranking { width: 27%; bottom: 3%; right: 3%; font-size: 3.85cqw }
+  .street-draw { width: 61%; left: 1%; bottom: 2% }
+  .street-draw .peach { font-size: max(12px, 3.5cqw); min-height: 34px; padding: .7em .72em; bottom: 5% }
+  .street-tools { gap: 8px; margin: 13px 0 0; font-size: clamp(13px, 3.55cqw, 17px) }
+  .street-tools h2 { font-size: clamp(19px, 5.2cqw, 26px) }
+  .street-cards {
+    grid-template-columns: repeat(3, min(79cqw, 340px));
+    gap: 15px; margin-inline: -5cqw; padding: 26px 5cqw 18px;
+    overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 5cqw;
+    scrollbar-width: thin; scrollbar-color: #ef9f80 transparent;
+  }
+  .street-cards .postcard { scroll-snap-align: start; padding: 10px }
+  .street-cards .postcard .favorite { top: 17px; right: 17px; width: 44px; height: 44px; font-size: 34px }
+  .street-cards .postcard h3 { font-size: clamp(16px,4.8cqw,20px) }
+  .street-cards .postcard small { font-size: 14px }
+  .street-cards .food-check { font-size: 15px; padding-inline: .75em; min-height: 41px }
+  .street-books { grid-template-columns: 1fr; gap: 14px; margin: 12px auto 4px; max-width: 480px }
+  .street-books section { font-size: clamp(12px, 3.12cqw, 18px) }
+  .street-books h2 { font-size: 1.5em }
+  .street-books .food-podium h2 { font-size: 1.36em }
+  .street-scene .scene-switch { top: 21.5%; right: 3%; gap: .6cqw; padding: 2px }
+  .street-scene .scene-switch button { width: clamp(30px, 9cqw, 40px) }
+}
+@media (max-width: 419px) {
+  .street-diary span { top: 0; font-size: 10px }
+  .street-search svg { display: none }
+  .street-search button.peach { width: 2.25em }
+  .street-search input::placeholder { font-size: 13px }
+}

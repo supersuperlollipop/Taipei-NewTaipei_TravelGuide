@@ -1,0 +1,22 @@
+{
+  "name": "shuangbei-travel-guide",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:pages": "node scripts/build-pages.js && node scripts/check-pages.js",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@fontsource/noto-serif-tc": "^5.3.2",
+    "@supabase/supabase-js": "^2.121.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-router-dom": "^7.9.5"
+  },
+  "devDependencies": {
+    "vite": "^8.4.4"
+  }
+}

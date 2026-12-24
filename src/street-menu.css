@@ -1,0 +1,625 @@
+html:has(.street-menu[open]) { overflow: hidden }
+body:has(.street-menu[open]) { padding-inline-end: var(--street-scroll-gap, 0px) }
+.street-menu {
+  --leather: #991f24;
+  --edge: #671726;
+  --gold: #ffc65c;
+  --petal: #e69265;
+  --sheet: #fff5e4;
+  --paper-art: url('./grain.svg'), radial-gradient(ellipse at center, #fffaf0 24%, var(--sheet) 74%, #fbdcbb);
+  --foil: linear-gradient(#fff2ac, #efa335 38%, #ac5119 74%, #ffda79);
+  --label: #fff0ae;
+  --type: 1;
+  position: fixed;
+  margin: auto;
+  max-width: none;
+  width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: #60291b;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.street-menu[open] { display: flex; justify-content: center; align-items: safe center }
+.street-menu:is([data-phase=opening],[data-phase=closing]) { overflow: clip }
+.street-menu::backdrop {
+  background: linear-gradient(#58233952, #8d4a3245, #4b1b2f78);
+  backdrop-filter: blur(5px);
+  animation: menu-fog .48s ease-out both;
+}
+.street-menu[data-phase=closing]::backdrop { animation: menu-clear .48s .06s ease-in both }
+@keyframes menu-fog { from { opacity: 0 } to { opacity: 1 } }
+@keyframes menu-clear { from { opacity: 1 } to { opacity: 0 } }
+.menu-stage {
+  width: min(97vw, max(650px, 123dvh), 1000px);
+  container-type: inline-size;
+}
+.menu-motion {
+  display: flow-root;
+  position: relative;
+  padding: 9% 0 1.2%;
+  text-align: center;
+}
+.menu-case {
+  position: relative; width: 91%; margin: auto;
+  height: 58cqw; padding: 2.7cqw 3cqw 3.5cqw;
+  border-radius: 4cqw 4cqw 2cqw 2cqw;
+  background: url('./grain.svg'), linear-gradient(92deg, var(--edge), var(--leather) 4% 46%, var(--edge) 50%, var(--leather) 54% 96%, var(--edge));
+  box-shadow: inset 0 0 0 .24cqw var(--edge), inset 0 0 0 .5cqw var(--gold), inset 0 0 0 .84cqw #63161755,
+    0 .8cqw var(--edge), 0 1.25cqw .75cqw #41181f7a, 0 2cqw 2cqw #51211860;
+  perspective: 165cqw;
+  isolation: isolate;
+}
+.menu-case::before {
+  content: ''; position: absolute; inset: 1.1cqw;
+  border: .16cqw solid var(--gold); border-radius: 3cqw 3cqw 1.2cqw 1.2cqw;
+  box-shadow: 0 0 0 .22cqw #741b1f35;
+  pointer-events: none;
+}
+.menu-deck {
+  position: relative; height: 100%;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+.menu-spread {
+  position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr;
+  perspective: 145cqw;
+}
+.menu-leaf {
+  min-width: 0; min-height: 0; position: relative; display: flex;
+  flex-direction: column; align-items: stretch;
+  border-radius: 3.2cqw .85cqw 0 1.4cqw;
+  padding: 3.2cqw 2cqw 2.1cqw;
+  background: linear-gradient(90deg,transparent 85%,#8d390b14 96%,#7f34154f), var(--paper-art);
+  box-shadow: inset 0 0 0 .18cqw #fff3c1, inset 0 0 0 .32cqw #e99c60, 0 .34cqw #d19762,
+    0 .52cqw #ffefc8, 0 .72cqw #c78450, 0 .91cqw #ffe2b2, 0 1.12cqw #8e431f;
+}
+.menu-leaf + .menu-leaf {
+  border-radius: .85cqw 3.2cqw 1.4cqw 0;
+  background: linear-gradient(90deg,#8d3b145c,#8d3b1414 5%,transparent 15%),var(--paper-art);
+}
+.menu-leaf::before {
+  content: ''; position: absolute; pointer-events: none; inset: .85cqw;
+  border: .14cqw solid var(--petal); border-radius: inherit;
+  background: url('/art/blossom.webp') 1% 1% / 4.2cqw auto no-repeat,
+    url('/art/blossom.webp') 98% 95% / 3cqw auto no-repeat;
+}
+.menu-leaf:nth-child(2)::before { transform: scaleX(-1) }
+.menu-leaf::after {
+  content: '✦'; position: absolute; left: 9%; top: 27%; pointer-events: none;
+  color: #ffbe38; text-shadow: .16em .48em .1em #ffeb9d, 14em 4.2em #ffcd54;
+  font-size: 2.1cqw;
+}
+.menu-shop {
+  flex: 1; min-height: 0; display: flex; flex-direction: column;
+  align-items: center; position: relative; border-radius: 1.4cqw;
+}
+.menu-shop h3 {
+  font-size: calc(3.48cqw * var(--type)); white-space: nowrap;
+  line-height: 1.46; letter-spacing: .02em; margin: 0;
+  text-shadow: 0 .1em .1em white; color: #582619;
+}
+.menu-shop h3[data-long=true] { font-size: calc(2.48cqw * var(--type)); line-height: 2.05 }
+.menu-shop:is(:hover,:focus-visible) h3 { color: #ac3425 }
+.menu-shop small {
+  display: flex; align-items: center; gap: .22em; margin-top: 0;
+  font-size: max(14px, calc(1.96cqw * var(--type))); line-height: 1.35;
+}
+.menu-shop small svg { width: .86em }
+.menu-dish {
+  flex: 1; min-height: 0; width: 100%;
+  display: flex; align-items: center; justify-content: center;
+  margin: .35cqw 0; mix-blend-mode: multiply;
+}
+.menu-dish .food-picture {
+  height: 100%; max-width: 100%; border-radius: 42%;
+  mask-image: radial-gradient(ellipse 54% 54%,black 72%, transparent 100%);
+  transition: transform .26s ease-out;
+}
+.menu-dish img[hidden] { display: none }
+.menu-shop:is(:hover,:focus-visible) .food-picture { transform: scale(1.055) rotate(-1.5deg) }
+.menu-bill { line-height: 1.25; width: 100%; font-size: calc(2.45cqw * var(--type)) }
+.menu-bill p { margin: 0 }
+.menu-bill strong { display: flex; align-items: center; justify-content: center; gap: .42em; color: #c63a23; font-size: 1.14em }
+.menu-bill strong::before, .menu-bill strong::after { content: ''; width: 1.4em; height: 1px; background: #dc8f5d }
+.menu-bill span { display: block; font-size: max(13px, .68em); color: #7e4232; text-wrap: balance }
+.menu-actions { position: relative; display: flex; justify-content: center; gap: 1.3cqw; margin-top: 1.1cqw }
+.menu-actions button, .menu-end button, .menu-end a {
+  display: inline-flex; justify-content: center; align-items: center; gap: .28em; width: 43%;
+  min-height: max(40px, calc(4.8cqw * var(--type)));
+  font-size: max(15px, calc(2.18cqw * var(--type)));
+  line-height: 1; border-radius: 3em; border: .17cqw solid #e17d3d;
+  background: linear-gradient(#fffaf0,#ffdda5); color: #61281a;
+  box-shadow: inset 0 0 0 .22cqw #fff7d3, 0 .24cqw #bb5c32, 0 .48cqw .46cqw #8e2d2140;
+  transition: transform .18s;
+}
+.menu-actions button:hover, .menu-end :is(button,a):hover { transform: translateY(-2px) }
+.menu-actions button:active { transform: translateY(2px) }
+.menu-save b { color: #e63548; font: 900 1.4em/1 system-ui }
+.menu-actions .menu-check {
+  color: #fff; text-shadow: 0 1px 2px #b43528; border-color: #d5573c;
+  background: linear-gradient(#ff9b87,#ef5149); box-shadow: inset 0 0 0 .22cqw #ffdabc,0 .24cqw #b64130,0 .48cqw .46cqw #8e2d2140;
+}
+.menu-check svg { width: 1.18em }
+.menu-actions [aria-pressed=true] { background: linear-gradient(#fff5d8,#ffc5a1); color: #79331f; text-shadow: none }
+.menu-check b { color: #c83520; border: .11em solid; border-radius: 50%; width: 1.18em; height: 1.18em }
+.menu-actions button[aria-pressed=true]:focus b { animation: menu-pop .35s ease-out }
+@keyframes menu-pop { 0% { transform: scale(2) rotate(-16deg) } 62% { transform: scale(.82) } }
+.menu-end { gap: 1.4cqw; align-items: center; justify-content: center; font-size: 2.65cqw }
+.menu-end img { width: 46% }
+.menu-end :is(a,button) { width: 70% }
+.menu-crest {
+  position: absolute; left: 50%; top: 1%; transform: translate(-50%,-64%);
+  z-index: 3; pointer-events: none; white-space: nowrap;
+}
+.menu-crest h2:focus { outline: none }
+.menu-crest h2 {
+  position: relative; padding: .12em 1.2em .2em;
+  font-size: calc(4.35cqw * var(--type)); line-height: 1.25; letter-spacing: .07em;
+  color: var(--label); background: url('./grain.svg'),linear-gradient(var(--leather),var(--edge));
+  border-radius: 54% 54% 23% 23% / 90% 90% 43% 43%;
+  border: .22cqw solid var(--gold); text-shadow: 0 .07em #6c1f21;
+  box-shadow: inset 0 0 0 .22cqw #93362388, inset 0 0 0 .4cqw var(--gold), 0 .38cqw .3cqw #6b301e66;
+}
+.menu-crest h2::before, .menu-crest h2::after {
+  content: ''; position: absolute; width: 1.18em; height: 1.18em; left: .14em; top: 22%;
+  background: url('/art/blossom.webp') center / contain no-repeat; rotate: -18deg;
+}
+.menu-crest h2::after { left: auto; right: .14em; rotate: 22deg }
+.peek-chef { position: absolute; width: 45%; right: 106%; bottom: 24%; height: 135%; overflow: hidden; rotate: -5deg }
+.peek-chef img { width: 170%; max-width: none; clip-path: polygon(0 0,54% 0,49% 29%,55% 51%,5% 57%) }
+.peek-cat { width: 46%; position: absolute; right: 98%; bottom: 9% }
+.menu-round, .menu-counter {
+  position: absolute; display: grid; place-items: center; z-index: 4;
+  background: url('./grain.svg'),linear-gradient(#fffbe7,#ffdfaa);
+  border: .2cqw solid #a9501c; border-radius: 50%; color: #763015;
+  box-shadow: inset 0 0 0 .28cqw #fff8d4, inset 0 0 0 .44cqw #efad53, 0 .35cqw #8e431b, 0 .6cqw .56cqw #60301966;
+}
+.menu-round {
+  width: max(40px, 5.65cqw); height: max(40px,5.65cqw); font: bold max(34px,5.3cqw)/.89 system-ui;
+  padding-bottom: .14em; transition: scale .18s;
+}
+.menu-round:hover { scale: 1.09 }
+.menu-close { right: .5%; top: -5%; color: #c63020; font-size: max(27px,4cqw); padding-bottom: .08em }
+.menu-prev { left: -3%; top: 46% }
+.menu-next { right: -3%; top: 46% }
+.menu-counter {
+  left: 50%; bottom: 0; translate: -50% 40%;
+  border-radius: 2em; font-size: max(15px, calc(1.94cqw * var(--type)));
+  padding: .22em 1.45em .28em .9em; line-height: 1.3;
+}
+.menu-counter::after { content: '▾'; position: absolute; right: .63em; font-size: .8em }
+.menu-counter select { cursor: pointer; opacity: 0; position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1 }
+.menu-counter:focus-within { outline: 3px solid #733faf }
+.menu-list {
+  display: inline-block; margin-top: 3.8cqw; color: white; padding: .32em 1.12em .38em;
+  background: #502019cb; box-shadow: 0 1px 2px #541c1d55; border: 1px solid #ffdc97;
+  border-radius: 4em; font-size: clamp(15px,1.8cqw,19px);
+}
+.menu-list:hover { background: #833928 }
+.menu-toast {
+  position: absolute; z-index: 5; top: 48%; left: 50%; translate: -50% -50%; width: max-content; max-width: 90%;
+  padding: .52em 1.16em; border-radius: 1.6em; color: white; font-size: clamp(14px,2cqw,21px);
+  background: #582413eb; pointer-events: none; animation: menu-pop .22s ease-out;
+}
+/* 紅皮精裝書、夜市木牌、櫻花手冊、金色禮盒 */
+.street-menu:not([data-menu=famous]) { --label: #6b281e }
+.street-menu:is([data-menu=local],[data-menu=gift],[data-menu=sweet]) .menu-crest h2 {
+  border-radius: 2em;
+  background: url('./grain.svg'),linear-gradient(#fff8dd, #ffd799);
+  text-shadow: 0 1px white;
+}
+.street-menu:is([data-menu=local],[data-menu=gift]) .menu-spread { gap: 1.25cqw }
+.street-menu:is([data-menu=local],[data-menu=gift]) .menu-leaf {
+  background: var(--paper-art); border-radius: 2cqw;
+  box-shadow: 0 .28cqw #dc995d,0 .56cqw .7cqw #56231282;
+}
+.street-menu[data-menu=local] { --leather: #bc692f; --edge: #864014; --gold: #ffbd65 }
+[data-menu=local] .menu-case {
+  padding-top: 5.4cqw; height: 60.7cqw;
+  background: url('./grain.svg'),repeating-linear-gradient(88deg,#a946121f 1%,#ffd78533 2%,transparent 3% 5%),linear-gradient(#ac4b18,#dc8d40 55%,#a14d17);
+}
+[data-menu=local] .menu-case::before {
+  z-index: 1; inset: -2.2cqw -1.6cqw auto; height: 6.4cqw; border-radius: 5cqw 5cqw 1.3cqw 1.3cqw;
+  background: url('./grain.svg'),linear-gradient(#fff6,#69201136 67%,#fff4 70%,transparent),
+    repeating-linear-gradient(90deg,#e95640 0 5.8cqw,#fff0cc 5.8cqw 11.6cqw);
+  box-shadow: inset 0 -.35cqw #ad3b2061, 0 .58cqw .65cqw #59291c73;
+  transform: perspective(34cqw) rotateX(16deg);
+}
+[data-menu=local] .menu-leaf::before { border-style: dashed }
+[data-menu=local] .menu-leaf::after {
+  content: ''; z-index: 2; left: 50%; translate: -50%; top: -2cqw;
+  width: 7cqw; height: 3.5cqw; background: var(--foil);
+  clip-path: polygon(7% 48%,31% 44%,37% 0,63% 0,69% 44%,93% 48%,100% 100%,0 100%);
+  border-bottom: .2cqw solid #743007;
+}
+.street-menu[data-menu=sweet] { --leather: #ff9aaa; --edge: #bd4652; --gold: #ffdfa2; --petal: #f59eb1; --sheet: #ffebdf }
+[data-menu=sweet] .menu-case::before { border: .68cqw dotted #fff8db }
+.street-menu[data-menu=sweet] .menu-crest h2 { background: url('./grain.svg'),linear-gradient(#ffe1eb,#ffbdbc) }
+[data-menu=sweet] .menu-bill strong { width: fit-content; margin: auto; padding: 0 .84em; border: .14cqw solid #ee8876; border-radius: 1em }
+[data-menu=sweet] .menu-bill strong::before, [data-menu=sweet] .menu-bill strong::after { display: none }
+.menu-bow { position: absolute; width: 18%; filter: drop-shadow(0 .35cqw .3cqw #6620116e); pointer-events: none }
+.menu-case > .menu-bow { z-index: 2; left: -3%; top: -10%; rotate: -27deg }
+[data-menu=sweet] .menu-case > .menu-bow { top: auto; left: 43.5%; width: 13%; bottom: -3%; rotate: 0deg }
+[data-menu=sweet] .menu-counter { translate: -50% 59% }
+[data-menu=sweet] .menu-leaf::before {
+  border: .43cqw dotted white;
+  box-shadow: 0 0 0 .24cqw #ffb2a2, inset 0 0 0 .14cqw #f7999f;
+  background: url('/art/petals.webp') 0 0 / 19% auto no-repeat,url('/art/blossom.webp') 100% 75% / 11% auto no-repeat;
+}
+.street-menu[data-menu=gift] { --leather: #eda33c; --edge: #b06216; --gold: #fff3a0; --petal: #efa438 }
+[data-menu=gift] .menu-case { background: url('./grain.svg'),linear-gradient(112deg,#f7ba51,#ffc656 27%,#cb6917 52%,#faba4e 80%,#ffc85c) }
+[data-menu=gift] .menu-shop h3 { border-bottom: .18cqw solid #f4b33f }
+[data-menu=gift] .menu-case::after {
+  content: ''; position: absolute; bottom: -.2cqw; right: -.2cqw; width: 11%; aspect-ratio: 1;
+  background: linear-gradient(131deg,transparent 39%,#ffe18d 40%,#cb3536 42%,#ff9185 48%,#c83c43 56%,#ffdd7b 57%,transparent 58%);
+  pointer-events: none;
+}
+@media (max-width: 660px) {
+  .street-menu { --type: 1.94 }
+  .menu-stage { width: min(100%, 62dvh, 460px); min-width: min(100%,330px) }
+  .menu-motion { padding-top: 16% }
+  .menu-case, [data-menu=local] .menu-case { width: 88%; height: 120cqw; padding: 4cqw 4cqw 6cqw }
+  [data-menu=local] .menu-case { padding-top: 7cqw }
+  .menu-deck .menu-spread { grid-template-columns: 1fr }
+  .menu-spread .menu-leaf { border-radius: 3cqw; padding: 6.8cqw 4cqw 5cqw }
+  .menu-shop h3 { font-size: 6.3cqw; line-height: 1.4 }
+  .menu-shop h3[data-long=true] { font-size: 4.5cqw; line-height: 1.93 }
+  .menu-dish { margin: 2cqw 0 }
+  .menu-bill { font-size: 4.4cqw }
+  .menu-actions { margin-top: 2.4cqw; gap: 2cqw }
+  .menu-actions button { width: 46%; min-height: max(44px,10cqw) }
+  .menu-round { width: max(38px,10cqw); height: max(38px,10cqw) }
+  .menu-close { right: -4%; top: -5% }
+  .menu-prev { left: -6% }
+  .menu-next { right: -6% }
+  .menu-counter { padding-block: .5em }
+  .menu-list { margin-top: 9cqw }
+  .menu-crest h2 { font-size: 6.25cqw; padding-inline: 1em }
+  .peek-chef { right: 98%; width: 37%; height: 114% }
+  .peek-cat { width: 37%; right: 97% }
+  .menu-case > .menu-bow { top: -5%; width: 23% }
+  [data-menu=sweet] .menu-case > .menu-bow { bottom: -1.5%; left: 40%; width: 20% }
+  [data-menu=local] .menu-leaf::after { top: -2cqw; width: 12cqw; height: 4.5cqw }
+  .menu-leaf::after { font-size: 3.9cqw }
+}
+
+/* 封面與盒蓋只在開合時出現。 */
+.menu-cover {
+  position: absolute; left: 50%; top: 0; bottom: 0; right: 0;
+  display: none; pointer-events: none; z-index: 5;
+  transform-origin: left center; backface-visibility: hidden;
+  background: url('./grain.svg'),linear-gradient(105deg,var(--edge),var(--leather) 12%,var(--edge));
+  border: .5cqw solid var(--gold); border-radius: 1cqw 3cqw 3cqw 1cqw;
+  box-shadow: inset 0 0 0 .84cqw var(--edge), inset 0 0 0 1cqw var(--gold);
+  color: var(--gold); font-size: 5.8cqw; text-shadow: 0 .3cqw .32cqw #650f20;
+}
+.menu-cover::before {
+  content: ''; position: absolute; inset: 4%; pointer-events: none;
+  border: .18cqw solid var(--gold); border-radius: 3cqw;
+  background: url('/art/blossom.webp') 3% 2% / 16% auto no-repeat,
+    url('/art/blossom.webp') 97% 98% / 16% auto no-repeat,
+    url('/art/petals.webp') 94% 4% / 22% auto no-repeat,
+    url('/art/petals.webp') 5% 94% / 22% auto no-repeat;
+}
+[data-menu=famous] .menu-cover::after {
+  content: ''; position: absolute; inset: 0 auto 0 -1.3%; width: 5%; border-radius: .8cqw;
+  background: linear-gradient(90deg,#3f0e21a8,transparent 60%,#ffd96344),repeating-linear-gradient(#7b1823 0 9%,#f6bb53 9% 10%,#921525 10% 20%);
+}
+.menu-cover img { width: 48%; margin: 2% auto }
+.menu-cover .menu-bow { left: 28%; width: 44%; top: 44% }
+[data-menu=sweet] .menu-cover { background: url('./grain.svg'),linear-gradient(90deg,#ce465e,#ffadac 8%,#ed7a85); color: #fff8d2 }
+[data-menu=sweet] .menu-cover strong {
+  margin-top: -30%; padding: .24em .52em; border: .4cqw double #ffdb93; border-radius: 1em;
+  background: url('./grain.svg'),#b73355; box-shadow: 0 .4cqw .4cqw #931b3b59;
+}
+[data-menu=sweet] .menu-cover::before { border: .5cqw dotted #ffedde }
+[data-menu=sweet] .menu-cover .menu-bow { top: 56% }
+[data-menu=gift] .menu-cover {
+  left: 0; color: #792f1b; border-radius: 3cqw; text-shadow: 0 .18cqw #fff5c5;
+  background: url('./grain.svg'),linear-gradient(90deg,transparent 44%,#e6524a 44% 56%,transparent 56%),
+    linear-gradient(25deg,#d78324,#ffd67a,#f89d2b);
+}
+[data-menu=gift] .menu-cover strong { z-index: 1; padding: 0 1em; border-radius: 2em; background: var(--paper-art); border: .36cqw solid #bc6321 }
+[data-menu=gift] .menu-cover .menu-bow { top: 8% }
+.street-menu:is([data-phase=opening],[data-phase=closing]) { --way: normal; --sequence: var(--menu-time) ease-in-out both var(--way) }
+.street-menu[data-phase=closing] { --way: reverse }
+.street-menu:is([data-phase=opening],[data-phase=closing]) .menu-motion {
+  animation: menu-arrive var(--sequence);
+}
+/* 招牌到舞台中央只移動一次，四間店共用這段路徑，各自展開封面、夾板或盒蓋。 */
+@keyframes menu-arrive {
+  0% {
+    opacity: 0;
+    transform: translate(var(--shop-x,0px),var(--shop-y,0px)) scale(.22);
+    animation-timing-function: cubic-bezier(.22,.62,.28,1);
+  }
+  18% { opacity: 1 }
+  72% { transform: translate(0,0) scale(.995) }
+  100% { transform: translate(0,0) scale(1) }
+}
+.street-menu:is([data-phase=opening],[data-phase=closing]) .menu-cover {
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  animation: menu-cover-open var(--sequence);
+}
+.street-menu:is([data-phase=opening],[data-phase=closing]) .menu-case { animation: menu-unfold var(--sequence) }
+.street-menu:is([data-phase=opening],[data-phase=closing]) :is(.menu-crest,.menu-case > .menu-bow) {
+  animation: menu-trim var(--sequence);
+}
+.street-menu:is([data-phase=opening],[data-phase=closing]) :is(.menu-list,.menu-counter,.menu-round) {
+  animation: menu-controls var(--sequence);
+}
+@keyframes menu-controls {
+  0%,76% { visibility: hidden; opacity: 0 }
+  100% { visibility: visible; opacity: 1 }
+}
+@keyframes menu-trim { 0%,60% { opacity: 0 } 100% { opacity: 1 } }
+@keyframes menu-unfold {
+  0%,26% { transform: translateX(-25%) rotate(-2deg) }
+  88% { transform: translateX(.3%) rotate(.14deg) }
+  100% { transform: none }
+}
+@keyframes menu-cover-open {
+  0%,26% { transform: rotateY(var(--inside,0deg)); animation-timing-function: cubic-bezier(.38,.02,.35,1) }
+  91%,100% { transform: rotateY(calc(var(--inside,0deg) - 180deg)) }
+}
+/* 封面、內襯和左頁沿同一條書脊轉動，關書沿原路收回。 */
+.street-menu[data-book][data-phase=closing]::backdrop { animation: menu-clear .55s .28s ease-in both }
+.street-menu[data-book] .menu-cover {
+  background-image: linear-gradient(115deg, transparent 32%, #fff7c647 50%, transparent 68%),
+    url('./grain.svg'),linear-gradient(100deg,var(--edge),var(--leather) 14%,var(--edge));
+  background-size: 300% 100%, auto, auto;
+}
+.street-menu[data-book]:is([data-phase=opening],[data-phase=closing]) .menu-cover {
+  animation: menu-cover-open var(--sequence), menu-glint var(--sequence);
+}
+@keyframes menu-glint {
+  0%,16% { background-position: 100% 0,0 0,0 0 }
+  55%,100% { background-position: 0 0,0 0,0 0 }
+}
+.street-menu[data-book]:is([data-phase=opening],[data-phase=closing]) .menu-deck::before {
+  content: ''; position: absolute; inset: 0 0 0 50%; pointer-events: none;
+  border-radius: 0 3.2cqw 1.4cqw 0; z-index: 1; transform-origin: left;
+  background: linear-gradient(90deg,#57241788,#8138203d 68%,transparent);
+  animation: menu-cover-shadow var(--sequence);
+}
+@keyframes menu-cover-shadow {
+  0%,32% { transform: scaleX(1); opacity: 1 }
+  56% { transform: scaleX(.45); opacity: .65 }
+  90%,100% { transform: scaleX(.08); opacity: 0 }
+}
+@media (min-width: 661px) {
+  .street-menu[data-book] .menu-case { background: none; box-shadow: none }
+  .street-menu[data-book] .menu-case::before, .street-menu[data-book] .menu-case::after {
+    content: ''; position: absolute; inset: 0 0 0 50%; pointer-events: none; z-index: -1;
+    border: .24cqw solid var(--edge); border-radius: 0 4cqw 2cqw 0;
+    background: url('./grain.svg'),linear-gradient(90deg,var(--edge),var(--leather) 9% 92%,var(--edge));
+    box-shadow: inset 0 0 0 .26cqw var(--gold), inset 0 0 0 .8cqw #63161755, inset 0 0 0 .94cqw var(--gold),
+      0 .8cqw var(--edge), 0 1.25cqw .75cqw #41181f7a, 0 2cqw 2cqw #51211860;
+  }
+  .street-menu[data-book] .menu-case::after {
+    inset: 0 50% 0 0; border-radius: 4cqw 0 0 2cqw;
+    background: url('./grain.svg'),linear-gradient(-90deg,var(--edge),var(--leather) 9% 92%,var(--edge));
+  }
+  .street-menu[data-book] .menu-spread { perspective: 165cqw }
+  .street-menu[data-book]:is([data-phase=opening],[data-phase=closing]) .menu-case::after,
+  .street-menu[data-book]:is([data-phase=opening],[data-phase=closing]) .menu-leaf:first-child {
+    --inside: 180deg; backface-visibility: hidden; transform-origin: right;
+    animation: menu-cover-open var(--sequence);
+  }
+}
+@media (max-width: 660px) {
+  .street-menu[data-book]:is([data-phase=opening],[data-phase=closing]) .menu-deck::before { left: 0 }
+  .street-menu[data-book]:is([data-phase=opening],[data-phase=closing]) .menu-case {
+    animation-name: menu-single-arrive;
+  }
+  @keyframes menu-single-arrive {
+    0%,25% { transform: rotate(-2deg) }
+    55% { transform: translateX(3%) rotate(.5deg) }
+    100% { transform: none }
+  }
+}
+/* 木牌從遮雨棚下垂落，夾住的紙張和探頭的小貓稍後才停穩。 */
+.street-menu:not([data-book])[data-phase=closing]::backdrop {
+  animation: menu-clear calc(var(--menu-time) * .68) calc(var(--menu-time) * .32) ease-in both;
+}
+.street-menu[data-menu=local]:is([data-phase=opening],[data-phase=closing]) .menu-case {
+  transform-origin: 50% 4%; animation-name: board-drop;
+}
+@keyframes board-drop {
+  0% { transform: translateY(-7%) rotate(-4deg) }
+  23% { transform: translateY(-9%) rotate(-2deg); animation-timing-function: cubic-bezier(.25,.6,.32,1) }
+  64% { transform: translateY(1.2%) rotate(.95deg) }
+  83% { transform: translateY(-.25%) rotate(-.25deg) }
+  100% { transform: none }
+}
+.street-menu[data-menu=local]:is([data-phase=opening],[data-phase=closing]) .menu-leaf {
+  transform-origin: top center; animation: order-settle var(--sequence);
+}
+.street-menu[data-menu=local] .menu-leaf:nth-child(2) { --paper-swing: -1 }
+@keyframes order-settle {
+  0%,22% { transform: rotateX(26deg) rotate(calc(-2deg * var(--paper-swing,1))); opacity: 0 }
+  43% { opacity: 1 }
+  66% { transform: rotateX(-5deg) rotate(calc(.7deg * var(--paper-swing,1))) }
+  84% { transform: rotateX(2deg) }
+  100% { transform: none; opacity: 1 }
+}
+.street-menu[data-menu=local]:is([data-phase=opening],[data-phase=closing]) .peek-cat {
+  transform-origin: center bottom; animation: stall-peek var(--sequence);
+}
+@keyframes stall-peek {
+  0%,59% { transform: translateY(45%) scaleY(.6); opacity: 0 }
+  80% { transform: translateY(-6%) rotate(-4deg); opacity: 1 }
+  100% { transform: none; opacity: 1 }
+}
+/* 禮盒的後緣是盒蓋轉軸，盒底陰影隨蓋子抬高而退開。 */
+.street-menu[data-menu=gift]:is([data-phase=opening],[data-phase=closing]) .menu-case { animation-name: gift-arrive }
+.street-menu[data-menu=gift]:is([data-phase=opening],[data-phase=closing]) .menu-cover {
+  animation-name: lid-off; transform-origin: 50% 1%;
+  box-shadow: inset 0 0 0 .84cqw var(--edge), inset 0 0 0 1cqw var(--gold),
+    0 .65cqw #b06216, 0 1.3cqw 1.7cqw #72251a55;
+}
+.street-menu[data-menu=gift]:is([data-phase=opening],[data-phase=closing]) .menu-deck::after {
+  content: ''; position: absolute; inset: 0; border-radius: 2cqw; pointer-events: none;
+  background: linear-gradient(#763714aa,#9c421b45); transform-origin: top; animation: lid-shadow var(--sequence);
+}
+.street-menu[data-menu=gift]:is([data-phase=opening],[data-phase=closing]) .menu-cover .menu-bow {
+  transform-origin: center 40%; animation: lid-bow var(--sequence);
+}
+.street-menu[data-menu=gift]:is([data-phase=opening],[data-phase=closing]) .menu-spread {
+  animation: gift-tray var(--sequence);
+}
+.menu-sparks {
+  display: none; position: absolute; z-index: 6; left: 0; top: 33%; width: 100%;
+  color: #fff9af; font-size: 4.5cqw; text-shadow: 0 0 .25em #f18900,0 0 .6em #f89e15;
+  pointer-events: none;
+}
+.street-menu:is([data-phase=opening],[data-phase=closing]) .menu-sparks {
+  display: block; animation: box-sparkle var(--sequence);
+}
+@keyframes box-sparkle {
+  0%,46% { opacity: 0; transform: translateY(110%) scale(.55) }
+  68% { opacity: .95 }
+  97%,100% { opacity: 0; transform: translateY(-180%) scale(1.1) }
+}
+@keyframes gift-arrive {
+  0% { transform: rotate(-3deg) scale(.97) }
+  34% { transform: rotate(.6deg) scale(.99) }
+  68% { transform: translateY(1%) }
+  100% { transform: none }
+}
+@keyframes lid-off {
+  0%,26% { transform: rotateX(0); opacity: 1; animation-timing-function: cubic-bezier(.34,.02,.35,1) }
+  54% { opacity: 1 }
+  78%,100% { transform: translateY(-5%) rotateX(90deg); opacity: 0 }
+}
+@keyframes lid-shadow {
+  0%,34% { transform: scaleY(1); opacity: 1 }
+  78%,100% { transform: scaleY(.08); opacity: 0 }
+}
+@keyframes lid-bow {
+  0%,12% { transform: none }
+  29% { transform: scale(1.07) rotate(-4deg) }
+  45% { transform: scale(.98) rotate(2deg) }
+  68%,100% { transform: none }
+}
+@keyframes gift-tray {
+  0%,34% { transform: translateY(1.6%) scale(.95) }
+  78% { transform: translateY(-.35%) scale(1.004) }
+  100% { transform: none }
+}
+.street-menu[data-menu=sweet]:is([data-phase=opening],[data-phase=closing]) .menu-cover .menu-bow {
+  animation: untie var(--sequence);
+}
+@keyframes untie { 0%,18% { transform: none } 46%,100% { transform: translate(-90%,24%) rotate(-30deg) scale(.5); opacity: 0 } }
+
+[data-phase=turning] .menu-deck { --flip: var(--menu-time) ease-in-out both }
+.street-menu[data-phase=turning] .menu-spread { pointer-events: none }
+/* 翻起的紙面由畫布呈現，底下露出的兩頁維持原位。 */
+.menu-curl {
+  position: absolute; inset: -17% 0 auto; width: 100%; height: 125%;
+  pointer-events: none; z-index: 2; animation: leaf-clock var(--menu-time) linear both;
+}
+@media (min-width: 661px) {
+  .street-menu[data-book][data-direction=next] .outgoing .menu-leaf:last-child,
+  .street-menu[data-book][data-direction=prev] .outgoing .menu-leaf:first-child { opacity: var(--flat-start,1) }
+  .street-menu[data-book][data-direction=next] .current .menu-leaf:first-child,
+  .street-menu[data-book][data-direction=prev] .current .menu-leaf:last-child { opacity: var(--flat-end,0) }
+  .street-menu[data-book][data-direction=next] .current .menu-leaf:last-child,
+  .street-menu[data-book][data-direction=prev] .current .menu-leaf:first-child { opacity: calc(1 - var(--flat-start,1)) }
+  .street-menu[data-book][data-direction=next] .outgoing .menu-leaf:first-child,
+  .street-menu[data-book][data-direction=prev] .outgoing .menu-leaf:last-child { opacity: calc(1 - var(--flat-end,0)) }
+}
+@media (max-width: 660px) {
+  .street-menu[data-book][data-direction=next] .outgoing { opacity: var(--flat-start,1) }
+  .street-menu[data-book][data-direction=next] .current { opacity: calc(1 - var(--flat-start,1)) }
+  .street-menu[data-book][data-direction=prev] .current { opacity: var(--flat-end,0) }
+  .street-menu[data-book][data-direction=prev] .outgoing { opacity: calc(1 - var(--flat-end,0)) }
+}
+[data-menu=sweet][data-phase=turning] .menu-deck::after {
+  content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: url('/art/petals.webp') 35% 40% / 12% auto no-repeat, url('/art/petals.webp') 70% 13% / 10% auto no-repeat;
+  animation: leaf-flowers var(--flip);
+}
+[data-menu=sweet][data-direction=prev] .menu-deck::after { scale: -1 1 }
+@keyframes leaf-flowers {
+  from { opacity: 0; transform: translate(14%,12%) }
+  45% { opacity: .9 }
+  to { opacity: 0; transform: translate(-19%,-14%) rotate(-12deg) }
+}
+/* 紙邊在裁切區外獨立移動，夾子與底下的點餐單保持原位。 */
+.menu-spread[data-roll] {
+  z-index: 1;
+  --slip: var(--menu-time) cubic-bezier(.26,.18,.54,1) both var(--roll,normal);
+}
+.menu-spread[data-roll=prev] { --roll: reverse }
+.menu-spread[data-roll] .menu-leaf { animation: leaf-slip var(--slip) }
+.order-roll {
+  position: absolute; inset: 0; grid-row: 1 / 2; grid-column: 1 / 2;
+  animation: leaf-roll var(--slip); pointer-events: none;
+}
+.order-roll + .order-roll { grid-column: 2 / 3 }
+.menu-spread[data-roll] .menu-leaf:nth-child(2), .order-roll + .order-roll {
+  animation-timing-function: cubic-bezier(.32,.1,.61,1);
+}
+.order-roll::after {
+  content: ''; position: absolute; inset: auto 0 0; height: 13%; transform-origin: bottom;
+  border-radius: 1cqw 1cqw 40% 40% / 12% 12% 22% 22%;
+  background: url('./grain.svg'),linear-gradient(90deg, #af663226, transparent 6% 94%, #af663226),
+    linear-gradient(#b87848, #ffebb7 12%, #fff8dc 38%, #f9d399 73%, #ba6e39 96%, #874121);
+  box-shadow: 0 1cqw 1.25cqw -.25cqw #692c1c78, inset 0 .18cqw #fff0c0;
+  animation: leaf-roll-edge var(--slip);
+}
+@keyframes leaf-slip {
+  from { clip-path: inset(-10% -3% -3%) }
+  to { clip-path: inset(-10% -3% 100%) }
+}
+@keyframes leaf-roll {
+  from { transform: translateY(3%) }
+  to { transform: translateY(-100%) }
+}
+@keyframes leaf-roll-edge {
+  0%,100% { transform: scaleY(.04); opacity: 0 }
+  15% { opacity: 1 }
+  46% { transform: scaleY(1) }
+  82% { opacity: 1 }
+}
+/* 禮盒裡的上一層卡片稍微下沉，下一層沿盒緣滑入，落位時收住。 */
+[data-menu=gift][data-direction=next] { --slide: -1 }
+[data-menu=gift][data-direction=prev] { --slide: 1 }
+[data-menu=gift][data-phase=turning] .menu-deck { clip-path: inset(-2% -1% -3% round 2cqw) }
+[data-menu=gift][data-phase=turning] .menu-spread {
+  --tray: var(--menu-time) cubic-bezier(.26,.21,.55,1) both;
+}
+[data-menu=gift][data-phase=turning] .outgoing { animation: leaf-tray-out var(--tray) }
+[data-menu=gift][data-phase=turning] .current { animation: leaf-tray-in var(--tray) }
+[data-menu=gift][data-phase=turning] .current .menu-leaf {
+  animation: leaf-card-lift var(--menu-time) ease-in-out both;
+}
+[data-menu=gift][data-phase=turning] .current .menu-leaf:nth-child(2) { transform-origin: left }
+@keyframes leaf-tray-out {
+  from { transform: none }
+  to { transform: translateX(calc(var(--slide) * 108%)) scale(.93) }
+}
+@keyframes leaf-tray-in {
+  0% { transform: translateX(calc(var(--slide) * -102%)) }
+  84% { transform: translateX(calc(var(--slide) * .65%)) }
+  100% { transform: none }
+}
+@keyframes leaf-card-lift {
+  0%,100% { transform: none }
+  37% { transform: translateY(-1.1%) rotateY(calc(var(--slide) * 5deg)) rotate(calc(var(--slide) * .8deg)) }
+  78% { transform: translateY(.25%) rotateY(calc(var(--slide) * -1deg)) }
+}
+@media (max-width: 660px) {
+  .menu-cover { left: 0; font-size: 9cqw }
+  [data-menu=gift] .menu-cover .menu-bow { top: 23% }
+  [data-direction] .menu-spread .menu-leaf:only-child { transform-origin: center }
+}
+@media (prefers-reduced-motion: reduce) {
+  .street-menu::backdrop { animation: none }
+}
