@@ -66,7 +66,7 @@ main[lang="zh-TW"], .language-sheet [lang="zh-TW"] { --serif: 'Noto Serif TC', s
   .masthead:has(.scene-switch) .brand:has(small) > span:last-child { font-size: min(1.25vw,26px) }
   .masthead:has(.scene-switch):not(:lang(zh)) nav a { font-size: min(1.08vw,22px) }
   .masthead:has(.scene-switch):not(:lang(zh))::before { display: none }
-  .masthead:not(:has(.scene-switch)) .languages { margin-left: auto }
+  .masthead:not(:has(.scene-switch)) > .languages { margin-left: auto }
 }
 @media (min-width: 901px) and (max-width: 1300px) {
   .masthead:has(.scene-switch) .member-entry { padding: .25em }
@@ -89,7 +89,7 @@ main[lang="zh-TW"], .language-sheet [lang="zh-TW"] { --serif: 'Noto Serif TC', s
 @media (max-width: 900px) {
   .masthead { gap: 6px; padding-inline: 2vw }
   .languages { order: 0 }
-  .masthead .languages { margin-left: auto }
+  .masthead > .languages { margin-left: auto }
   .masthead .scene-switch + .languages, .masthead .languages + :is(.member-box,.member-entry) { margin-left: 0 }
   .masthead .scene-switch { margin-right: 0 }
   .masthead .member-entry { padding: .22em }
@@ -111,10 +111,10 @@ main[lang="zh-TW"], .language-sheet [lang="zh-TW"] { --serif: 'Noto Serif TC', s
   .masthead:has(.scene-switch) .scene-switch { position: absolute; bottom: 9px; right: 3vw }
   .masthead:has(.scene-switch) .scene-switch button:not(.scene-auto) { width: 36px }
   .masthead:has(.scene-switch) .scene-switch + .languages { position: absolute; left: 3vw; bottom: 9px }
-  .masthead:has(.scene-switch) .language-pop { left: 0; right: auto; top: calc(100% + 27px) }
-  .masthead:has(.scene-switch) .language-trigger { min-height: 40px; gap: .36em }
-  .masthead:has(.scene-switch) .language-trigger span { display: inline }
-  .masthead:has(.scene-switch) .language-trigger img { width: 32px }
+  .masthead:has(.scene-switch) > .languages .language-pop { left: 0; right: auto; top: calc(100% + 27px) }
+  .masthead:has(.scene-switch) > .languages .language-trigger { min-height: 40px; gap: .36em }
+  .masthead:has(.scene-switch) > .languages .language-trigger span { display: inline }
+  .masthead:has(.scene-switch) > .languages .language-trigger img { width: 32px }
   .masthead:has(.scene-switch) .brand { margin-right: auto }
   .masthead:has(.scene-switch) .brand .logo-bear { display: block; width: 13vw; height: min(13vw,54px) }
   .masthead .brand { font-size: 5vw }
@@ -136,7 +136,7 @@ main[lang="zh-TW"], .language-sheet [lang="zh-TW"] { --serif: 'Noto Serif TC', s
 @media (max-width: 370px) {
   .masthead .logo-bear { display: none }
   .masthead:has(.scene-switch) .scene-switch button:not(.scene-auto) { width: 31px }
-  .masthead:has(.scene-switch) .language-trigger { gap: .16em }
+  .masthead:has(.scene-switch) > .languages .language-trigger { gap: .16em }
   .masthead .brand:has(small) > span:last-child { font-size: 11.7px }
   nav.open img { width: 26px }
 }
@@ -145,15 +145,15 @@ main[lang="zh-TW"], .language-sheet [lang="zh-TW"] { --serif: 'Noto Serif TC', s
   /* 全景展開選單時讓出右側空間，沿用當下場景的海面。已放大或開啟預覽時保持鏡頭不動。 */
   .masthead + main .viewport { transform-origin: left center; transition: scale .28s ease-out }
   .masthead + main .map-stage { background-color: var(--water, #9edbfd) }
-  .masthead:has(.language-pop) + main .map-stage:not(:has(.preview)) .viewport[data-zoomed=false] {
+  .masthead:has(> .languages .language-pop) + main .map-stage:not(:has(.preview)) .viewport[data-zoomed=false] {
     scale: .83 1; mask-image: linear-gradient(to right, #000 94%, transparent);
   }
-  .masthead:has(.language-pop) + main .map-stage::before {
+  .masthead:has(> .languages .language-pop) + main .map-stage::before {
     content: ''; position: absolute; inset: -10px -10px -10px 75%;
     background: var(--edge-art) right bottom / 400% 100% no-repeat; filter: blur(6px); opacity: .56;
   }
   @media (max-width: 1110px) {
-    .masthead:has(.language-pop) + main .map-stage:not(:has(.preview)) .viewport[data-zoomed=false] { scale: .77 1 }
+    .masthead:has(> .languages .language-pop) + main .map-stage:not(:has(.preview)) .viewport[data-zoomed=false] { scale: .77 1 }
   }
 }
 .placard:lang(my) { line-height: 1.62 }

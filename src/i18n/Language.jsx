@@ -1,17 +1,24 @@
 import React, { createContext, useContext, useEffect, useLayoutEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
+import { memberLanguage } from './member-language'
 import { catalogs, languageKey, readLanguage } from './catalog'
 
 const Language = createContext(null)
+const memberTitles = { '/login': '旅行護照登記處', '/privacy': '隱私權政策', '/terms': '使用條款' }
 export const useLanguage = () => useContext(Language)
 
 export function LanguageProvider({ children }) {
   const [language, setLanguage] = useState(readLanguage)
   const catalog = catalogs[language]
+  const { pathname } = useLocation()
+  const title = memberTitles[pathname]
 
   useLayoutEffect(() => {
     document.documentElement.lang = language
-    document.title = catalog.t.brand + (catalog.original ? '｜手繪旅行地圖' : ' · ' + catalog.t.map)
-  }, [catalog, language])
+    document.title = title
+      ? memberLanguage(catalog)(title) + ' · ' + catalog.t.brand
+      : catalog.t.brand + (catalog.original ? '｜手繪旅行地圖' : ' · ' + catalog.t.map)
+  }, [catalog, language, title])
 
   useEffect(() => {
     function sync(event) {

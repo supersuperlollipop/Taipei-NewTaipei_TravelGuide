@@ -1,5 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import LanguagePicker from './i18n/LanguagePicker'
+import { memberLanguage } from './i18n/member-language'
 import { useLanguage } from './i18n/Language'
 import { Picture, useTravel } from './ui'
 import { usePassportStamps } from './Passport'
@@ -26,7 +28,9 @@ function Shortcuts({ overview = false }) {
 }
 
 function ProfileForm({ profile, close }) {
-  const { t, original } = useLanguage()
+  const locale = useLanguage()
+  const { t } = locale
+  const m = memberLanguage(locale)
   const { member: { user, auth } } = useTravel()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -38,12 +42,12 @@ function ProfileForm({ profile, close }) {
       await submitMember(auth, 'profile', { ...fields, id: user.id }, window.location.origin)
       close()
     } catch (err) {
-      setError(original ? authMessage(err) : t.tryAgain)
+      setError(authMessage(err))
       setBusy(false)
     }
   }
   const portraitNames = { 'member-traveller': t.traveller, 'passport/peek': t.bear, pudding: t.pudding }
-  return <form onSubmit={save}>
+  return <form noValidate onSubmit={save}>
     <p>{user.email}</p>
     <label>{t.nickname}<input name="name" defaultValue={profile.name} maxLength={24} autoComplete="nickname" required /></label>
     <fieldset>
@@ -53,7 +57,7 @@ function ProfileForm({ profile, close }) {
         <Picture className="portrait" name={value} />
       </label>)}
     </fieldset>
-    {error && <p role="alert">{error}</p>}
+    {error && <p role="alert">{m(error)}</p>}
     <button className="peach" disabled={busy}>{busy ? t.saving : t.save}</button>
   </form>
 }
@@ -71,6 +75,7 @@ function MemberPanel({ panel, profile, close }) {
     onCancel={close} onClick={e => { if (e.target === e.currentTarget) close() }}>
     <div className="member-sheet">
       <button className="member-close" onClick={close} aria-label={t.close}>×</button>
+      <LanguagePicker />
       <Picture name={cottage ? 'home' : profile.portrait} className={cottage ? 'cottage-icon' : 'portrait'} />
       <h2 id="member-title">{cottage ? t.cottage : t.settings}</h2>
       {cottage ? <>
@@ -82,9 +87,11 @@ function MemberPanel({ panel, profile, close }) {
 }
 
 export default function MemberMenu({ closeNav }) {
-  const { t, original } = useLanguage()
+  const locale = useLanguage()
+  const { t } = locale
+  const m = memberLanguage(locale)
   const { member: { user, auth } } = useTravel()
-  const profile = memberProfile(user)
+  const profile = memberProfile(user, m('旅人'))
   const [panel, setPanel] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -115,6 +122,7 @@ export default function MemberMenu({ closeNav }) {
   function keyDown(event) {
     if (!open) return
     if (event.key === 'Escape') return close()
+    if (event.target.closest('.languages')) return
     const rows = [...box.current.querySelectorAll('.member-row:not(:disabled)')]
     const index = rows.indexOf(event.target)
     const next = { ArrowDown: (index + 1) % rows.length, ArrowUp: (index <= 0 ? rows.length : index) - 1,
@@ -130,7 +138,7 @@ export default function MemberMenu({ closeNav }) {
     try {
       await submitMember(auth, 'logout', {}, window.location.origin)
     } catch (err) {
-      setError(original ? authMessage(err) : t.tryAgain)
+      setError(authMessage(err))
       setBusy(false)
     }
   }
@@ -146,7 +154,7 @@ export default function MemberMenu({ closeNav }) {
         <div className="member-person">
           <Picture className="portrait" name={profile.portrait} />
           <div><strong title={profile.name} dir="auto">{profile.name}</strong><small>{t.onDevice}</small></div>
-          <Picture name="blossom" />
+          <LanguagePicker />
         </div>
         <button className="member-row cottage-row" onClick={() => setPanel('cottage')}><Picture name="home" />{t.cottage}</button>
         <Shortcuts />
@@ -162,7 +170,7 @@ export default function MemberMenu({ closeNav }) {
             <path d="M13 16h16m-5-5 5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2.5" />
           </svg>{busy ? t.leaving : t.logout}
         </button>
-        {error && <p role="alert">{error}</p>}
+        {error && <p role="alert">{m(error)}</p>}
       </div>
     </div>}
     {panel && !open && <MemberPanel panel={panel} profile={profile} close={close} />}

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Routes, Route, Link, useLocation } from 'react-router-dom'
 import { themes } from './travel'
@@ -18,7 +18,6 @@ import { AttractionDetail, Food, FoodDetail } from './Guide'
 import { Empty, Favorites, Planner } from './Collections'
 import { Attractions } from './ExplorePage'
 import { Registration, useMember } from './Registration'
-import { SiteInfo } from './SiteInfo'
 import './registration.css'
 import './member.css'
 import { LanguageProvider, useLanguage } from './i18n/Language'
@@ -31,7 +30,10 @@ import '@fontsource/noto-serif-kr/700.css'
 import './i18n/language.css'
 import './i18n/food.css'
 import './i18n/passport.css'
+import './i18n/member.css'
 import { foodLanguage } from './i18n/food-language'
+
+const SiteInfo = lazy(() => import('./SiteInfo'))
 
 function Home() {
   const { t } = useLanguage()
@@ -112,12 +114,12 @@ function App() {
       <SceneSwitch scene={scene} />
       <LanguagePicker />
     </header> : !shopOpen && <Header />}
-    <main lang={expanded || background.pathname === '/' || /^\/(?:attractions|food|metro|planner|favorites)(?:\/|$)/.test(background.pathname) ? undefined : 'zh-TW'}>
+    <main>
       <Routes location={background}>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Registration />} />
-        <Route path="/privacy" element={<SiteInfo privacy />} />
-        <Route path="/terms" element={<SiteInfo />} />
+        <Route path="/privacy" element={<Suspense fallback={<p role="status">{t.privacy}…</p>}><SiteInfo privacy /></Suspense>} />
+        <Route path="/terms" element={<Suspense fallback={<p role="status">{t.terms}…</p>}><SiteInfo /></Suspense>} />
         <Route path="/map" element={<TravelMap expanded />} />
         <Route path="/attractions" element={<Attractions memory={exploreMemory} />} />
         <Route path="/attractions/:id" element={<AttractionDetail />} />
@@ -126,7 +128,7 @@ function App() {
         <Route path="/favorites" element={<Favorites />} />
         <Route path="/metro" element={<Metro />} />
         <Route path="/planner" element={<Planner />} />
-        <Route path="*" element={<Empty>找不到這個頁面。</Empty>} />
+        <Route path="*" element={<Empty>{t.notFound}</Empty>} />
       </Routes>
       {passport && <PassportPage />}
     </main>

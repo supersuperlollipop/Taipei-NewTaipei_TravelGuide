@@ -1,0 +1,86 @@
+/* 延用護照的書皮、紙張與縫線，長標題與說明讓出關閉按鈕的位置。 */
+.register-book :is(h2,p,button), .site-info, .member-sheet {
+  overflow-wrap: anywhere;
+}
+.register-book:not(:lang(zh)) :is(h1,h2) { letter-spacing: 0; white-space: normal; text-wrap: balance }
+.register-book:not(:lang(zh)) h1 { width: max-content; font-size: 3.54cqw; line-height: 1.65; max-width: 80% }
+.register-book:not(:lang(zh)) h1 img { flex: none }
+.register-welcome:not(:lang(zh)) h2 { font-size: 3.1cqw }
+.register-welcome:not(:lang(zh)) p { max-width: 90%; text-wrap: balance }
+.register-welcome:not(:lang(zh)) img { width: 94%; margin-block: -1cqw 0 }
+.register-links { display: flex; flex-wrap: wrap; gap: 0 1.15em; justify-content: center }
+.register-welcome .register-links a { text-decoration-thickness: 1px }
+.register-form { grid-template-columns: minmax(0,1fr); text-wrap: balance }
+.register-form form { grid-template-columns: minmax(0,1fr) }
+.register-form .google-entry { height: auto; min-height: max(42px,5.65cqw); padding-block: .15em }
+.register-form .google-entry svg { flex: none }
+.register-form .register-hint { text-align: left; margin-top: -.38em; padding-left: .6em; font-size: max(13px,.8em); color: #844527 }
+.register-form:not(:lang(zh)) .register-tabs { font-size: 1.28em }
+.register-form:not(:lang(zh)) :is(h2,.register-submit) { font-size: 1.21em }
+.register-form:not(:lang(zh)) .google-entry { font-size: 1em }
+.register-form:lang(my) .register-tabs { font-size: 1.06em }
+.register-form:lang(my) .register-field { min-height: 2.8em }
+.register-form:lang(my) .google-entry { font-size: .94em }
+.register-form :is(.register-note,.member-email) { min-width: 0 }
+.register-form[data-mode="account"] .register-submit { justify-self: center }
+.register-form button, .member-row { text-wrap: balance }
+.register-form :is(.register-link,.forgot-link) { max-width: 100% }
+.member-person .portrait, .member-row :is(img,svg), .member-row::after { flex: none }
+.member-person strong { max-width: 100% }
+.member-person:lang(my) strong { line-height: 1.9 }
+.member-panel h2 { font-size: 1.3em; text-wrap: balance }
+.member-panel fieldset { min-width: 0 }
+.member-sheet .languages { position: relative; margin-left: 0; flex: none; z-index: 5 }
+.member-sheet .language-trigger { padding: 2px; width: 40px; min-height: 40px; box-shadow: inset 0 0 0 1px #eab37b }
+.member-sheet .language-trigger img { width: 34px }
+.member-sheet .language-pop { top: calc(100% + 6px); right: 0; width: min(218px,72vw) }
+.member-sheet .language-sheet { max-height: min(56dvh,342px); font-size: 16px; padding: 9px }
+.member-sheet .language-sheet button { padding-block: .15em }
+.member-sheet .language-trigger span, .member-sheet .language-trigger::after, .member-sheet .language-bear { display: none }
+.member-panel .languages { position: absolute; top: 14px; left: 14px }
+.member-panel .language-pop { left: 0; right: auto }
+.member-panel .member-sheet { position: relative }
+.member-sheet .member-row { line-height: 1.45; text-wrap: pretty }
+.member-sheet:lang(my) .member-row { line-height: 1.88 }
+.site-info :is(h1,h2) { text-wrap: balance }
+.site-info:not(:lang(zh)) p { line-height: 1.8 }
+.site-info:lang(th) p { font-family: system-ui, 'Noto Sans Thai', sans-serif }
+.site-info:lang(my) p { font-family: system-ui, 'Noto Sans Myanmar', sans-serif; line-height: 2.15 }
+.site-info > div { gap: .9em 1.35em; align-items: center }
+@media (max-width: 780px) {
+  .register-book:not(:lang(zh)) h1 { font-size: 5.75cqw; max-width: 73%; line-height: 1.55 }
+  .register-book:lang(en) h1 { font-size: 4.88cqw }
+  .register-book:lang(th) h1 { font-size: 4.94cqw }
+  .register-book:is(:lang(th),:lang(my)) h1 { max-width: 69% }
+  .register-book:lang(my) h1 { font-size: 4.8cqw; line-height: 1.95 }
+  .register-welcome:not(:lang(zh)) {
+    display: grid; grid-template-columns: 30cqw minmax(0,1fr); padding: 8cqw 2.5cqw 1cqw;
+    align-content: center; justify-items: center;
+  }
+  .register-book:lang(my) .register-welcome { padding-top: 14cqw }
+  .register-welcome:not(:lang(zh)) h2 { font-size: max(14px,4.3cqw); grid-column: 2 }
+  .register-welcome:not(:lang(zh)) .register-links { grid-column: 1/-1; margin-top: .55em }
+  .register-welcome:not(:lang(zh)) p { max-width: 100%; font-size: max(13px,3.3cqw) }
+  .register-welcome:not(:lang(zh)) img { position: static; grid-area: 1/1/3/2; width: 100%; align-self: center }
+  .register-links { column-gap: .85em }
+  .register-welcome .register-links a { padding-block: 3px }
+  .register-form .google-entry { min-height: max(44px,12cqw) }
+  .register-form .register-hint { margin-block: -1.8cqw -1cqw }
+  .register-form .register-field { padding-inline: .68em; gap: .48em }
+  .register-form:lang(my) .register-field input { font-size: 16px }
+  .register-form:not(:lang(zh)) .register-tabs { font-size: 1.17em }
+  .register-form:lang(my) .register-tabs { font-size: 1em }
+  .register-form:lang(my) .register-submit { font-size: 1.08em }
+  .member-pop .member-sheet { font-size: 16px }
+  .member-panel .member-sheet { padding: 1.25em .85em .9em }
+  .member-panel fieldset label { margin-inline: 9px }
+  .site-info { margin-block: 22px }
+  .site-info > div { flex-direction: column; align-items: start }
+}
+@media (max-width: 420px) {
+  .register-book:not(:lang(zh)) .register-panel { padding-inline: 4.5cqw }
+  .register-form:lang(my) .register-field { gap: .28em; padding-inline: .48em }
+  .member-pop .member-sheet { padding-inline: .52em }
+  .member-pop .member-person { gap: .5em }
+  .member-person .portrait { width: 3.1em }
+}
