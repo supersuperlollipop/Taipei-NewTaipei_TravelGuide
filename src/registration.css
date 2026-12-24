@@ -29,7 +29,7 @@
   .masthead:has(.scene-switch) .member-entry span { display: none }
   .masthead:has(.scene-switch) .logo-bear { width: min(12vw,75px) }
   .masthead:has(.scene-switch) { padding-inline: 1.5vw; gap: 0 }
-  .masthead:has(.scene-switch) .brand { font-size: min(5vw,24px) }
+  .masthead:has(.scene-switch) .brand { font-size: min(5vw,24px); margin-inline-end: 8px }
   .masthead .scene-switch button:not(.scene-auto) { width: clamp(28px, 8vw, 38px) }
   .masthead .scene-switch { margin-right: 1vw }
 }
