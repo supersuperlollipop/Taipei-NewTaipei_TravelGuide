@@ -107,6 +107,8 @@ function MenuSpread({ menu, start, size, first, old = false }) {
 export function StreetMenu({ menu }) {
   const dialog = useRef(null)
   const swipe = useRef(null)
+  const queuedPage = useRef(null)
+  const reversing = useRef(false)
   const navigate = useNavigate()
   const { state } = useLocation()
   const { toast } = useTravel()
@@ -116,33 +118,74 @@ export function StreetMenu({ menu }) {
   const size = useMedia('(max-width: 660px)') ? 1 : 2
   const { page, pages, start } = menuPosition(menu.shops.length, params.get('item'), size)
   const [motion, setMotion] = useState(() => reduced ? null : { kind: 'opening' })
-  const duration = reduced ? 0 : motion?.kind === 'opening' ? 860 : motion?.kind === 'closing' ? 620 : 580
+  const duration = reduced ? 0 : motion?.kind === 'opening' ? 820 : motion?.kind === 'closing' ? 540 : 580
 
   useLayoutEffect(() => {
     const node = dialog.current
+    // 固定街景寬度，讓全螢幕的遮罩仍能蓋住原本的捲軸位置。
+    const gap = innerWidth - document.documentElement.getBoundingClientRect().width
+    document.body.style.setProperty('--street-scroll-gap', gap + 'px')
     node.showModal()
+    // 以招牌和菜單的實際位置計算起點，捲過美食街或直接開啟網址時也能置中。
+    const sign = document.querySelector('.storefronts .entering span')?.getBoundingClientRect()
+    if (sign?.width && sign.bottom > 0 && sign.top < innerHeight) {
+      const stage = node.querySelector('.menu-stage').getBoundingClientRect()
+      node.style.setProperty('--shop-x', sign.left + sign.width / 2 - stage.left - stage.width / 2 + 'px')
+      node.style.setProperty('--shop-y', sign.top + sign.height / 2 - stage.top - stage.height / 2 + 'px')
+    }
     node.querySelector('h2').focus({ preventScroll: true })
-    return () => node.close()
+    return () => {
+      node.close()
+      document.body.style.removeProperty('--street-scroll-gap')
+    }
   }, [])
-  useEffect(() => {
-    if (!motion) return
-    const timer = setTimeout(() => {
-      if (motion.kind === 'closing') {
+  useLayoutEffect(() => {
+    if (!motion) {
+      if (queuedPage.current !== null) {
+        const to = queuedPage.current
+        queuedPage.current = null
+        turn(to)
+      }
+      return
+    }
+    if (motion.kind === 'turning') {
+      const timer = setTimeout(() => setMotion(null), duration)
+      return () => clearTimeout(timer)
+    }
+    // 跟隨實際動畫結束，避免慢裝置首幀較晚時被計時器提前切掉封面。
+    let active = true
+    const animations = dialog.current.querySelector('.menu-motion').getAnimations()
+    Promise.allSettled(animations.map(a => a.finished)).then(() => {
+      if (!active) return
+      if (motion.kind === 'closing' || reversing.current) {
         if (state?.fromStreet) navigate(-1)
         else navigate('/food', { replace: true })
       } else setMotion(null)
-    }, duration)
-    return () => clearTimeout(timer)
+    })
+    return () => { active = false }
   }, [motion, duration, navigate, state])
 
   function turn(to) {
-    if (motion?.kind === 'closing' || to === page) return
+    if (motion?.kind === 'closing' || reversing.current || to === page) return
+    if (motion?.kind === 'opening') {
+      queuedPage.current = to
+      return
+    }
     const next = (to + pages) % pages
     setMotion(reduced ? null : { kind: 'turning', direction: to > page ? 'next' : 'prev', start })
     setParams({ menu: menu.id, item: String(next * size + 1) }, { replace: true, state })
   }
   function close() {
-    if (motion?.kind !== 'closing') setMotion({ kind: 'closing' })
+    if (motion?.kind === 'closing' || reversing.current) return
+    queuedPage.current = null
+    if (motion?.kind === 'opening') {
+      reversing.current = true
+      for (const animation of dialog.current.getAnimations({ subtree: true })) {
+        if (animation.playState === 'running' && animation.effect.getTiming().iterations !== Infinity) animation.reverse()
+      }
+      return
+    }
+    setMotion({ kind: 'closing' })
   }
   function keys(event) {
     if (event.target.tagName === 'SELECT' || event.metaKey || event.altKey || event.ctrlKey) return
@@ -166,8 +209,8 @@ export function StreetMenu({ menu }) {
     data-menu={menu.id} data-phase={motion?.kind} data-direction={motion?.direction}
     style={{ '--menu-time': duration + 'ms' }}
     onCancel={event => { event.preventDefault(); close() }} onKeyDown={keys}
-    onClick={event => { if (event.target === dialog.current) close() }}>
-    <div className="menu-stage">
+    onClick={event => { if (!motion && event.target === dialog.current) close() }}>
+    <div className="menu-stage"><div className="menu-motion">
       <div className="menu-case">
         <div className="menu-deck" inert={!!motion && !reduced} onPointerDown={e => {
           swipe.current = { id: e.pointerId, x: e.clientX, y: e.clientY }
@@ -200,6 +243,6 @@ export function StreetMenu({ menu }) {
       </div>
       <Link className="menu-list" to={'?view=' + menu.id}>查看全部 {menu.shops.length} 家 ›</Link>
       {toast && toast !== initialToast.current && <div className="menu-toast" role="status">{toast.message}</div>}
-    </div>
+    </div></div>
   </dialog>
 }

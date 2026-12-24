@@ -1,6 +1,7 @@
-import React from 'react'
+import React, { useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { streetShops } from './food-explore'
+import { streetMenus } from './street-menu'
+import { art } from './ui'
 import './street-shops.css'
 
 function Steamer() {
@@ -75,10 +76,24 @@ function GiftBox() {
 const actions = { famous: Steamer, local: Market, sweet: TeaHouse, gift: GiftBox }
 
 export function StreetShops({ entering, suggested, onEnter }) {
+  const warmed = useRef(new Set())
+  function prepare(shops) {
+    if (navigator.connection?.saveData) return
+    const count = matchMedia('(max-width: 660px)').matches ? 1 : 2
+    for (const { artSheet } of shops.slice(0, count)) {
+      if (warmed.current.has(artSheet)) continue
+      warmed.current.add(artSheet)
+      const image = new Image()
+      image.decoding = 'async'
+      image.src = art(artSheet)
+      image.decode().catch(() => warmed.current.delete(artSheet))
+    }
+  }
   return <div className="storefronts">
-    {streetShops.map(([id, label]) => {
+    {streetMenus.map(({ id, title: label, shops }) => {
       const Act = actions[id]
-      return <Link key={id} to={'?menu=' + id} state={{ fromStreet: true }} aria-haspopup="dialog" onClick={event => onEnter(event, id)}
+      return <Link key={id} to={'?menu=' + id} state={{ fromStreet: true }} aria-haspopup="dialog" onClick={onEnter}
+        onPointerEnter={() => prepare(shops)} onFocus={() => prepare(shops)} onPointerDown={() => prepare(shops)}
         className={entering === id ? 'entering' : suggested === id ? 'suggested' : ''}>
         <div className="shop-act" aria-hidden="true"><Act /></div>
         <span>{label}<b aria-hidden="true"> →</b></span>

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { foodById, foods, mustDishes } from './food'
 import { drawFood, findFood, streetScenes, streetShops } from './food-explore'
 import { art, Picture, useTravel } from './ui'
@@ -127,7 +127,7 @@ function StreetArt({ layers }) {
 
 function StreetScene() {
   const { checkins } = useTravel()
-  const [, setParams] = useSearchParams()
+  const [params, setParams] = useSearchParams()
   const [initial] = useState(savedScene)
   const scene = useSceneBlend(initial, preloadStreet)
   const { current } = scene
@@ -135,17 +135,15 @@ function StreetScene() {
   const [action, setAction] = useState(null)
   const [friend, setFriend] = useState(null)
   const nextShop = useRef(0)
-  const navigate = useNavigate()
-  const entering = action?.shop
+  const entering = params.get('menu')
 
-  // 抽扭蛋與進店共用一個待執行動作，離開頁面或按 Esc 就取消。
+  // 只有扭蛋需要等搖動結束。進店直接跟隨連結，街景和菜單同時開始過渡。
   useEffect(() => {
     if (!action && !friend) return
     const timer = setTimeout(() => {
       if (action) {
         setAction(null)
-        if (action.shop) navigate('?menu=' + action.shop, { state: { fromStreet: true } })
-        else action.draw()
+        action.draw()
       }
       setFriend(null)
     }, action ? 640 : 4200)
@@ -160,16 +158,12 @@ function StreetScene() {
       clearTimeout(timer)
       window.removeEventListener('keydown', cancel)
     }
-  }, [action, friend, navigate])
+  }, [action, friend])
 
-  function enter(event, id) {
+  function enter(event) {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-    if (!action && matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    event.preventDefault()
-    if (!action) {
-      setFriend(null)
-      setAction({ shop: id })
-    }
+    if (action) event.preventDefault()
+    else setFriend(null)
   }
   function spin(draw) {
     if (action) return

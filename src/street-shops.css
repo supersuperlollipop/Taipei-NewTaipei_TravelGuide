@@ -97,23 +97,17 @@
 .street-scene[data-enter=local] { --shop-center: 38% }
 .street-scene[data-enter=sweet] { --shop-center: 64% }
 .street-scene[data-enter=gift] { --shop-center: 88% }
-.street-scene[data-enter] :is(.street-art, .storefronts) {
-  transform-origin: var(--shop-center) 54%;
-  animation: shop-approach .64s cubic-bezier(.5,.03,.32,1) both;
-}
-@keyframes shop-approach {
-  0%, 20% { transform: none }
-  100% { transform: scale(1.28) }
-}
-.street-scene[data-enter] .street-art::after {
-  content: ''; position: absolute; inset: 0;
-  background: #fff2ce4d;
-  backdrop-filter: blur(.32cqw);
-  mask-image: radial-gradient(circle at var(--shop-center) 52%, transparent 12%, black 30%);
-  animation: street-appear .38s .24s both;
-}
-.street-scene[data-enter] .storefronts a:not(.entering) {
-  opacity: .25; filter: blur(.19cqw); transition: opacity .38s .24s, filter .38s .24s;
+@media (prefers-reduced-motion: no-preference) {
+  .street-scene :is(.street-art, .storefronts) {
+    transition: transform .5s cubic-bezier(.24,.64,.3,1);
+  }
+  /* 菜單攤開後保持鏡頭位置，合上時才拉回。背景只由對話框模糊一次。 */
+  .food-street:has(+ .street-menu[open]:not([data-phase=closing])) .street-scene[data-enter] :is(.street-art,.storefronts) {
+    transform: translateX(calc((50% - var(--shop-center)) * .075)) scale(1.075);
+  }
+  .street-scene[data-enter] :is(.street-art i, .shop-act *, .storefronts span) {
+    animation-play-state: paused;
+  }
 }
 @media (max-width: 740px) {
   .bun-pop { width: 29%; left: 39%; top: 12% }
