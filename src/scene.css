@@ -77,30 +77,81 @@
   .masthead .scene-switch { margin-right: 0 }
   .map-toolbar { padding-inline: 2vw; font-size: 14px }
 }
-.manman { position: absolute; pointer-events: none; filter: drop-shadow(0 3px 2px #46231d40) }
+/* 只疊印新圖。下方舊圖維持實色，不讓背景或晴天畫面透出。 */
+.map-stage, .street-scene { --blend-time: 1.36s; --blend-ease: cubic-bezier(.38,0,.27,1) }
+[data-blend=wait] { opacity: 0; pointer-events: none }
+.scene-layer[data-blend=wait], .scene-layer[data-blend=in] { will-change: opacity }
+.scene-layer[data-blend=in] { animation: blend-scene var(--blend-time) var(--blend-ease) both }
+@keyframes blend-scene { from { opacity: 0 } to { opacity: 1 } }
+@media (prefers-reduced-motion: no-preference) {
+  body:has(.map-stage[aria-busy=true]) :is(.masthead,.map-toolbar) .scene-switch button[aria-pressed=true] {
+    animation: scene-wait .65s .22s alternate infinite;
+  }
+}
+@keyframes scene-wait { to { box-shadow: 0 0 0 3px #ffb65b, inset 0 0 12px #ffbc85 } }
+.map-retry {
+  position: absolute; z-index: 5; left: 50%; translate: -50%; top: 15%;
+  border-radius: 2em; padding: .5em 1em; white-space: nowrap; box-shadow: var(--shadow)
+}
+
+.manman { position: absolute; aspect-ratio: 390 / 501; pointer-events: none; filter: drop-shadow(0 3px 2px #46231d40) }
 @media (min-width: 901px) and (min-aspect-ratio: 10/11) {
   .manman { right: 10%; bottom: 4%; width: min(10vw,18cqh) }
   .boat-b { left: 74%; top: 77% }
 }
 .manman img:first-child { position: absolute; width: 145%; max-width: none; bottom: -16%; left: -23% }
-.manman img:last-child { position: relative; animation: greet .45s ease-out; width: 100% }
-@keyframes greet { from { transform: translateY(8%) rotate(-6deg); opacity: .35 } }
-.scene-base { animation: dusk .5s ease-out }
-@keyframes dusk { from { opacity: 0 } }
-[data-scene=night] { --water: #283465; --light: brightness(.72) saturate(.93) hue-rotate(-12deg) drop-shadow(0 1px 5px #ffc67291) }
-[data-scene=sunset] { --water: #f6ac98; --light: sepia(.24) saturate(1.26) hue-rotate(-14deg) drop-shadow(0 -3px 4px #ffda80) }
-[data-scene=rain] { --water: #8fabbe; --light: brightness(.89) saturate(.8) }
-.landmark .building { filter: var(--light, none) }
-.map-stage .landmark[aria-pressed=true] .building { filter: var(--light, brightness(1)) drop-shadow(0 0 6px #ffe058) }
-[data-scene=night] .decor, [data-scene=rain] .decor { filter: brightness(.82) }
-:is([data-scene=night],[data-scene=rain]) :is(.butterfly,.gull,.petals) { display: none }
-[data-scene=rain] .lantern { display: none }
-.map-stage[data-wet-night=true] { --water: #283465; --light: brightness(.73) saturate(.8) drop-shadow(0 1px 4px #ffc67288) }
-[data-scene=night] .manman::after {
-  content: ''; position: absolute; inset: 28% 56% 22% -27%;
-  background: radial-gradient(circle,#ffef91b0,transparent 65%); animation: shimmer 2s linear alternate infinite;
+.manman-pose { position: absolute; width: 100%; bottom: 0 }
+.manman-pose[data-blend=in] { animation: blend-greet var(--blend-time) both }
+.manman-pose[data-blend=out] { animation: blend-bow var(--blend-time) both }
+@keyframes blend-bow {
+  0%, 20% { opacity: 1; transform: none }
+  44%, 100% { opacity: 0; transform: translateY(5%) rotate(3deg) }
 }
-.rainfall, .fireflies { position: absolute; inset: 0; pointer-events: none }
+@keyframes blend-greet {
+  0%, 30% { opacity: 0; transform: translateY(5%) rotate(-3deg) }
+  59% { opacity: 1; transform: translateY(-1.5%) }
+  83%, 100% { opacity: 1; transform: none }
+}
+
+/* 各場景用相同順序的濾鏡，讓同一棟建築可在兩種光線之間補色。 */
+.map-stage { --light: brightness(1) sepia(0) saturate(1) hue-rotate(0deg) drop-shadow(0 0 0 transparent) }
+[data-scene=night] { --water: #283465; --light: brightness(.72) sepia(0) saturate(.93) hue-rotate(-12deg) drop-shadow(0 1px 5px #ffc67291) }
+[data-scene=sunset] { --water: #f6ac98; --light: brightness(1) sepia(.24) saturate(1.26) hue-rotate(-14deg) drop-shadow(0 -3px 4px #ffda80) }
+[data-scene=rain] { --water: #8fabbe; --light: brightness(.89) sepia(0) saturate(.8) hue-rotate(0deg) drop-shadow(0 0 0 transparent) }
+.map-stage[data-wet-night=true] { --water: #283465; --light: brightness(.73) sepia(0) saturate(.8) hue-rotate(0deg) drop-shadow(0 1px 4px #ffc67288) }
+.landmark .building { filter: var(--light); transition: transform .25s, filter 1.16s var(--blend-ease) .1s }
+.map-stage .landmark[aria-pressed=true] .building { filter: var(--light) drop-shadow(0 0 6px #ffe058) }
+[data-scene=night] .landmark:nth-of-type(3n+1) .building { transition-delay: 0s, .17s }
+[data-scene=night] .landmark:nth-of-type(3n+2) .building { transition-delay: 0s, .27s }
+.decor img { transition: filter 1.15s ease, opacity .78s ease, translate 1.32s var(--blend-ease) }
+[data-scene=rain] .cloud.north { translate: -19% 8% }
+[data-scene=rain] .cloud.west { translate: 14% -9% }
+[data-scene=rain] .cloud.east { translate: -9% -13% }
+:is([data-scene=night],[data-scene=rain]) .decor img:not(.lantern) { filter: brightness(.82) }
+:is([data-scene=night],[data-scene=rain]) :is(.butterfly,.gull,.petals) { opacity: 0 }
+[data-scene=rain] .lantern { filter: drop-shadow(0 0 6px #ffc343) opacity(0) }
+.manman::after {
+  content: ''; position: absolute; inset: 28% 56% 22% -27%; opacity: 0;
+  background: radial-gradient(circle,#ffef91b0,transparent 65%); transition: opacity .35s;
+}
+[data-scene=night] .manman::after { opacity: 1; transition: opacity .65s .5s }
+
+.map-weather, .fireflies { position: absolute; inset: 0; pointer-events: none; overflow: hidden }
+/* 薄薄一層天光先浮現，待新場景穩定時退去，不改變原稿配色。 */
+[data-sky=sun] { --horizon: #fff6c14d }
+[data-sky=sunset] { --horizon: #ffb56f66 }
+[data-sky=night], [data-sky=wetNight] { --horizon: #48447655 }
+[data-sky=rain] { --horizon: #748ba260 }
+.map-weather[data-blend=in]::before, .street-frame[data-blend=in]::after {
+  content: ''; position: absolute; inset: 0 0 36%;
+  background: radial-gradient(ellipse at 55% 0%,var(--horizon),transparent 72%);
+  animation: blend-horizon var(--blend-time) ease-in-out both;
+}
+@keyframes blend-horizon { 0%,100% { opacity: 0 } 48% { opacity: 1 } }
+.map-weather[data-blend=out] { animation: blend-clear var(--blend-time) both }
+.map-weather[data-blend=in] { animation: blend-weather var(--blend-time) both }
+@keyframes blend-clear { 0% { opacity: 1 } 57%,100% { opacity: 0 } }
+@keyframes blend-weather { 0%,28% { opacity: 0 } 100% { opacity: 1 } }
 .fireflies {
   background-image: radial-gradient(ellipse at 17% 26%,#ffef96 1px,#ffcc4a77 2px,transparent 6px),
     radial-gradient(ellipse at 72% 68%,white 1px,#ffca4d88 2px,transparent 5px);
@@ -108,13 +159,15 @@
   animation: firefly 3.7s ease-in-out infinite alternate;
 }
 @keyframes firefly { from { opacity: .21 } to { transform: translate(-14px, -17px) } }
+/* 移動整塊雨幕，循環剛好一個圖樣高度，避免每幀重畫整張背景。 */
 .rainfall {
-  background: url('./rain.svg') repeat; opacity: .55;
+  position: absolute; inset: -192px -18vh 0; background: url('./rain.svg') repeat; opacity: .55;
   animation: showers .68s linear infinite;
 }
-@keyframes showers { to { background-position: -48px 192px } }
+@keyframes showers {
+  from { transform: skewX(-14deg) }
+  to { transform: skewX(-14deg) translateY(192px) }
+}
 @media (max-width: 900px), (max-aspect-ratio: 10/11) {
-  .map-stage[data-scene]:not([data-scene=sun]) { background-image: none; background-color: var(--water) }
-  .map-stage[data-scene]:not([data-scene=sun])::before { background: linear-gradient(145deg,#ffffff21,transparent) }
   .manman { right: 3%; top: calc(var(--bar) + var(--scene) - 3px); translate: 0 -100%; width: min(15vw,98px); bottom: auto }
 }

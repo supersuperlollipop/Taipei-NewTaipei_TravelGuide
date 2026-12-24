@@ -1,10 +1,10 @@
-import React, { useEffect, useReducer, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { foodById, foods, mustDishes } from './food'
 import { drawFood, findFood, streetScenes, streetShops } from './food-explore'
 import { art, Picture, useTravel } from './ui'
 import { SceneSwitch } from './Scene'
-import { initialStreet, streetTransition } from './street-transition'
+import { useSceneBlend } from './useSceneBlend'
 import './food-street.css'
 import './street-light.css'
 import { StreetShops } from './StreetShops'
@@ -96,26 +96,22 @@ function StreetWeather({ mode }) {
   </>
 }
 
-function StreetArt({ scene, dispatch }) {
-  const { frames, pending } = scene
-  const mode = frames.at(-1)?.mode
-  const layers = pending ? [...frames, pending] : frames
-  return <div className="street-art" data-light={mode} aria-hidden="true">
-    {layers.map(frame => {
-      const { key, mode } = frame
+const mobileStreet = '(max-width: 740px)'
+function preloadStreet() {
+  const index = matchMedia(mobileStreet).matches ? 1 : 0
+  return Object.values(streetScenes).map(names => art('street/' + names[index]))
+}
+
+function StreetArt({ layers }) {
+  return <div className="street-art" aria-hidden="true">
+    {layers.map(({ key, mode, phase }) => {
       const [wide, square] = streetScenes[mode]
-      const visible = frame !== pending
-      return <div key={key} className="street-frame" data-sky={mode} hidden={!visible}
-        onAnimationEnd={event => {
-          if (event.target === event.currentTarget) dispatch({ type: 'settled', key })
-        }}>
-        <picture className={visible ? 'lit' : ''}>
-          <source media="(max-width: 740px)" srcSet={art('street/' + square)} />
-          <img src={art('street/' + wide)} alt=""
-            onLoad={() => dispatch({ type: 'loaded', key, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches })}
-            onError={() => dispatch({ type: 'failed', key })} />
+      return <div key={key} className="street-frame scene-layer" data-sky={mode} data-blend={phase}>
+        <picture>
+          <source media={mobileStreet} srcSet={art('street/' + square)} />
+          <img src={art('street/' + wide)} alt="" decoding="async" fetchPriority="high" />
         </picture>
-        {visible && <>
+        {phase !== 'wait' && <>
           <div className="cat-paving" style={{
             '--wide-street': 'url(' + art('street/' + wide) + ')',
             '--square-street': 'url(' + art('street/' + square) + ')',
@@ -132,8 +128,9 @@ function StreetArt({ scene, dispatch }) {
 function StreetScene() {
   const { checkins } = useTravel()
   const [, setParams] = useSearchParams()
-  const [scene, dispatch] = useReducer(streetTransition, null, () => initialStreet(savedScene()))
-  const current = scene.frames.at(-1)
+  const [initial] = useState(savedScene)
+  const scene = useSceneBlend(initial, preloadStreet)
+  const { current } = scene
   const mode = scene.pending?.mode ?? current?.mode
   const [action, setAction] = useState(null)
   const [friend, setFriend] = useState(null)
@@ -189,17 +186,11 @@ function StreetScene() {
   useEffect(() => {
     if (!current) return
     try { localStorage.setItem(sceneKey, current.mode) } catch { /* 本頁仍能切換 */ }
-    const media = matchMedia('(prefers-reduced-motion: reduce)')
-    function stopMotion() {
-      if (media.matches) dispatch({ type: 'settled', key: current.key })
-    }
-    media.addEventListener('change', stopMotion)
-    return () => media.removeEventListener('change', stopMotion)
   }, [current])
 
   function select(mode) {
     setFriend(null)
-    dispatch({ type: 'select', mode })
+    scene.select(mode)
   }
   function search(event) {
     event.preventDefault()
@@ -207,8 +198,8 @@ function StreetScene() {
     setParams(q ? { view: 'all', q } : { view: 'all' })
   }
   return <div className="street-window">
-    <header className="street-scene" data-enter={entering} data-light={current?.mode} aria-busy={!!scene.pending}>
-      <StreetArt scene={scene} dispatch={dispatch} />
+    <header ref={scene.root} className="street-scene" data-enter={entering} data-light={current?.mode} aria-busy={!!scene.pending}>
+      <StreetArt layers={scene.layers} />
       {scene.failed && <span role="status" className="street-error">街景載入失敗，請重新選擇場景</span>}
       <h1>童話美食街</h1>
       <form role="search" onSubmit={search} className="street-search paper">

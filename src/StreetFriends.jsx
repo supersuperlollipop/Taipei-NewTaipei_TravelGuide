@@ -43,7 +43,9 @@ function ChefProp({ mode }) {
 export function StreetChef({ mode, greeting, onGreet, onDraw, spinning }) {
   return <div className="street-draw" data-spin={spinning || undefined}>
     <div className="street-chef" aria-hidden="true">
-      <ChefProp mode={mode} />
+      <ChefProp mode="sun" />
+      <ChefProp mode="night" />
+      <ChefProp mode="rain" />
       <Picture name="street/chef" />
       <i className="chef-blush" /><i className="draw-knob" />
       <i className="draw-capsule" />

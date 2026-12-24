@@ -20,7 +20,7 @@
 .decor, .base { pointer-events: none }
 .decor img { position: absolute }
 /* 晴天海平線沿用底圖的山稜，淡入水面並跟著鏡頭移動。 */
-[data-scene=sun] .decor::before {
+.decor::before {
   content: '';
   position: absolute;
   inset: 3% 0 auto auto;
@@ -31,9 +31,11 @@
   transform: scaleX(-1);
   mask-image: linear-gradient(75deg, black 50%, transparent 93%), linear-gradient(transparent, black 18% 74%, transparent 83%);
   mask-composite: intersect;
-  opacity: .78;
+  opacity: 0;
+  transition: opacity 1.1s ease-in-out;
   filter: blur(.65px);
 }
+[data-scene=sun] .decor::before { opacity: .78 }
 .cloud { animation: drift 14s ease-in-out infinite alternate; width: 26% }
 .cloud.west { left: -14%; top: 54% }
 .cloud.east { right: -8%; top: 72% }
@@ -271,9 +273,15 @@
     --scene: min(81vw, 68svh);
     height: calc(var(--bar) + var(--scene) + var(--post) + var(--controls));
     min-height: 0; max-height: none;
-    background: url('/art/map-base.webp') center top / 100% 100%;
+    background: var(--water, #bceaff);
+    transition: background-color 1.3s ease-in-out;
   }
-  .map-stage::before { content: ''; position: absolute; inset: 0; backdrop-filter: blur(15px); background: #b5e7ffdc }
+  .map-stage::before {
+    content: ''; position: absolute; inset: -16px;
+    background: linear-gradient(#b5e7ffdc,#b5e7ffdc),url('/art/map-base.webp') center / cover;
+    filter: blur(15px); opacity: 0; transition: opacity 1.1s ease-in-out;
+  }
+  .map-stage[data-scene=sun]::before { opacity: 1 }
   .map-stage:has(.preview) { --post: 149px }
   .map-stage.expanded {
     --list: 68px;

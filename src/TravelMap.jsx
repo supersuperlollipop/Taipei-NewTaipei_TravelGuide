@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { byId, landmarks, places, searchPlaces } from './travel'
-import { Favorite, Picture, PlacePicture, useTravel } from './ui'
+import { useSceneBlend } from './useSceneBlend'
+import { art, Favorite, Picture, PlacePicture, useTravel } from './ui'
 import { PassportButton, StampButton } from './Passport'
 import { WeatherNote } from './Scene'
 import RandomTrip from './RandomTrip'
@@ -244,8 +245,21 @@ export default function TravelMap({ expanded = false }) {
   </>
 }
 
-function IllustratedMap({ expanded, initialPlace, scene: { mode, wetNight } }) {
-  const background = wetNight ? 'night' : mode
+const mapArt = {
+  sun: ['map-base', 'journey/man-sun'],
+  sunset: ['journey/sunset', 'journey/man-sunset'],
+  night: ['journey/night', 'journey/man-night'],
+  rain: ['journey/rain', 'journey/man-rain'],
+  wetNight: ['journey/night', 'journey/man-rain'],
+}
+const preloadMap = () => Object.values(mapArt).flat().map(art)
+
+function IllustratedMap({ expanded, initialPlace, scene }) {
+  const requested = scene.wetNight ? 'wetNight' : scene.mode
+  const { root, layers, current, pending, select, failed } = useSceneBlend(requested, preloadMap)
+  useEffect(() => { select(requested) }, [requested, select])
+  const wetNight = current?.mode === 'wetNight'
+  const mode = wetNight ? 'rain' : current?.mode
   const [selected, setSelected] = useState(initialPlace)
   const viewport = useRef(null)
   const { size, camera, focus, zoom, dragging, handlers } = useCamera(viewport, expanded, initialPlace)
@@ -273,9 +287,10 @@ function IllustratedMap({ expanded, initialPlace, scene: { mode, wetNight } }) {
     choose(place)
   }
 
-  return <section className={'map-stage' + (expanded ? ' expanded' : '')} data-scene={mode} data-wet-night={wetNight} aria-label="雙北手繪景點地圖"
+  return <section ref={root} aria-busy={!!pending} className={'map-stage' + (expanded ? ' expanded' : '')} data-scene={mode} data-wet-night={wetNight} aria-label="雙北手繪景點地圖"
     onKeyDown={e => { if (e.key === 'Escape') setSelected(null) }}>
     <MapSearch onChoose={choose} />
+    {failed && <button className="map-retry paper" onClick={() => select(requested)}>場景載入失敗，點此重試</button>}
     <div className="viewport" ref={viewport} data-zoomed={zoomed} {...handlers}
       onWheel={e => { if (expanded && !e.ctrlKey) setSelected(null) }}
       onClick={() => setSelected(null)}>
@@ -283,8 +298,8 @@ function IllustratedMap({ expanded, initialPlace, scene: { mode, wetNight } }) {
         '--map-scale': camera.scale,
         transform: 'translate(' + camera.x + 'px,' + camera.y + 'px) scale(' + camera.scale + ')',
       }}>
-        <Picture name="map-base" className="base" fetchPriority="high" />
-        {background !== 'sun' && <Picture key={background} name={'journey/' + background} className="base scene-base" fetchPriority="high" />}
+        {layers.map(layer => <Picture key={layer.key} name={mapArt[layer.mode][0]} className="base scene-base scene-layer"
+          data-blend={layer.phase} fetchPriority="high" decoding="async" />)}
         <MapDecor />
         {landmarks.map(place => {
           const [x, y, w] = place.position
@@ -311,12 +326,16 @@ function IllustratedMap({ expanded, initialPlace, scene: { mode, wetNight } }) {
           </button>
         })}
       </div>
-      {mode === 'rain' && <div className="rainfall" aria-hidden="true" />}
-      {mode === 'night' && <div className="fireflies" aria-hidden="true" />}
+      {layers.map(layer => layer.phase !== 'wait' &&
+        <div className="map-weather" key={layer.key} data-sky={layer.mode} data-blend={layer.phase} aria-hidden="true">
+          {layer.mode === 'night' ? <div className="fireflies" /> :
+            (layer.mode === 'rain' || layer.mode === 'wetNight') && <div className="rainfall" />}
+        </div>)}
     </div>
     <div className="manman" aria-hidden="true">
       <Picture name="cloud" />
-      <Picture key={mode} name={'journey/man-' + mode} />
+      {layers.map(layer => <Picture key={layer.key} name={mapArt[layer.mode][1]}
+        data-blend={layer.phase} className="manman-pose" decoding="async" />)}
     </div>
     {previewOpen && <Preview place={selected} anchor={previewAnchor(selected, camera, size)} onClose={() => setSelected(null)} />}
     {expanded && <div className="spot-list" role="group" aria-label="快速選擇景點">

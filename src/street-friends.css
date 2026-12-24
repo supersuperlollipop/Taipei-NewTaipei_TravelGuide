@@ -1,8 +1,9 @@
 /* 底圖已畫有小貓，以同一張圖旁邊的石板補回牠走開後的路面。 */
 .cat-paving {
-  position: absolute; inset: 0;
-  background: var(--wide-street) -5.8cqw 0 / 100% 100% no-repeat;
-  mask-image: radial-gradient(ellipse 4.2% 9.4% at 51.7% 85.5%, black 73%, transparent);
+  /* 只在貓咪附近一小塊地面套遮罩。寬高都是街景的五分之一。 */
+  position: absolute; left: 40%; top: 75%; width: 20%; height: 20%;
+  background: var(--wide-street) -45.8cqw 93.75% / 500% 500% no-repeat;
+  mask-image: radial-gradient(ellipse 21% 47% at 58.5% 52.5%, black 73%, transparent);
 }
 .cat-guide {
   --home: 51.7%;
@@ -10,7 +11,7 @@
   --ground: 9%;
   position: absolute; pointer-events: none;
   width: 5.8%; bottom: var(--ground); left: var(--home); translate: -50%;
-  transition: left .96s ease-in-out, bottom .52s .44s ease-in-out;
+  transition: left .96s ease-in-out, bottom .52s .44s ease-in-out, filter 1.1s ease;
   filter: var(--prop-light) drop-shadow(0 .12cqw .14cqw var(--shade));
 }
 .cat-guide[data-visit=chef], .cat-guide[data-visit=famous] { left: var(--near) }
@@ -18,7 +19,7 @@
 /* 向左走時先繞到扭蛋按鈕上方，回程走出按鈕範圍後再下來。 */
 @media (min-width: 741px) {
   .cat-guide:is([data-visit=chef], [data-visit=famous], [data-visit=local]) {
-    bottom: 17.6%; transition-delay: 0s, 0s;
+    bottom: 17.6%; transition-delay: 0s, 0s, 0s;
   }
 }
 .cat-guide[data-visit=sweet] { left: 62% }
@@ -63,6 +64,10 @@
 .turn-knob { inset: 22% 50% 0 28% }
 .street-chef img { position: relative }
 .street-chef > :is(svg, i, span) { position: absolute }
+.street-chef > :is(.chef-parasol,.chef-lamp,.chef-rays) { opacity: 0; transition: opacity .36s ease-out }
+[data-light=night] .chef-lamp, [data-light=rain] .chef-parasol, :is([data-light=sun],[data-light=sunset]) .chef-rays {
+  opacity: 1; transition: opacity .55s .38s ease-in-out;
+}
 .chef-parasol { width: 64%; left: -18%; top: -9%; rotate: -22deg; filter: drop-shadow(0 2px 1px #8e384672) }
 .chef-lamp {
   width: 14%; left: 52%; top: 27%; z-index: 1;
@@ -70,7 +75,8 @@
   filter: drop-shadow(0 0 .6cqw #ffc847);
 }
 @keyframes chef-lamp { from { rotate: -8deg } to { rotate: 10deg } }
-.chef-rays { top: 4%; left: 49%; font-size: 2.2cqw; color: #ffca34; text-shadow: 0 0 3px #fff; animation: lantern-pulse 1.2s alternate infinite }
+.chef-rays { top: 4%; left: 49%; font-size: 2.2cqw; color: #ffca34; text-shadow: 0 0 3px #fff; animation: chef-twinkle 1.2s alternate infinite }
+@keyframes chef-twinkle { from { scale: .8 } to { scale: 1.2 } }
 .chef-blush { inset: 41% 71% 36% 18%; background: radial-gradient(#ff7664ba, transparent 70%); opacity: 0 }
 .street-draw:has(.greet-chef:is(:hover,:focus-visible), .chef-note:not(:empty)) .chef-blush { opacity: 1 }
 .street-draw:has(.greet-chef:is(:hover,:focus-visible), .chef-note:not(:empty)) .street-chef img {
@@ -115,8 +121,8 @@
 .street-scene[data-enter] .cat-guide { opacity: 0; transition: opacity .2s }
 @media (max-width: 740px) {
   .cat-paving {
-    background-image: var(--square-street); background-position-x: -7.5cqw;
-    mask-image: radial-gradient(ellipse 5.2% 5.2% at 53.8% 76.2%, black 77%, transparent);
+    top: 65%; background-image: var(--square-street); background-position: -47.5cqw 81.25%;
+    mask-image: radial-gradient(ellipse 26% 26% at 69% 56%, black 77%, transparent);
   }
   .cat-guide { --home: 53.8%; --near: 40%; --ground: 20.4%; width: 8.8% }
   .cat-guide[data-visit=local] { left: 46% }

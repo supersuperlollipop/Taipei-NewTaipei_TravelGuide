@@ -1,9 +1,9 @@
-// 轉場底圖一直保持不透明，等最上層的天空與街道都顯現後才移除舊圖。
-export function initialStreet(mode) {
+// 地圖與街景共用。舊圖保持不透明，等新圖完全顯現後才移除。
+export function initialScene(mode) {
   return { frames: [], pending: { mode, key: 0 }, failed: false, serial: 0 }
 }
 
-export function streetTransition(state, action) {
+export function sceneTransition(state, action) {
   const { frames, pending, serial } = state
   const current = frames.at(-1)
   switch (action.type) {
@@ -15,8 +15,11 @@ export function streetTransition(state, action) {
     }
     case 'loaded': {
       if (pending?.key !== action.key) return state
-      const animate = !!current && !action.reduced
-      return { ...state, pending: null, frames: animate ? [...frames, pending] : [pending] }
+      // 快速連點時至多混合兩個畫面，只記住最後一次選擇。
+      if (!action.reduced && frames.length > 1) {
+        return { ...state, pending: { ...pending, ready: true } }
+      }
+      return { ...state, pending: null, frames: current && !action.reduced ? [current, pending] : [pending] }
     }
     case 'failed': {
       if (pending?.key !== action.key) return state
@@ -25,8 +28,12 @@ export function streetTransition(state, action) {
       return { ...state, failed: true, pending: fallback, serial: fallback?.key ?? serial }
     }
     case 'settled': {
-      const index = frames.findIndex(frame => frame.key === action.key)
-      return index > 0 ? { ...state, frames: frames.slice(index) } : state
+      if (frames.length < 2 || current.key !== action.key) return state
+      if (pending?.ready) {
+        const next = { mode: pending.mode, key: pending.key }
+        return { ...state, pending: null, frames: action.reduced ? [next] : [current, next] }
+      }
+      return { ...state, frames: [current] }
     }
     default:
       return state
