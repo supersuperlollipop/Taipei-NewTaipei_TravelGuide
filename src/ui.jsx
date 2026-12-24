@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useRef, useState } from 'r
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { byId } from './travel'
 import { SceneSwitch } from './Scene'
+import MemberMenu from './MemberMenu'
 
 export const art = name => '/art/' + name + '.webp'
 export const TravelContext = createContext(null)
@@ -66,8 +67,9 @@ export function Header() {
   const menuButton = useRef(null)
   const location = useLocation()
   useEffect(() => { setOpen(false) }, [location])
-  return <header className="masthead paper" onKeyDown={e => {
-    if (e.key === 'Escape') {
+  const home = location.pathname === '/'
+  return <header className={'masthead paper' + (home && member.signedIn ? ' member-home' : '')} onKeyDown={e => {
+    if (open && e.key === 'Escape') {
       setOpen(false)
       menuButton.current.focus()
     }
@@ -76,12 +78,13 @@ export function Header() {
       <span className="logo-bear"><Picture name="blossom" /><Picture name="wave" /></span>
       <span>雙北漫遊</span>
     </Link>
-    {location.pathname === '/' && <SceneSwitch scene={scene} />}
-    <Link to="/login" className="member-entry peach" replace={location.pathname === '/login'}
-      state={location.pathname === '/login' ? location.state : { fromSite: true }}
-      aria-label={member.user ? '我的帳戶' : '登入'}>
-      <Picture name="passport/peek" /><span>{member.user ? '帳戶' : '登入'}</span>
-    </Link>
+    {home && <SceneSwitch scene={scene} />}
+    {member.signedIn ? <MemberMenu key={member.user.id} closeNav={() => setOpen(false)} /> :
+      <Link to="/login" className="member-entry peach" replace={location.pathname === '/login'}
+        state={location.pathname === '/login' ? location.state : { fromSite: true }}
+        aria-label={member.user ? '我的帳戶' : '登入'}>
+        <Picture name="passport/peek" /><span>{member.user ? '帳戶' : '登入'}</span>
+      </Link>}
     <button ref={menuButton} className="menu-toggle" aria-controls="navigation"
       aria-label={open ? '關閉選單' : '開啟選單'} aria-expanded={open} onClick={() => setOpen(!open)}>
       {open ? '×' : '☰'}

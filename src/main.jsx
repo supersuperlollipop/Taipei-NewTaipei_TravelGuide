@@ -18,6 +18,7 @@ import { AttractionDetail, Food, FoodDetail, PlaceGrid } from './Guide'
 import { Attractions } from './ExplorePage'
 import { Registration, useMember } from './Registration'
 import './registration.css'
+import './member.css'
 
 const detail = place => '/attractions/' + place.id
 

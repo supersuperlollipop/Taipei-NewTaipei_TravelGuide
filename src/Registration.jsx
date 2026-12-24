@@ -11,6 +11,7 @@ const callback = callbackParams(new URL(window.location.href))
 if (callback) window.history.replaceState(null, '', '/login')
 
 export function useMember() {
+  const navigate = useNavigate()
   const [auth, setAuth] = useState(null)
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(!!config)
@@ -32,6 +33,7 @@ export function useMember() {
         const result = await finishCallback(client, callback)
         setUser(result.user)
         if (result.recovery) setRecoveryId(result.user.id)
+        else navigate('/', { replace: true })
       } else {
         const { data, error } = await client.getSession()
         if (error) throw error
@@ -44,7 +46,8 @@ export function useMember() {
       subscription?.unsubscribe()
     }
   }, [])
-  return { auth, user, loading, error, setError, recoveryId, setRecoveryId }
+  const signedIn = !!user && !loading && recoveryId !== user.id
+  return { auth, user, signedIn, loading, error, setError, recoveryId, setRecoveryId }
 }
 
 function MapBackdrop() {
@@ -86,6 +89,7 @@ const notes = {
 
 function RegistrationForm({ leave }) {
   const { member } = useTravel()
+  const navigate = useNavigate()
   const { auth, user, loading, error, setError, recoveryId, setRecoveryId } = member
   const [page, setPage] = useState('login')
   const [busy, setBusy] = useState(false)
@@ -110,6 +114,7 @@ function RegistrationForm({ leave }) {
     try {
       const result = await submitMember(auth, action, { ...fields, recoveryId }, window.location.origin)
       if (result === 'redirect') return
+      if (result === 'signedIn') return navigate('/', { replace: true })
       if (result === 'changed' || result === 'signedOut') setRecoveryId(null)
       setPage('login')
       setNote(notes[result] || '')

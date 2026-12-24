@@ -255,6 +255,7 @@ const mapArt = {
 const preloadMap = () => Object.values(mapArt).flat().map(art)
 
 function IllustratedMap({ expanded, initialPlace, scene }) {
+  const { member } = useTravel()
   const requested = scene.wetNight ? 'wetNight' : scene.mode
   const { root, layers, current, pending, select, failed } = useSceneBlend(requested, preloadMap)
   useEffect(() => { select(requested) }, [requested, select])
@@ -348,10 +349,11 @@ function IllustratedMap({ expanded, initialPlace, scene }) {
       <span><Picture name="dice" />隨機旅行</span>
     </button>
     {drawing && <RandomTrip expanded={expanded} previous={lastDraw.current} choose={showResult} close={() => setDrawing(false)} />}
-    <div className="map-controls">
+    <div className={'map-controls' + (!expanded && member.signedIn ? ' member-controls' : '')}>
       {zoomed && <button className="reset paper" onClick={() => changeZoom(-maxZoom)}>重設</button>}
       <Link className="map-mode paper" aria-label={modeLabel} title={modeLabel} state={{ mapView }}
         to={(expanded ? '/' : '/map') + (previewOpen ? '?spot=' + selected.id : '')}>
+        {!expanded && member.signedIn && <span><Picture name="map" />{modeLabel}</span>}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d={expanded ? 'M3 8h5V3M16 3v5h5M21 16h-5v5M8 21v-5H3' : 'M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5'} />
         </svg>

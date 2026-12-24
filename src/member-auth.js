@@ -38,6 +38,19 @@ export async function finishCallback(auth, params) {
   return { user: data.session.user, recovery: data.redirectType === 'recovery' }
 }
 
+export const portraits = { 'member-traveller': '貝雷帽旅人', 'passport/peek': '小熊漫漫', pudding: '焦糖布丁' }
+
+export function memberProfile(user) {
+  const meta = user.user_metadata || {}
+  const name = [meta.display_name, meta.full_name, meta.name].find(value =>
+    typeof value === 'string' && value.trim() && !value.includes('@'))
+  return {
+    name: name?.trim() || '旅人',
+    portrait: typeof meta.portrait === 'string' && Object.hasOwn(portraits, meta.portrait)
+      ? meta.portrait : 'member-traveller',
+  }
+}
+
 export async function submitMember(auth, action, fields, origin) {
   const redirectTo = new URL('/auth/callback', origin).href
   const email = fields.email?.trim()
@@ -66,6 +79,15 @@ export async function submitMember(auth, action, fields, origin) {
       check(await auth.updateUser({ password }))
       return 'changed'
     }
+    case 'profile': {
+      const name = fields.name.trim()
+      if (!name || name.length > 24 || name.includes('@') || !Object.hasOwn(portraits, fields.portrait))
+        throw { code: 'invalid_profile' }
+      const { session } = check(await auth.getSession())
+      if (!session || session.user.id !== fields.id) throw { code: 'account_changed' }
+      check(await auth.updateUser({ data: { display_name: name, portrait: fields.portrait } }))
+      return 'saved'
+    }
     case 'logout':
       check(await auth.signOut({ scope: 'local' }))
       return 'signedOut'
@@ -82,6 +104,8 @@ export function formIssue(mode, password, confirmation) {
 
 export function authMessage(error) {
   const messages = {
+    invalid_profile: '請填寫 1 到 24 字的暱稱，請勿使用電子信箱。',
+    account_changed: '登入狀態已變更，請重新確認帳戶。',
     invalid_credentials: '電子信箱或密碼不正確，請再試一次。',
     email_not_confirmed: '請先到電子信箱完成驗證，再回來登入。',
     email_address_invalid: '請確認電子信箱格式。',

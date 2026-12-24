@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  authConfig, authMessage, callbackParams, createAuth, finishCallback, formIssue, submitMember,
+  authConfig, authMessage, callbackParams, createAuth, finishCallback, formIssue, memberProfile, submitMember,
 } from '../src/member-auth.js'
 
 const origin = 'http://127.0.0.1:5181'
@@ -57,6 +57,30 @@ test('電子信箱註冊等候驗證，不假設已登入，回站網址限定�
   assert.equal(requests[0].body.email, user.email)
   assert.ok(requests[0].body.code_challenge)
   assert.equal((await auth.getSession()).data.session, null)
+})
+
+test('會員選單優先顯示暱稱，避免顯示信箱或載入未知頭像', () => {
+  assert.deepEqual(memberProfile(user), { name: '旅人', portrait: 'member-traveller' })
+  const read = user_metadata => memberProfile({ ...user, user_metadata })
+  assert.equal(read({ full_name: ' 小晴 ' }).name, '小晴')
+  assert.deepEqual(read({ display_name: '漫漫', full_name: '小晴', portrait: 'passport/peek' }),
+    { name: '漫漫', portrait: 'passport/peek' })
+  assert.deepEqual(read({ name: user.email, display_name: {}, portrait: '../unknown' }), memberProfile(user))
+})
+
+test('儲存暱稱和頭像只更新目前帳戶的兩個欄位', async () => {
+  const { auth, requests } = await setup()
+  const profile = { id: user.id, name: ' 小晴 ', portrait: 'pudding' }
+  const save = overrides => submitMember(auth, 'profile', { ...profile, ...overrides }, origin)
+  await assert.rejects(save(), { code: 'account_changed' })
+  await submitMember(auth, 'login', fields, origin)
+  await assert.rejects(save({ id: 'another' }), { code: 'account_changed' })
+  for (const invalid of [{ portrait: 'constructor' }, { name: '  ' }, { name: user.email }, { name: '旅'.repeat(25) }])
+    await assert.rejects(save(invalid), { code: 'invalid_profile' })
+  assert.equal(requests.length, 1)
+  assert.equal(await save(), 'saved')
+  assert.equal(requests.at(-1).path, 'user')
+  assert.deepEqual(requests.at(-1).body.data, { display_name: '小晴', portrait: 'pudding' })
 })
 
 test('密碼登入可還原工作階段，登出只影響此裝置', async () => {
