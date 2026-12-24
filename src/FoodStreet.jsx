@@ -34,12 +34,12 @@ export function FoodCheck({ food }) {
   </button>
 }
 
-export function FoodHeart({ food }) {
+export function FoodHeart({ food, showLabel = false }) {
   const { savedFood, toggleFood } = useTravel()
   const saved = savedFood.ids.includes(food.id)
   return <button className="favorite" aria-pressed={saved} onClick={() => toggleFood(food)}
     aria-label={(saved ? '取消收藏' : '收藏') + food.name}>
-    <span aria-hidden="true">{saved ? '♥' : '♡'}</span>
+    <span aria-hidden="true">{saved ? '♥' : '♡'}</span>{showLabel && (saved ? '已收藏' : '收藏')}
   </button>
 }
 
@@ -73,7 +73,7 @@ function FoodDraw({ mode, greeting, onGreet, spinning, onSpin }) {
 
 const sceneKey = 'shuangbei.food.scene'
 
-function savedScene() {
+export function savedScene() {
   try {
     const name = localStorage.getItem(sceneKey)
     if (Object.hasOwn(streetScenes, name)) return name

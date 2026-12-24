@@ -1,8 +1,8 @@
 .guide-page { padding-block: clamp(18px, 1.8vw, 28px) 35px }
 .food-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px }
 .food-header > img { width: clamp(46px, 5vw, 66px); aspect-ratio: 1; object-fit: contain }
-.guide-detail-heading h1, .food-header h1 { font-size: clamp(24px, 2.15vw, 32px); line-height: 1.25 }
-.guide-detail-body p, .guide-facts dd {
+.food-header h1 { font-size: clamp(24px, 2.15vw, 32px); line-height: 1.25 }
+.guide-facts dd {
   font-family: system-ui, 'Microsoft JhengHei', sans-serif;
   font-weight: 500;
   line-height: 1.75;
@@ -84,36 +84,7 @@
   background-size: 200% 400%;
 }
 .food-grid .inline-link { margin-top: auto }
-.guide-detail { max-width: 1100px }
 .guide-back { display: inline-flex; align-items: center; min-height: 32px; font-size: 14px }
-.guide-detail-heading { margin: 4px 0 16px }
-.guide-detail-heading p { color: #a54330; font-size: 14px; margin-bottom: 4px }
-.guide-detail-layout {
-  display: grid;
-  grid-template-columns: minmax(0, .9fr) minmax(0, 1.2fr);
-  gap: clamp(24px, 5vw, 70px);
-  align-items: start;
-}
-.guide-detail-visual .photo { aspect-ratio: auto; padding: 12px }
-.guide-detail-visual .photo img { aspect-ratio: 4 / 3; height: auto }
-.guide-image-label { margin-top: 14px; color: var(--brown); text-align: center; font-size: .78rem }
-.guide-actions { justify-content: center; margin-top: 24px }
-.guide-detail-body {
-  min-width: 0;
-  padding: clamp(16px, 3vw, 30px);
-  border: 1px solid #e5c6a2;
-  border-radius: 18px;
-  box-shadow: var(--shadow);
-}
-.guide-detail-body section { margin-top: 26px }
-.guide-detail-body h2 { font-size: 1.25rem; margin-bottom: 10px }
-.guide-detail-body .guide-notice {
-  margin-top: 16px;
-  padding: 10px 12px;
-  border-left: 3px solid #ad5040;
-  background: #ffdfc6;
-  border-radius: 5px;
-}
 .guide-facts { display: grid; margin: 0; gap: 8px }
 .guide-facts > div { display: grid; grid-template-columns: 5.4em minmax(0, 1fr); gap: 8px }
 .guide-facts dd { margin: 0 }
@@ -147,13 +118,9 @@
   border-radius: 5px;
 }
 .guide-pair small { display: block; color: var(--brown); margin-top: 3px }
-.guide-sources ul { margin: .4em 0 0; padding-left: 1.2em }
-.guide-sources .inline-link { display: inline-block; min-height: 28px; text-decoration: underline }
 
 @media (max-width: 840px) {
   .guide-fields { grid-template-columns: repeat(2, minmax(0, 1fr)) }
-  .guide-detail-layout { grid-template-columns: 1fr }
-  .guide-detail-visual { width: min(100%, 460px); margin-inline: auto }
 }
 @media (max-width: 560px) {
   .guide-fields { gap: 6px 9px }
@@ -162,5 +129,4 @@
   .guide-themes button { padding-inline: 2px; min-height: 38px }
   .guide-fields select, .guide-fields input { font-size: 1rem }
   .guide-themes button { font-size: .88rem }
-  .guide-detail-body { font-size: .94rem }
 }

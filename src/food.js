@@ -1,3 +1,4 @@
+import { shopAccess } from './shop-access.js'
 import { taipeiFood } from './taipei-food.js'
 import { landmarkFood, moreFood } from './food-shops.js'
 
@@ -24,7 +25,7 @@ const editorsPicks = [
 const rankings = new Map(editorsPicks.map(([id, reason], i) => [id, { rank: i + 1, reason }]))
 
 export const foods = [...landmarkFood, ...taipeiFood, ...moreFood].map(food => ({
-  ...food, ...rankings.get(food.id),
+  ...food, ...shopAccess(food), ...rankings.get(food.id),
 }))
 export const foodById = Object.fromEntries(foods.map(food => [food.id, food]))
 export const foodByPlace = Object.fromEntries(landmarkFood.map(food => [food.placeId, foodById[food.id]]))

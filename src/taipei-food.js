@@ -1,11 +1,11 @@
-const checkedOn = '2026-12-17'
+const checkedOn = '2026-12-24'
 
 // 每張美食圖由左至右、由上至下排列，每張各八格。
 const streets = [
   {
     dish: '米苔目', collections: ['local'],
     id: 'yongle-rice-noodles', name: '永樂米苔目', district: '大同區', location: '大稻埕・民樂街',
-    type: '鹹食小吃', address: '臺北市大同區民樂街111號', station: '捷運大橋頭站',
+    type: '鹹食小吃', address: '臺北市大同區民樂街111號',
     hours: '每日 07:00–15:00。', price: '約 40–90 元（小碗米苔目，可搭一份小菜）。',
     intro: '大稻埕的老字號米食小店，米苔目有湯有乾，櫃檯還能切一盤黑白切一起吃。',
     order: '湯米苔目、黑白切，或米苔目搭嘴邊肉。',
@@ -13,13 +13,12 @@ const streets = [
     source: 'https://supertaste.tvbs.com.tw/infocard/4628', sourceName: '食尚玩家・門市資訊',
     extraSources: [
       ['現場菜單與民樂街門市實訪', 'https://weieat.tw/taipei_unlericendsp/'],
-      ['永樂米苔目外送菜單', 'https://www.ubereats.com/tw/store/永樂米苔目/4Le9IeIkT5-sck7vNAszrg'],
     ],
   },
   {
     dish: '油飯', collections: ['famous', 'local'],
     id: 'lin-he-fa-oil-rice', name: '林合發油飯店', district: '大同區', location: '大稻埕・永樂市場',
-    type: '鹹食小吃', address: '臺北市大同區迪化街一段21號（永樂市場一樓）', station: '捷運北門站',
+    type: '鹹食小吃', address: '臺北市大同區迪化街一段21號（永樂市場一樓）',
     hours: '週二至週日 07:30 起，攤位公告中午 12:00 出最後一鍋，售完收攤。週一公休。',
     price: '約 65–170 元（半斤油飯單點，或加烤雞腿、滷鴨蛋）。',
     intro: '永樂市場裡的外帶油飯攤。糯米拌著香菇等配料，想吃得更飽可以再加雞腿。',
@@ -31,7 +30,7 @@ const streets = [
   {
     dish: '牛肉麵', collections: ['famous'],
     id: 'yong-kang-beef-noodles', name: '永康牛肉麵', district: '大安區', location: '東門・永康街商圈',
-    type: '麵飯料理', address: '臺北市大安區金山南路二段31巷17號', station: '捷運東門站',
+    type: '麵飯料理', address: '臺北市大安區金山南路二段31巷17號',
     hours: '每日 11:00–20:50（近期店家公告紀錄）。',
     price: '約 300–370 元（紅燒牛肉麵與半筋半肉麵，依大小碗）。',
     intro: '東門巷內的川味麵館。紅燒湯頭搭牛肉或牛筋，也有口味較清爽的清燉麵。',
@@ -44,7 +43,7 @@ const streets = [
   {
     dish: '芒果冰', collections: ['famous'],
     id: 'smoothie-house-yongkang', name: '思慕昔永康本館', district: '大安區', location: '東門・永康街',
-    type: '甜品', address: '臺北市大安區永康街15號', station: '捷運東門站',
+    type: '甜品', address: '臺北市大安區永康街15號',
     hours: '週日至週四 09:00–21:00，週五、六 09:00–21:30（食尚玩家店卡）。',
     price: '超極雲脆芒果雪花冰一份約 280 元（門市看板）。',
     intro: '永康街的冰店以芒果雪花冰為主，冰上鋪芒果果肉，再加一球雪酪。',
@@ -53,7 +52,6 @@ const streets = [
     manualReview: '店家企業頁與媒體店卡列出的開收店時間不同，請確認一樓當日營業時段。',
     source: 'https://trade.1111.com.tw/Comp_Info?vNo=271691', sourceName: '思慕昔企業頁・本館地址',
     extraSources: [
-      ['永康門市外送菜單', 'https://www.ubereats.com/store/思慕昔-永康街芒果冰店/zXB12QPEThGDAsXL_nd2_A'],
       ['永康街實訪・門市價目看板', 'https://travelss.net/2026/07/11/%E5%8F%B0%E5%8C%97%E6%B0%B8%E5%BA%B7%E8%A1%97%E4%B8%80%E6%97%A5%E9%81%8A%E6%94%BB%E7%95%A5%EF%BD%9C%E9%BC%8E%E6%B3%B0%E8%B1%90%E5%A4%96%E5%B8%B6%E3%80%81%E6%B0%B8%E5%BA%B7%E7%89%9B%E8%82%89%E9%BA%B5/'],
       ['食尚玩家・門市資訊', 'https://supertaste.tvbs.com.tw/infocard/9420'],
     ],
@@ -61,7 +59,7 @@ const streets = [
   {
     dish: '麵線', collections: ['famous', 'local'],
     id: 'ay-chung-ximen', name: '阿宗麵線西門店', district: '萬華區', location: '西門町・峨眉街',
-    type: '鹹食小吃', address: '臺北市萬華區峨眉街8之1號', station: '捷運西門站',
+    type: '鹹食小吃', address: '臺北市萬華區峨眉街8之1號',
     hours: '約 07:30–22:30（實訪時段，區公所列 08:30 開店）。',
     price: '小碗麵線約 65–70 元，大碗約 80–85 元。',
     intro: '峨眉街上以大腸麵線聞名的老店。端著紙碗吃熱麵線，也可以自己加蒜醬、辣椒或烏醋。',
@@ -76,7 +74,7 @@ const streets = [
   {
     dish: '蚵仔煎', collections: ['famous', 'local'],
     id: 'yuanhuan-oyster-omelette', name: '圓環邊蚵仔煎', district: '大同區', location: '寧夏夜市・蓬萊國小對面',
-    type: '鹹食小吃', address: '臺北市大同區寧夏路46號', station: '捷運雙連站',
+    type: '鹹食小吃', address: '臺北市大同區寧夏路46號',
     hours: '12:00–14:30、16:30–隔日 00:30；不定期公休，依店家公告。',
     price: '蚵仔煎約 95 元，另加菜頭排骨湯合計約 180 元。',
     intro: '寧夏夜市的蚵仔煎店，煎盤上有鮮蚵、雞蛋與青菜，起鍋後淋上鹹甜醬汁。',
@@ -89,7 +87,7 @@ const streets = [
   {
     dish: '胡椒餅', collections: ['famous', 'local'],
     id: 'raohe-pepper-bun', name: '福州世祖胡椒餅饒河店', district: '松山區', location: '饒河街觀光夜市・松山慈祐宮側',
-    type: '鹹食小吃', address: '臺北市松山區饒河街249號前（路中攤位）', station: '捷運松山站',
+    type: '鹹食小吃', address: '臺北市松山區饒河街249號前（路中攤位）',
     hours: '實訪 15:30–23:30，市場處列 17:00–午夜 00:00，建議傍晚再訪。',
     price: '約 70–140 元（胡椒餅一至兩顆）。',
     intro: '松山慈祐宮旁的窯烤胡椒餅攤，外皮烤到酥香，內餡是帶胡椒香的豬肉和蔥。',
@@ -102,7 +100,7 @@ const streets = [
   {
     dish: '生煎包', collections: ['local'],
     id: 'chung-chia-pan-fried-buns', name: '鍾家原上海生煎包', district: '士林區', location: '士林夜市・小東街',
-    type: '鹹食小吃', address: '臺北市士林區小東街38號', station: '捷運劍潭站',
+    type: '鹹食小吃', address: '臺北市士林區小東街38號',
     hours: '週一、二、四、五 15:00–20:00；週六 14:00–21:00；週日 14:00–20:00；週三公休。',
     price: '約 40–60 元（生煎包兩至三顆）。',
     intro: '包子在煎鍋裡現煎，底部金黃酥脆。攤位主打鮮肉與高麗菜兩種口味。',
@@ -118,7 +116,7 @@ const tables = [
   {
     dish: '雞肉飯', collections: ['local'],
     id: 'shan-nei-chicken-rice', name: '山內雞肉', district: '中正區', location: '南機場夜市入口',
-    type: '麵飯料理', address: '臺北市中正區中華路二段307巷20之3號', station: '捷運小南門站，或搭公車至南機場公寓站',
+    type: '麵飯料理', address: '臺北市中正區中華路二段307巷20之3號',
     hours: '週六公休，其餘日 11:00 起，售完收攤（夜市店家頁）。',
     price: '山內雞肉飯一份約 120 元。',
     intro: '夜市入口的雞肉飯店以切片雞肉搭雞油拌飯，平日中午也能吃到。',
@@ -134,7 +132,7 @@ const tables = [
   {
     dish: '豆漿燒餅', collections: ['famous', 'local'],
     id: 'fu-hang-soy-milk', name: '阜杭豆漿', district: '中正區', location: '善導寺・華山市場二樓',
-    type: '早餐／早午餐', address: '臺北市中正區忠孝東路一段108號2樓', station: '捷運善導寺站 5 號出口',
+    type: '早餐／早午餐', address: '臺北市中正區忠孝東路一段108號2樓',
     hours: '週二至週日 05:30–12:30，售完可能提前收攤；週一公休。',
     price: '約 85–100 元（厚餅夾蛋搭甜豆漿或鹹豆漿）。',
     intro: '華山市場的中式早餐攤。厚燒餅外皮帶蔥香，配一碗豆漿就是一頓早餐。',
@@ -146,7 +144,7 @@ const tables = [
   {
     dish: '臺菜合菜', collections: ['famous'],
     id: 'shin-yeh-zhongxiao', name: '欣葉台菜忠孝店', district: '大安區', location: '東區・忠孝東路四段',
-    type: '臺菜餐廳', address: '臺北市大安區忠孝東路四段112號2樓', station: '捷運忠孝復興站',
+    type: '臺菜餐廳', address: '臺北市大安區忠孝東路四段112號2樓',
     hours: '11:00–14:30、17:00–21:30；最後點餐 13:50、20:50。營運以分店公告為準。',
     price: '約 1,200–1,500 元起（四人分享餐均攤至單人經典套餐，另加一成服務費）。',
     intro: '忠孝東路的臺菜餐廳，適合多人分點菜脯蛋、香煎豬肝與米糕等家常菜。',
@@ -162,7 +160,7 @@ const tables = [
   {
     dish: '咖啡', collections: ['local'],
     id: 'mr-brown-zhongshan', name: '伯朗咖啡館中山門市', district: '中山區', location: '中山北路三段・晴光商圈附近',
-    type: '咖啡館', address: '臺北市中山區中山北路三段6號', station: '捷運民權西路站，也可由中山國小站前往',
+    type: '咖啡館', address: '臺北市中山區中山北路三段6號',
     hours: '每日 08:00–18:00。',
     price: '本日滴濾咖啡中杯 100 元，內用每人低消 100 元。',
     intro: '中山北路三段的咖啡門市，有義式咖啡、手沖單品和輕食，適合散步途中坐一下。',
@@ -174,7 +172,7 @@ const tables = [
   {
     dish: '燒麻糬', collections: ['famous', 'local'],
     id: 'shuanglian-sweet-rice-balls', name: '雙連圓仔湯', district: '大同區', location: '雙連商圈・民生西路',
-    type: '甜品', address: '臺北市大同區民生西路136號', station: '捷運雙連站',
+    type: '甜品', address: '臺北市大同區民生西路136號',
     hours: '週二至週日 11:00–21:00；週一公休，逢國定假日官網列正常營業。',
     price: '約 55–110 元（燒麻糬一至兩粒；內用每人低消 55 元）。',
     intro: '民生西路的糯米點心店，煮過的燒麻糬口感軟糯，可以選甜、鹹與綜合。',
@@ -189,7 +187,7 @@ const tables = [
   {
     dish: '刈包', collections: ['famous', 'local'],
     id: 'lan-jia-gua-bao', name: '藍家割包', district: '中正區', location: '公館商圈・羅斯福路巷內',
-    type: '鹹食小吃', address: '臺北市中正區羅斯福路三段316巷8弄3號', station: '捷運公館站',
+    type: '鹹食小吃', address: '臺北市中正區羅斯福路三段316巷8弄3號',
     hours: '週二至週日 11:00–22:00，週一公休。',
     price: '約 75–155 元（割包單點，或搭一碗四神湯）。',
     intro: '公館的割包店，蒸好的白麵皮夾入滷肉、酸菜和花生粉，滷肉可依喜好選肥瘦。',
@@ -199,13 +197,12 @@ const tables = [
     source: 'https://nash.tw/lan-202512/', sourceName: '公館門市地址、交通及營業紀錄',
     extraSources: [
       ['2026 年現場割包與四神湯價目', 'https://hanblog.tw/lanjia-guabao/'],
-      ['店家外送菜單', 'https://www.ubereats.com/tw/store/公館美食藍家割包/uPvUGBq6Upmb7p3l0Ep4JA'],
     ],
   },
   {
     dish: '湯圓', collections: ['local'],
     id: 'taiyi-milk-ice', name: '臺一牛奶大王', district: '大安區', location: '公館・臺大正門旁',
-    type: '甜品', address: '臺北市大安區新生南路三段82號', station: '捷運公館站 3 號出口',
+    type: '甜品', address: '臺北市大安區新生南路三段82號',
     hours: '每日 11:00–23:00（近期門市實訪）。',
     price: '約 100–130 元（一碗酒釀芝麻湯圓或八寶奶酪牛奶冰）。',
     intro: '臺大正門旁的老字號甜品店。天熱可吃牛奶冰，冬天也有酒釀或鹹甜湯圓。',
@@ -217,7 +214,7 @@ const tables = [
   {
     dish: '臺菜合菜', collections: ['famous'],
     id: 'ponlai-beitou', placeId: 'beitou', name: '蓬萊台菜餐廳', district: '北投區', location: '新北投・中和街',
-    type: '臺菜餐廳', address: '臺北市北投區中和街238號1樓', station: '捷運新北投站',
+    type: '臺菜餐廳', address: '臺北市北投區中和街238號1樓',
     hours: '11:00–14:00、17:00–21:00；公休依店家公告。',
     price: '約 550 元起（6 人合菜 3,300 元均攤，內用另加一成服務費）。',
     intro: '新北投的臺菜餐廳，排骨酥和白玉土雞是招牌，適合和家人朋友分食。',

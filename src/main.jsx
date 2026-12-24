@@ -142,7 +142,7 @@ function App() {
       {passport && <PassportPage />}
     </main>
     {!expanded && <Footer compact={background.pathname === '/attractions' ? 'wave'
-      : background.pathname === '/food' && !background.search ? 'street/chef' : null} />}
+      : background.pathname.startsWith('/food/') || (background.pathname === '/food' && !background.search) ? 'street/chef' : null} />}
     <div role="status" className={toast ? 'toast' : ''}>{toast?.message}</div>
   </TravelContext.Provider>
 }

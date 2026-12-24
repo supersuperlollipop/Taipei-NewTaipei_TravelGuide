@@ -1,0 +1,204 @@
+.shop-scene {
+  --gilt: #ffc761;
+  --red: #8c2024;
+  --page: url('./grain.svg'), radial-gradient(ellipse, #fffaf1 30%, #ffefd7 85%, #f6d4ae);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding: 12px 3% 36px;
+  color: #592714;
+  background: #c48461;
+}
+.shop-scene::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(#ffbd8d22,#641b2960),var(--street-view) center / cover;
+  filter: blur(7px) saturate(1.12);
+}
+.shop-volume { max-width: 1140px; margin: auto; font-size: clamp(15px,1.22vw,18px) }
+.shop-heading {
+  display: grid; grid-template-columns: 1fr auto 1fr;
+  align-items: end; gap: 8px; margin: 0 1.2% -19px;
+  position: relative; z-index: 1;
+}
+.shop-heading h1 {
+  position: relative;
+  text-align: center;
+  font-size: clamp(28px,3.2vw,46px); line-height: 1.2; letter-spacing: .06em;
+  color: #fff3c3; padding: .25em 1.4em .38em;
+  border-radius: 26% 26% 38% 38% / 68% 68% 38% 38%;
+  border: 2px solid #dc7923;
+  background: url('./grain.svg'),linear-gradient(#b63122,#8d1518 70%,#731920);
+  box-shadow: inset 0 0 0 3px var(--gilt), inset 0 0 0 5px #a54d1d,inset 0 0 0 6px #ffe484,0 3px 5px #5e181783;
+  text-shadow: 0 .06em .06em #57100d;
+}
+.shop-heading h1[data-long=true] { font-size: clamp(23px,2.5vw,36px) }
+.shop-heading h1::before, .shop-heading h1::after {
+  content: ''; position: absolute; width: 1.15em; height: 1.15em; bottom: .1em; left: .22em;
+  background: url('/art/blossom.webp') center / contain no-repeat; rotate: -15deg;
+}
+.shop-heading h1::after { left: auto; right: .22em; rotate: 15deg }
+.shop-heading .guide-back, .shop-heading > a:last-child, .shop-controls button, .shop-controls a {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: .25em; width: auto; min-height: 44px; height: auto; padding: .42em .9em;
+  background: url('./grain.svg'),linear-gradient(#fffbed,#ffdeb1);
+  border-radius: 20px; border: 2px solid #b76924;
+  color: #732819; box-shadow: inset 0 0 0 2px #fff7ce,inset 0 0 0 3px #ffc376,0 3px #99411d,0 5px 7px #86292044;
+  font: inherit; justify-self: start; transition: translate .15s;
+}
+.shop-heading > a:last-child {
+  justify-self: end; border-radius: 50%; width: 48px; height: 48px;
+  font: bold 35px/1 sans-serif; color: #b52b1d; padding: 0;
+}
+.shop-heading :is(button,a):hover, .shop-controls > :hover { translate: 0 -2px; scale: 1; text-decoration: none }
+.shop-binding {
+  display: grid; grid-template-columns: 1fr 1fr; position: relative;
+  border-radius: 42px 42px 25px 25px;
+  padding: 15px 18px 24px;
+  background: url('./grain.svg'),linear-gradient(92deg,#651225,#b22c24 5%,#a81827 46%,#6f101b 50%,#b2232a 55%,#a92222 95%,#691624);
+  box-shadow: inset 0 0 0 2px #66111c,inset 0 0 0 4px var(--gilt),inset 0 0 0 7px #953316,0 6px #601021,0 11px 14px #40101c85;
+}
+.shop-leaf {
+  min-width: 0; position: relative;
+  padding: clamp(26px,2.4vw,34px) clamp(22px,2.45vw,34px) 24px;
+  border-radius: 32px 22px 6px 16px;
+  background: linear-gradient(90deg,transparent 90%,#a0512215 96%,#81390c48),var(--page);
+  box-shadow: inset 0 0 0 2px #e39d60,0 3px #be804c,0 5px #ffedc6,0 7px #b56636,0 9px #ffe7bd;
+}
+.shop-leaf::after {
+  content: ''; position: absolute; inset: 8px; pointer-events: none;
+  border: 1px solid #e49754; border-radius: inherit; box-shadow: 0 0 0 2px #ffe9c8,0 0 0 3px #e8a570;
+  background: url('/art/blossom.webp') 99% 98% / 26px auto no-repeat;
+}
+.shop-left { display: flex; flex-direction: column; justify-content: space-evenly }
+.shop-album { text-align: center }
+.shop-frame {
+  border: 5px solid #fffcf3; border-radius: 16px;
+  overflow: hidden; position: relative;
+  box-shadow: 0 0 0 1px #d79a6e,0 4px 9px #72341455;
+  touch-action: pan-y pinch-zoom;
+}
+.shop-frame:focus-within { outline: 3px solid #7e3cad; outline-offset: 3px }
+.shop-enlarge { position: relative; display: block; width: 100%; aspect-ratio: 1.62; cursor: zoom-in }
+.shop-enlarge > :is(img,.food-picture) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.shop-enlarge .food-picture { background-size: 200% 400% }
+.shop-enlarge svg, .shop-prev, .shop-next, .shop-dismiss {
+  position: absolute; display: grid; place-items: center;
+  width: 42px; height: 42px; padding: 0 0 4px;
+  font: 38px/.9 sans-serif; color: white;
+  border-radius: 50%; border: 1px solid #fff8da; background: #572813c4;
+  box-shadow: 0 2px 4px #47160844;
+}
+.shop-prev { top: calc(50% - 21px); left: 9px }
+.shop-next { top: calc(50% - 21px); right: 9px }
+.shop-enlarge svg { bottom: 9px; right: 9px; width: 36px; height: 36px; padding: 6px; border-radius: 12px }
+.shop-dismiss { top: 9px; right: 9px; z-index: 1; padding: 0 }
+.shop-caption { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 2px 15px; min-height: 44px; font-size: .9em }
+.shop-dots { display: flex }
+.shop-dots button { width: 25px; height: 34px; display: grid; place-items: center }
+.shop-dots button::before { content: ''; width: 11px; height: 11px; background: #dcb08b; border: 1px solid #bd7946; border-radius: 50% }
+.shop-dots button[aria-pressed=true]::before { background: #d8392c; border-color: #ae251b }
+.shop-zoom {
+  max-width: 96vw; max-height: 96dvh; padding: 7px;
+  background: var(--paper); border: 2px solid #bc6936; border-radius: 16px;
+  color: inherit; text-align: center; touch-action: pan-y pinch-zoom;
+}
+.shop-zoom::backdrop { background: #2d1213d4; backdrop-filter: blur(7px) }
+.shop-zoom > img { max-height: 81dvh; max-width: 90vw; object-fit: contain; border-radius: 10px }
+.shop-zoom .food-picture { width: min(90vw,100dvh,1000px) }
+.shop-zoom p { margin: .5em 0 .25em }
+.shop-zoom a, .shop-sources a, .shop-visit dd a:hover { text-decoration: underline; text-underline-offset: 3px }
+.shop-signature { text-align: center; line-height: 1.45 }
+.shop-signature h2 { display: flex; gap: .6em; align-items: center; font-size: 1.32em; letter-spacing: .08em }
+.shop-signature h2::before, .shop-signature h2::after {
+  content: ''; flex: 1; height: 28px;
+  background: url('/art/blossom.webp') left center / contain no-repeat,linear-gradient(#db9136,#db9136) center / 96% 1px no-repeat;
+}
+.shop-signature h2::after { transform: scaleX(-1) }
+.shop-signature > img { width: 96%; margin: -1.5% auto -2% }
+.shop-signature h3 { margin: .45em 0 .25em; font-size: 1.24em }
+.shop-signature strong { display: block; color: #b72619; font-size: 1.13em }
+.shop-signature > p { margin: .6em auto .1em; text-wrap: pretty }
+.shop-plate { display: grid; grid-template-columns: repeat(3,1fr); font-size: .95em }
+.shop-signature small { display: block; font-size: .82em; margin-top: .5em }
+.shop-visit {
+  display: flex; flex-direction: column; justify-content: space-evenly;
+  border-radius: 22px 32px 16px 6px;
+  background: linear-gradient(90deg,#81390c48,#a0512215 4%,transparent 10%),var(--page);
+}
+.shop-intro, .shop-note { display: flex; gap: 4%; align-items: center }
+.shop-intro img { width: 26%; max-height: 110px; object-fit: contain }
+.shop-sign {
+  display: grid; place-items: center; flex: 0 0 26%; aspect-ratio: 1;
+  font-size: clamp(12px,1.14vw,16px); text-shadow: 0 1px #fff5d9;
+  padding-bottom: 5%; background: url('/art/signpost.webp') center / contain no-repeat;
+}
+.shop-intro small { color: #97432a }
+.shop-intro p { font-size: 1.04em; margin-top: .2em; text-wrap: pretty }
+.shop-visit dl { margin: .6em 0; border-block: 1px dashed #cb8c47 }
+.shop-visit dl > div { padding: .62em 0 .62em 21%; position: relative }
+.shop-visit dl > div + div { border-top: 1px dashed #cb8c47 }
+.shop-visit dt { font-size: 1.14em; color: #6b2513; margin-bottom: .1em }
+.shop-visit dt img { position: absolute; left: 3%; top: 50%; transform: translateY(-50%); width: 13%; max-height: 72%; object-fit: contain }
+.shop-visit dl > div:last-child img { width: 18%; left: 1% }
+.shop-visit dd { margin: 0; text-wrap: pretty }
+.shop-visit dd b { display: inline-block; padding: .12em .5em; border-radius: 6px; color: white; font: bold .92em/1.3 sans-serif; margin-right: .45em; text-shadow: 0 1px 3px #0009 }
+.shop-note { font-size: .94em; gap: 2% }
+.shop-note span { flex: 0 0 21%; aspect-ratio: 1.17; overflow: hidden }
+.shop-note img { width: 180%; max-width: none; clip-path: polygon(0 0,54% 0,49% 29%,55% 51%,5% 57%) }
+.shop-note p {
+  position: relative; flex: 1; background: url('./grain.svg'),#ffe8c0; padding: .6em .85em;
+  box-shadow: 1px 2px 4px #88390d42; border: 1px dashed #d88e47;
+  border-radius: 8px; rotate: -1deg;
+}
+.shop-note p::after { content: ''; position: absolute; top: -.18em; right: -.4em; width: 2.5em; height: .7em; background: #ff989186; rotate: 22deg }
+.shop-controls { display: flex; align-items: stretch; gap: 7px; margin: 1em 0 .4em }
+.shop-controls :is(button,a) { padding: .45em .25em; flex: 1; white-space: nowrap; border-radius: 15px }
+.shop-controls .favorite span { color: #c9262c; font: bold 1.4em/1 sans-serif }
+.shop-controls button[aria-pressed=true] { background: #ffceb5; color: #861c19 }
+.shop-controls > a { flex: 2.2; background: url('./grain.svg'),linear-gradient(#ef5865,#bd152a); color: #fff; border-color: #aa3328; text-shadow: 0 1px 3px #6f091a }
+.shop-controls svg { width: 1.4em }
+.shop-more { margin: 26px 1.5% 0; padding: 12px 5%; border-radius: 20px; box-shadow: var(--shadow); font-size: .9em }
+.shop-more > p { margin: .45em 0 }
+.shop-pair { display: inline-flex; align-items: center; gap: 12px; color: #943319 }
+.shop-pair img { width: 70px; height: 50px; object-fit: contain; border-radius: 6px }
+.shop-sources summary { padding: .6em 0; cursor: pointer; color: #8b3923 }
+.shop-sources p { margin: .5em 0 }
+.shop-sources a { display: inline-block; margin: .25em .65em .25em 0; overflow-wrap: anywhere; color: #953321 }
+@media (min-width: 951px) and (max-height: 820px) {
+  .shop-volume { max-width: 990px; font-size: 16px }
+  .shop-heading h1 { font-size: 34px }
+  .shop-leaf { padding: 24px 28px 18px }
+  .shop-intro img { max-height: 84px }
+  .shop-visit dl > div { padding-block: .45em }
+  .shop-plate { font-size: .93em }
+}
+@media (max-width: 950px) {
+  .shop-scene { padding-inline: 1.4% }
+  .shop-controls { font-size: 14px }
+  .shop-controls svg { display: none }
+}
+@media (max-width: 790px) {
+  .shop-volume { max-width: 590px; font-size: 16px }
+  .shop-heading { display: flex; flex-wrap: wrap; margin: 0 3% -18px; justify-content: space-between }
+  .shop-heading h1 { order: 3; margin: -8px auto 0; width: 100%; font-size: clamp(19px,6.5vw,30px) }
+  .shop-heading h1[data-long=true] { font-size: clamp(16px,5vw,24px); letter-spacing: 0; padding-block: .6em }
+  .shop-heading .guide-back { font-size: 14px }
+  .shop-binding { grid-template-columns: minmax(0,1fr); padding: 10px 9px 18px; border-radius: 25px }
+  .shop-leaf { background: var(--page); border-radius: 20px; padding: 28px 6% 18px }
+  .shop-visit { margin-top: 10px; padding-top: 20px }
+  .shop-intro img { width: 22% }
+  .shop-visit dl > div { padding-left: 18% }
+  .shop-visit dt img { left: 1% }
+  .shop-more { font-size: 14px }
+  .shop-plate { font-size: clamp(12px,3.45vw,16px) }
+  .shop-controls { flex-wrap: wrap }
+  .shop-controls > a { flex-basis: 100% }
+  .shop-controls svg { display: block }
+  .shop-caption { gap: 0 6px; font-size: 13px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shop-binding { animation: shop-unfold .45s ease-out }
+  .shop-enlarge img { animation: shop-picture-in .3s ease-out }
+  @keyframes shop-unfold { from { transform: translateY(12px) scale(.98); opacity: .2 } }
+  @keyframes shop-picture-in { from { opacity: .4 } }
+}

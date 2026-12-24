@@ -4,9 +4,10 @@ import { foodById, foodByPlace, foods, mustDishes } from './food'
 import { findFood, streetShops } from './food-explore'
 import { streetMenus } from './street-menu'
 import { StreetMenu } from './StreetMenu'
-import { byId, reviewedOn } from './travel'
+import { byId } from './travel'
 import { FoodStreet, FoodCheck, FoodHeart, FoodPicture } from './FoodStreet'
 import { Favorite, Picture, PlacePicture, useTravel } from './ui'
+import { ShopBook } from './ShopBook'
 import { PlaceStory } from './PlaceStory'
 import { allStations, metroPath } from './metro-lines'
 import './guide.css'
@@ -21,7 +22,6 @@ function googleMaps(place, directions = false) {
   return 'https://www.google.com/maps/' + path + destination
 }
 const districtOf = place => place.area.split('・')[1]
-const foodArea = food => food.area || byId[food.placeId].area
 const foodTypeOptions = [...new Set(foods.map(food => food.type))]
 
 function useFilters() {
@@ -234,37 +234,6 @@ function GuideBack({ parent, backLabel }) {
   </Link>
 }
 
-function GuideDetail({ area, title, intro, parent, backLabel, illustration, actions, children }) {
-  return <article className="wrap page guide-page guide-detail">
-    <GuideBack parent={parent} backLabel={backLabel} />
-    <header className="guide-detail-heading">
-      <p>{area}</p>
-      <h1>{title}</h1>
-    </header>
-    <div className="guide-detail-layout">
-      <div className="guide-detail-visual">
-        <div className="photo paper taped">{illustration}</div>
-        <p className="guide-image-label">手繪風格插畫</p>
-        {actions}
-      </div>
-      <div className="guide-detail-body paper">
-        <p className="guide-detail-intro">{intro}</p>
-        {children}
-      </div>
-    </div>
-  </article>
-}
-
-function GuideSources({ links, checkedOn = reviewedOn }) {
-  return <section className="guide-sources" aria-label="資料來源">
-    <h2>資料來源</h2>
-    <p>資料查核 <time dateTime={checkedOn}>{checkedOn.replaceAll('-', '/')}</time>。營業、費用與臨時異動以官方或店家公告為準。</p>
-    <ul>{links.map(([name, url]) => <li key={url}>
-      <a className="inline-link" href={url} target="_blank" rel="noreferrer">{name} ↗</a>
-    </li>)}</ul>
-  </section>
-}
-
 function GuideFacts({ items }) {
   return <dl className="guide-facts">
     {items.map(([title, value]) => <div key={title}><dt>{title}</dt><dd>{value}</dd></div>)}
@@ -292,26 +261,6 @@ export function FoodDetail() {
   const { id } = useParams()
   const food = Object.hasOwn(foodById, id) ? foodById[id] : null
   if (!food) return <EmptyGuide to="/food" label="回到美食探索">找不到這項美食。</EmptyGuide>
-  const place = byId[food.placeId]
-  const facts = [[food.placeId ? '地標美食' : '哪裡找', food.location], ['地址', food.address], ['交通參考', food.station],
-    ['營業時間', food.hours], ['餐點參考價', food.price], ['推薦點法', food.order]].filter(([, value]) => value)
-
-  return <GuideDetail area={foodArea(food) + ' ・ ' + food.type} title={food.name} intro={food.intro} parent="/food"
-    backLabel="美食探索" illustration={<FoodPicture food={food} />}
-    actions={<div className="actions guide-actions"><FoodMapLink food={food} className="peach" /><FoodCheck food={food} /><FoodHeart food={food} /></div>}>
-    {food.rank && <p className="guide-notice">漫漫私房榜第 {food.rank} 名・{food.reason}</p>}
-    {food.manualReview && <p className="guide-notice">行前提醒｜{food.manualReview}</p>}
-    <section>
-      <h2>怎麼吃</h2>
-      <GuideFacts items={facts} />
-      {food.tip && <p>{food.tip}</p>}
-    </section>
-    {place && <section>
-      <h2>吃完接著玩</h2>
-      <Link className="guide-pair" to={spotPath(place.id)}>
-        <PlacePicture place={place} /><span>{place.name} →<small>{place.area}</small></span>
-      </Link>
-    </section>}
-    <GuideSources checkedOn={food.checkedOn} links={[[food.sourceName, food.source], ...(food.extraSources || [])]} />
-  </GuideDetail>
+  return <ShopBook key={id} food={food} directions={googleMaps(food, true)} map={googleMaps(food)}
+    back={<GuideBack parent="/food" backLabel="美食探索" />} />
 }
