@@ -75,15 +75,6 @@
 .member-panel input:focus-visible + img { outline: 3px solid #7e3cad; outline-offset: 6px }
 .member-controls .map-mode span { display: none }
 @media (min-width: 901px) and (min-aspect-ratio: 10/11) {
-  .masthead.member-home .scene-switch {
-    position: absolute; top: calc(100% + clamp(17px, 1.4vw, 25px));
-    left: calc(clamp(10px, 1vw, 20px) + clamp(218px, 17.6vw, 286px) + 16px);
-    background: #fffaf1eb; box-shadow: inset 0 0 0 2px #fff8ef;
-  }
-  .masthead.member-home .brand { font-size: min(2.75vw, 51px) }
-  .masthead.member-home .logo-bear { width: min(9vw, 164px) }
-  .masthead.member-home nav a { font-size: clamp(13px, 1.36vw, 27px) }
-  .masthead.member-home nav a img { display: block; width: min(3.13vw, 62px) }
   /* 僅在全景時為選單留白，不改變使用者放大後的鏡頭位置。 */
   .member-home + main .viewport { transform-origin: left center }
   .member-home:has(.member-pop) + main .map-stage:not(:has(.preview)) .viewport[data-zoomed=false] {
