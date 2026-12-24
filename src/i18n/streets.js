@@ -61,3 +61,11 @@ export const streets = {
   'ntcart': '300 Guanqian Rd',
   'ntpc-library': '139 Guixing Rd',
 }
+
+export const extraStreets = {
+  'shengping-theater': '137 Qingbian Rd, Ruifang',
+  'beitou-library': '251 Guangming Rd, Beitou',
+  'zhangshu-trail': 'Lane 38, Sec 3, Zhinan Rd, Wenshan',
+  'rongjin-park': '167 Jinhua St, Daan',
+  'wulai-atayal-museum': '12 Wulai St, Wulai',
+}

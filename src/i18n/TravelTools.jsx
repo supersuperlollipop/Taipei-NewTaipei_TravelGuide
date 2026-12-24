@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { places, byId } from '../travel'
-import { Picture } from '../ui'
+import { Picture, WrappedSelect } from '../ui'
 import { useLanguage } from './Language'
 import { catalogs } from './catalog'
 
@@ -81,9 +81,8 @@ function TravelCard({ tool, close }) {
     <div>
       <button className="member-close" onClick={close} aria-label={t.close}>×</button>
       <h2 id="travel-card-title">{t[tool]}</h2>
-      {tool === 'cards' && <select value={id} aria-label={t.quick} onChange={e => setId(e.target.value)}>
-        {places.map(place => <option key={place.id} value={place.id}>{name(place)}</option>)}
-      </select>}
+      {tool === 'cards' && <WrappedSelect label={t.quick} value={id} onChange={setId}
+        options={places.map(place => [place.id, name(place)])} />}
       {lines.map(key => <div className="phrase" key={key}>
         <p lang={original ? 'en' : lang}>{original ? catalogs.en.t[key] : t[key]}</p>
         <strong lang="zh-TW">{chinese[key]}</strong>

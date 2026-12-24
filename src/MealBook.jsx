@@ -3,7 +3,9 @@ import { useLanguage } from './i18n/Language'
 import LanguagePicker from './i18n/LanguagePicker'
 import { foodLanguage } from './i18n/food-language'
 import { FoodPicture } from './FoodStreet'
+import { WrappedSelect } from './ui'
 import { priceSources } from './dishes'
+import { shopSources } from './i18n/shop-sources'
 import { estimate, limit, readPlan, teaRates, validPrice } from './meal-plan'
 import { downloadReceipt } from './meal-receipt'
 import './meal-book.css'
@@ -137,7 +139,7 @@ function DishCard({ meal, item }) {
     </div>
     <div className="dish-price">
       {menu.note && <span>{menu.note}</span>}
-      {priceSources(food).map(([label, href], i) => <a key={href} href={href} title={meal.locale.original ? label : t.價目依據} target="_blank" rel="noopener noreferrer">
+      {priceSources(food).map(([label, href], i) => <a key={href} href={href} title={meal.locale.translated(shopSources[label], label)} target="_blank" rel="noopener noreferrer">
         {t.價目依據}{menu.sources?.length > 1 ? ' ' + (i + 1) : ''} ↗</a>)}
     </div>
     <div className="dish-add">
@@ -191,10 +193,13 @@ function Budget({ meal, close }) {
     </section>
     <section>
       <h3>{t.用餐人數} <People meal={meal} /></h3>
-      {menu.tea && <label>{t.泡茶時段} <select value={plan.tea || ''} onChange={e => update({ tea: Number(e.target.value) || null })}>
-        <option value="">{t.未定} · {t.每人} {amount([90, 140])}</option>
-        {teaRates.map(([rate, time]) => <option key={rate} value={rate}>{meal.locale.original ? time : time.slice(0, 5)} · {t.每人} {amount([rate, rate])}</option>)}
-      </select></label>}
+      {menu.tea && <label>{t.泡茶時段} <WrappedSelect label={t.泡茶時段}
+        value={String(plan.tea || '')} onChange={rate => update({ tea: Number(rate) || null })}
+        options={[
+          ['', t.未定 + ' · ' + t.每人 + ' ' + amount([90, 140])],
+          ...teaRates.map(([rate, time]) => [String(rate),
+            (meal.locale.original ? time : time.replace(' 時', '')) + ' · ' + t.每人 + ' ' + amount([rate, rate])]),
+        ]} /></label>}
       <dl className="meal-totals meal-paper">
         <div><dt>{t.餐點小計}</dt><dd>{amount(bill.subtotal)}</dd></div>
         {menu.service && <div><dt>{t.服務費} {menu.service}%</dt><dd>{amount(bill.fees)}</dd></div>}
@@ -202,7 +207,7 @@ function Budget({ meal, close }) {
         <div><dt>{t.預估總額}</dt><dd>{amount(bill.total)}</dd></div>
       </dl>
       {(menu.note || bill.warning) && <small>{menu.note}　{bill.warning}</small>}
-      <div className="meal-split"><MealArt tile={0} /><p>{t.mealSplit.replace('#', plan.people)}
+      <div className="meal-split"><MealArt tile={0} /><p>{plan.people === 1 ? t.mealSolo : t.mealSplit.replace('#', plan.people)}
         <strong aria-live="polite">{t.每人約} {amount(bill.average)}</strong></p></div>
       <button className="meal-cta" disabled={!bill.chosen.length}
         onClick={() => downloadReceipt(food, menu, plan.people, bill, meal.locale)}>⇩ {t.下載預算收據}</button>

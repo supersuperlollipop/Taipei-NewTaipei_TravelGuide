@@ -43,6 +43,17 @@ export function Picture({ name, className, ...props }) {
   return <img src={art(name)} alt="" draggable="false" className={className} {...props} />
 }
 
+// 讓長地名與分類換行，同時保留系統選單的鍵盤、觸控和讀屏操作。
+export function WrappedSelect({ label, value, options, onChange }) {
+  const selected = options.find(([id]) => id === value) || options[0]
+  return <span className="wrapped-select">
+    <span aria-hidden="true">{selected[1]}</span>
+    <select aria-label={label} value={selected[0]} onChange={e => onChange(e.target.value)}>
+      {options.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+    </select>
+  </span>
+}
+
 export function PlacePicture({ place, loading }) {
   return <Picture name={place.view || place.id} loading={loading} className={place.view ? 'scenic' : 'cutout'} />
 }

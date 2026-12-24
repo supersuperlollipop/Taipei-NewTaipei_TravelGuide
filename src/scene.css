@@ -60,7 +60,7 @@
 @media (max-width: 900px) {
   .scene-switch { order: 0; margin-left: auto; margin-right: 1.5vw }
   .map-toolbar .scene-switch { margin: 0 }
-  .map-toolbar button { width: 40px }
+  .map-toolbar .scene-switch button:not(.scene-auto) { width: 40px }
 }
 @media (max-width: 540px) {
   .masthead { padding-inline: 2vw; gap: 0 }
@@ -69,7 +69,7 @@
   .masthead .menu-toggle { width: 9vw; font-size: 24px }
   .masthead .scene-switch button:not(.scene-auto) { width: min(8.6vw,39px) }
   .scene-switch .scene-auto { padding-inline: .46em }
-  .map-toolbar button:not(.scene-auto) { width: min(11vw,40px) }
+  .map-toolbar .scene-switch button:not(.scene-auto) { width: min(11vw,40px) }
 }
 @media (max-width: 370px) {
   .masthead .brand { font-size: 4.9vw }

@@ -1,4 +1,4 @@
-import { allStations } from '../metro-lines.js'
+import { allStations, isStationCode, stationChinese } from '../metro-lines.js'
 import { lineEnds } from '../metro-map.js'
 import { tripsAt, isNearby } from '../metro-trips.js'
 import { byId, searchFields, searchTerms } from '../travel.js'
@@ -8,8 +8,6 @@ import { names } from './places.js'
 import { localNames } from './metro-places.js'
 import { tripDirections } from './metro-directions.js'
 import { metroMessages, lineNames } from './metro-messages.js'
-
-export const stationChinese = name => name.endsWith('站') ? name : name + '站'
 
 export function metroLanguage(catalog) {
   const { original, lang, translated, name } = catalog
@@ -54,7 +52,7 @@ export function searchStations(query, { lineName, destination }) {
       .map(s => ({ s, rank: 3, hint: lineName(s.line) }))
   }
   if (!terms.length) return []
-  const code = terms.find(term => /^(?:br|r|g|o|bl|y|lb)\d{2}a?$/.test(term))
+  const code = terms.find(isStationCode)
   index ??= allStations.map(stationIndex)
   return index.flatMap(({ s, station, line, trips }) => {
     // R03 不應命中 BR03，G03 和 G03A 也要分開。

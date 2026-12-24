@@ -215,6 +215,9 @@ export function getLineStations(lineId) {
 export const allStations = lines.flatMap(line =>
   getLineStations(line.id).map(station => ({ ...station, line })))
 
+export const isStationCode = term => /^(?:br|r|g|o|bl|y|lb)\d{2}a?$/i.test(term)
+export const stationChinese = name => name.endsWith('站') ? name : name + '站'
+
 export function transfersAt(station) {
   const outside = { 新埔: '新埔民生', 新埔民生: '新埔' }
   return allStations.filter(s => s.line.id !== station.line.id &&

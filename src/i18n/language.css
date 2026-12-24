@@ -102,6 +102,7 @@ main[lang="zh-TW"], .language-sheet [lang="zh-TW"] { --serif: 'Noto Serif TC', s
   nav.open img { width: clamp(29px,8vw,42px) }
   .map-toolbar .languages { order: 4 }
   .map-toolbar .language-trigger { width: 44px; padding: 0 }
+  .map-toolbar .language-trigger::after { display: none }
   .map-toolbar .language-trigger span { display: none }
 }
 @media (max-width: 690px) {
@@ -250,7 +251,7 @@ h2.draw-sign img { width: 1.6em }
 .travel-card::backdrop { background: #32182666; backdrop-filter: blur(4px) }
 .travel-card > div { padding: 22px }
 .travel-card h2 { font-size: 1.25em; margin: 0 22px 10px }
-.travel-card select { max-width: 100%; font-size: .95em; padding: .5em }
+.travel-card .wrapped-select { font-size: .95em; padding: .5em .85em; text-wrap: balance }
 .phrase { border-top: 1px dashed #ddaf81; margin: 12px auto; padding-top: 12px }
 .phrase strong, .phrase > div { display: block; font: 800 1.12rem/1.7 'Noto Serif TC',serif; margin-top: 4px }
 .phrase b { font-size: 1.4em; color: #9f4327 }

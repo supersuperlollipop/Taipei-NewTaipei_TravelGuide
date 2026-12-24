@@ -5,6 +5,7 @@ import { foodTerms } from './food-terms.js'
 import { shopNames } from './shop-names.js'
 import { shopAddresses } from './shop-addresses.js'
 import { stationNames } from './stations.js'
+import { names } from './places.js'
 
 export function labels(key) {
   return shopNames[key] || foodTerms[key] || bites[key === '魯肉飯' ? '滷肉飯' : key]
@@ -20,7 +21,8 @@ export function foodSearchTerms(food) {
     cache.set(food, [
       ...[...keys].flatMap(key => [key, ...(labels(key) || [])].map(normalizeDish)),
       ...Object.values(catalogs).flatMap(c => [c.t[food.type], c.area(food)]),
-      ...(stationNames[food.stop.name] || []), food.stop.code, shopAddresses[food.id],
+      ...(names[food.placeId] || []), ...(stationNames[food.stop.name] || []),
+      'MRT', food.stop.code, shopAddresses[food.id],
       ...(food.dish === '小籠包' ? ['xiaolongbao', 'soup dumplings'] : []),
       ...(food.dish === '滷肉飯' ? ['lu rou fan', 'luroufan'] : []),
     ])

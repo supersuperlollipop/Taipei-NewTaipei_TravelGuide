@@ -66,7 +66,7 @@ function App() {
   const toast = useMemo(() => {
     if (!notice) return null
     const { t, name, shopName } = foodLanguage(language)
-    const label = notice.place ? name(notice.place) : notice.food ? shopName(notice.food) : ''
+    const label = notice.place ? name(notice.place) : notice.foodId ? shopName(foodById[notice.foodId]) : ''
     return { message: (label ? label + ' · ' : '') + t[notice.key] }
   }, [notice, language])
   const location = useLocation()
@@ -100,13 +100,13 @@ function App() {
     const { ids } = savedFood
     const remove = ids.includes(food.id)
     const saved = savedFood.save(remove ? ids.filter(id => id !== food.id) : [food.id, ...ids])
-    setNotice(saved ? { key: remove ? 'removed' : 'saved', food } : { key: 'temporary' })
+    setNotice(saved ? { key: remove ? 'removed' : 'saved', foodId: food.id } : { key: 'temporary' })
   }
   function checkIn(food) {
     const { ids } = checkins
     const cancel = ids.includes(food.id)
     const saved = checkins.save(cancel ? ids.filter(id => id !== food.id) : [food.id, ...ids])
-    setNotice(saved ? { key: cancel ? '已取消打卡' : '打卡成功！', food } : { key: 'temporary' })
+    setNotice(saved ? { key: cancel ? '已取消打卡' : '打卡成功！', foodId: food.id } : { key: 'temporary' })
   }
   return <TravelContext.Provider value={{ member, favorites, plan, save, toggle, scene, checkins, checkIn, savedFood, toggleFood, toast }}>
     {expanded ? <header className="map-toolbar paper">

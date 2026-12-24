@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react'
 import LanguagePicker from './i18n/LanguagePicker'
 import { directions as nextDirections } from './i18n/nearby-text'
+import { shopSources } from './i18n/shop-sources'
 import { Link } from 'react-router-dom'
 import { art, Picture, PlacePicture } from './ui'
 import { FoodPicture, FoodHeart, FoodCheck, savedScene } from './FoodStreet'
@@ -131,7 +132,7 @@ function Visit({ food, directions, map, meal }) {
 }
 
 function ShopSources({ food, locale }) {
-  const { t, term } = locale
+  const { t, term, translated } = locale
   const links = [[food.sourceName, food.source], ...(food.extraSources || [])]
   if (food.photoStory && !links.some(([, url]) => url === food.photoStory)) {
     links.push([t.看店家實拍, food.photoStory])
@@ -139,7 +140,7 @@ function ShopSources({ food, locale }) {
   return <details className="shop-sources">
     <summary>{t.資料來源}{food.photos.length > 0 && ' · ' + t.照片授權} · {food.checkedOn.replaceAll('-', '/')}</summary>
     <p>{t.shopTerms}</p>
-    {links.map(([title, url]) => <Outside key={url} href={url}>{title} ↗</Outside>)}
+    {links.map(([title, url]) => <Outside key={url} href={url}>{translated(shopSources[title], title)} ↗</Outside>)}
     {food.photos.length > 0 && <>
       <p>{t.photoTerms}</p>
       {food.photos.map(photo => <p key={photo.id}>

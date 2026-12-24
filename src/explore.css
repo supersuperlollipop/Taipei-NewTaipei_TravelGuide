@@ -16,17 +16,17 @@
 .explore-top h1 { gap: 9px; font-size: clamp(23px, 2.2vw, 32px); margin-right: .5vw }
 .explore-top h1 img { width: 1.65em; height: 1.65em; object-fit: contain }
 #explore-region { display: flex; gap: 12px }
-.explore-top select, .explore-search input, .explore-filter-toggle {
+.explore-top .wrapped-select, .explore-search input, .explore-filter-toggle {
   background: #fffbf2d9;
   border-radius: 30px;
   border: 1px solid var(--edge);
   min-width: 0;
-  height: 40px;
+  min-height: 40px;
   padding: 0 14px;
   font-size: 16px;
 }
-.explore-top select, .explore-filter-toggle { box-shadow: 1px 3px 4px #bd814333 }
-.explore-top select { min-width: 118px }
+.explore-top .wrapped-select, .explore-filter-toggle { box-shadow: 1px 3px 4px #bd814333 }
+.explore-top .wrapped-select { min-width: 118px; padding-block: .2em }
 .explore-filter-toggle { display: none }
 .explore-search { position: relative; min-width: 0 }
 .explore-search input { width: 100%; padding-left: 41px }
@@ -71,7 +71,7 @@
   box-shadow: 0 6px 8px -7px #84431691;
   border-radius: 0 0 15px 15px;
 }
-.explore-bar select {
+.explore-bar .wrapped-select {
   margin: 0 5px;
   padding: .42em .6em;
   font-size: 15px;
@@ -372,11 +372,11 @@ body:has(.explore-dialog[open]) { overflow: hidden }
   .explore-filter-toggle[aria-expanded=true] { background: #ffe2c9 }
   #explore-region { grid-column: 1 / -1; width: 100%; gap: 9px }
   #explore-region:not(.is-open) { display: none }
-  .explore-top select { flex: 1; min-width: 0; padding-left: 12px }
+  .explore-top .wrapped-select { flex: 1; min-width: 0; padding-inline: 10px }
   .explore-row { scrollbar-width: none; padding-block: 5px; gap: 5px }
   .explore-row button { font-size: 15px; min-height: 40px; padding-inline: 12px }
   .explore-types button { padding-inline: 7px }
-  .explore-bar select { font-size: 14px; margin-right: 0; padding-inline: 5px }
+  .explore-bar .wrapped-select { font-size: 14px; margin-right: 0; padding-inline: 8px }
   .explore-section { margin-top: 13px }
   .explore-section > header { gap: 6px; margin: 0 3px 3px }
   .explore-section h2 { font-size: 17px; padding-inline: 2.55em .52em; letter-spacing: 0 }
@@ -405,6 +405,10 @@ body:has(.explore-dialog[open]) { overflow: hidden }
 }
 @media (max-width: 365px) {
   .explore-top h1 { font-size: 19px }
+  .explore:lang(zh) .explore-search { grid-column: 1 / 3 }
+  .explore:lang(zh) .explore-filter-toggle { grid-column: 3; max-width: 9em; overflow-wrap: anywhere }
+  .explore:lang(zh) .explore-count { grid-area: 3 / 1 / 4 / -1; flex-direction: row; gap: 8px }
+  .explore:lang(zh) #explore-region { grid-row: 4 }
   .explore-search input { padding-left: 30px; padding-right: 4px }
   .explore-search::before { left: 8px }
   .explore-search::after { left: 19px }
@@ -417,7 +421,7 @@ body:has(.explore-dialog[open]) { overflow: hidden }
 
 /* 翻譯後標題與篩選的長度不一，控制項不和結果數共用同一格。 */
 .explore:not(:lang(zh-TW)) { overflow-wrap: anywhere }
-.explore:not(:lang(zh-TW)) .explore-bar select { max-width: 41%; flex: none }
+.explore:not(:lang(zh-TW)) .explore-bar .wrapped-select { max-width: 41%; flex: none }
 .explore:not(:lang(zh-TW)) .explore-section h2 { letter-spacing: normal; text-wrap: balance }
 .explore:not(:lang(zh-TW)) .explore-section :is(small, header button) { flex: none }
 .explore:not(:lang(zh-TW)) .explore-section header button { max-width: 31%; line-height: 1.45 }

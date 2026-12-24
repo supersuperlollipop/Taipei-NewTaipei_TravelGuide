@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { places, themes } from './travel'
 import { currentGroup, filterGroups, groupsFor, pickPlace } from './explore'
-import { Favorite, Picture } from './ui'
+import { Favorite, Picture, WrappedSelect } from './ui'
 import { usePassportStamps } from './Passport'
 import { PhotoCredit } from './PlaceStory'
 import { useLanguage } from './i18n/Language'
@@ -71,9 +71,8 @@ function Categories({ theme, group, groups, change }) {
       choose={name => change('theme', name)} />
     <div className="explore-anchor" ref={anchor} />
     <div className={'explore-bar paper' + (pinned ? ' pinned' : '')}>
-      {pinned && <select aria-label={t.changeTheme} value={theme} onChange={e => select('theme', e.target.value)}>
-        {themeOptions.map(({ name }) => <option key={name} value={name}>{t[name] || t.allThemes}</option>)}
-      </select>}
+      {pinned && <WrappedSelect label={t.changeTheme} value={theme} onChange={value => select('theme', value)}
+        options={themeOptions.map(({ name }) => [name, t[name] || t.allThemes])} />}
       <FilterRow label={t.groups} options={[{ name: '', icon: 0 }, ...groups]} selected={group}
         choose={name => select('group', name)} />
     </div>
@@ -226,14 +225,10 @@ export function Attractions({ memory }) {
         {districtName(district) || cityName(city) || t.region} {filtersOpen ? '⌃' : '⌄'}
       </button>
       <div id="explore-region" className={filtersOpen ? 'is-open' : ''}>
-        <select aria-label={t.city} value={city} onChange={event => change('city', event.target.value)}>
-          <option value="">{t.both}</option>
-          {cities.map(name => <option key={name} value={name}>{cityName(name)}</option>)}
-        </select>
-        <select aria-label={t.district} value={district} onChange={event => change('district', event.target.value)}>
-          <option value="">{t.district}</option>
-          {districts.map(name => <option key={name} value={name}>{districtName(name)}</option>)}
-        </select>
+        <WrappedSelect label={t.city} value={city} onChange={value => change('city', value)}
+          options={[['', t.both], ...cities.map(name => [name, cityName(name)])]} />
+        <WrappedSelect label={t.district} value={district} onChange={value => change('district', value)}
+          options={[['', t.district], ...districts.map(name => [name, districtName(name)])]} />
       </div>
       <div className="explore-count">
         <span role="status">{countPlaces(count, true)}</span>

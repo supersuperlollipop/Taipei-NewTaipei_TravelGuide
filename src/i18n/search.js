@@ -1,4 +1,5 @@
-import { allStations } from '../metro-lines.js'
+import { allStations, stationChinese } from '../metro-lines.js'
+import { catalogs } from './catalog.js'
 import { tripsAt } from '../metro-trips.js'
 import { stationNames } from './stations.js'
 import { bites } from './nearby-text.js'
@@ -30,6 +31,7 @@ for (const station of allStations) {
     const aliases = metro.get(id)
     aliases.add(station.code)
     aliases.add('MRT ' + station.code)
+    aliases.add(stationChinese(station.name))
     const labels = stationNames[station.name]
     if (labels) aliases.add(labels[1].endsWith('駅') ? labels[1] : labels[1] + '駅')
     for (const title of [...(labels ?? []), ...(otherNames[station.name] ?? [])]) {
@@ -50,10 +52,10 @@ export function stationAliases(place) {
 }
 
 export function searchAliases(place, food, nearby) {
-  const district = place.area.split('・')[1]
+  const areas = Object.values(catalogs).map(locale => locale.area(place))
   const snacks = food ? [food.dish, ...(nearby?.snacks ?? [])].flatMap(item => localFood[item] ?? []) : []
   const options = nearby?.options.flatMap(item => bites[item.name] || []) || []
   const themes = place.themes.flatMap(theme => messages[theme]?.slice(1) ?? [])
-  return [...(districts[district] ?? []), ...stationAliases(place), ...snacks, ...options,
+  return [...areas, ...stationAliases(place), ...snacks, ...options,
     streets[place.id], ...themes, ...(exploreMessages[place.type]?.slice(1) ?? [])]
 }

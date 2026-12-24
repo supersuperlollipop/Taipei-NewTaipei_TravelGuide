@@ -2,6 +2,7 @@ import React from 'react'
 import { Link } from 'react-router-dom'
 import { nextStops } from './nearby'
 import { areas, bites, directions } from './i18n/nearby-text'
+import { nearbySource } from './i18n/nearby-sources'
 import { useLanguage } from './i18n/Language'
 
 export function mapSearchUrl(query) {
@@ -9,7 +10,8 @@ export function mapSearchUrl(query) {
 }
 
 export function NearbyFoodList({ route }) {
-  const { t, lang, translated, nextStopName } = useLanguage()
+  const locale = useLanguage()
+  const { t, lang, translated, nextStopName } = locale
   const { placeId } = nextStops[route.next.id]
   const foodLabel = food => translated(bites[food], food)
   return <>
@@ -31,8 +33,8 @@ export function NearbyFoodList({ route }) {
     </Link>
     <details className="nearby-sources">
       <summary lang={lang}>{t.sources}</summary>
-      <ul lang="zh-TW">{route.sources.map(([title, url]) => <li key={url}>
-        <a className="inline-link" href={url} target="_blank" rel="noreferrer">{title} ↗</a>
+      <ul>{route.sources.map(([title, url]) => <li key={url}>
+        <a className="inline-link" href={url} target="_blank" rel="noreferrer">{nearbySource(title, locale)} ↗</a>
       </li>)}</ul>
     </details>
   </>

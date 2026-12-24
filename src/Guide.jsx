@@ -8,12 +8,12 @@ import { streetMenus } from './street-menu'
 import { StreetMenu } from './StreetMenu'
 import { byId } from './travel'
 import { FoodStreet, FoodCheck, FoodHeart, FoodPicture } from './FoodStreet'
-import { Picture, useTravel } from './ui'
+import { Picture, useTravel, WrappedSelect } from './ui'
 import { ShopBook } from './ShopBook'
 import { foodLanguage } from './i18n/food-language'
 import { useLanguage } from './i18n/Language'
 import { directions, extraStops } from './i18n/nearby-text'
-import { streets } from './i18n/streets'
+import { extraStreets, streets } from './i18n/streets'
 import { stationLabel } from './i18n/stories'
 import { PlaceStory } from './PlaceStory'
 import { allStations, metroPath } from './metro-lines'
@@ -45,10 +45,8 @@ function useFilters() {
 function FilterSelect({ title, value, onChange, all, options, display }) {
   return <label>
     <span>{title}</span>
-    <select value={value} onChange={event => onChange(event.target.value)}>
-      <option value="">{all}</option>
-      {options.map(option => <option key={option} value={option}>{display(option)}</option>)}
-    </select>
+    <WrappedSelect label={title} value={value} onChange={onChange}
+      options={[['', all], ...options.map(option => [option, display(option)])]} />
   </label>
 }
 
@@ -255,7 +253,7 @@ export function AttractionDetail() {
 }
 
 function NextStopDetail({ stop }) {
-  const { t, name, nextStopName, translated } = useLanguage()
+  const { t, name, nextStopName, translated, original } = useLanguage()
   const start = byId[stop.placeId]
   return <article className="wrap page next-stop">
     <Link className="inline-link guide-back" to={'/map?spot=' + start.id}>← {t.returnMap} · {name(start)}</Link>
@@ -263,7 +261,10 @@ function NextStopDetail({ stop }) {
       <Picture name="map" />
       <h1 className="heading">{nextStopName(stop)}</h1>
       <p>{translated(extraStops[stop.id], stop.intro)}</p>
-      <GuideFacts items={[[t.address, <span lang="zh-TW">{stop.address}</span>],
+      <GuideFacts items={[[t.address, <>
+        {!original && <span lang="en">{extraStreets[stop.id]}<br /></span>}
+        <span lang="zh-TW">{stop.address}</span>
+      </>],
         [t.directions, translated(directions[start.id], stop.directions)]]} />
       <a className="peach" href={googleMaps(stop, true)} target="_blank" rel="noreferrer">{t.navigate} ↗</a>
       <a className="inline-link" href={stop.source} target="_blank" rel="noreferrer">{t.placeSource} ↗</a>

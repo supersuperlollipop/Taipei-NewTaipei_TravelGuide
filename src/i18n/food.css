@@ -39,7 +39,6 @@
 .dish-story h3:not(:lang(zh)) { font-size: clamp(21px,2.2vw,32px); line-height: 1.5 }
 .meal-spread h3 { flex-wrap: wrap; font-size: 1.15em }
 .meal-spread section:first-child h3 { padding-inline: 15% }
-.meal-spread select { max-width: 100% }
 .meal-summary:not(:lang(zh)) :is(b,em) { white-space: normal; display: block }
 .meal-mini:not(:lang(zh)) > .meal-counter { position: static; grid-column: 2; justify-self: center; margin: 8px auto 0 }
 .meal-mini:not(:lang(zh)) > .meal-art { grid-row: 1 / span 2; align-self: center }
@@ -48,6 +47,7 @@
 .food-page .shop-actions { gap: 6px; flex-wrap: wrap }
 .food-tabs button { line-height: 1.6 }
 .food-header h1 { text-wrap: balance }
+.food-page:lang(my) :is(.food-header h1,.food-book,.guide-fields) { line-height: 1.8 }
 .food-page:lang(my) .food-intro p { font: 700 .9rem/1.9 var(--serif) }
 .food-grid:not(:lang(zh)) :is(.guide-card-summary,.shop-price) { line-height: 1.7; max-height: none; display: block }
 :is(.food-grid,.street-cards) .postcard h3 { text-wrap: balance }

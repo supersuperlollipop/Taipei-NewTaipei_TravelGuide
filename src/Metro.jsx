@@ -1,11 +1,11 @@
 import React, { useLayoutEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { lines, allStations, transfersAt } from './metro-lines'
+import { lines, allStations, transfersAt, stationChinese } from './metro-lines'
 import { tripsAt, isNearby } from './metro-trips'
 import { byId } from './travel'
 import { Picture, Favorite } from './ui'
 import { useLanguage } from './i18n/Language'
-import { metroLanguage, searchStations, stationChinese } from './i18n/metro-language'
+import { metroLanguage, searchStations } from './i18n/metro-language'
 import './metro.css'
 import MetroNetwork from './MetroNetwork'
 
