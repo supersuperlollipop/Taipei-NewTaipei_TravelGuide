@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { createPaperCurl } from './paper-curl.js'
-import { shouldTurn } from './paper-curve.js'
+import { dragProgress, shouldTurn } from './paper-curve.js'
 
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -22,6 +22,8 @@ export function usePageTurn(frame, page, pages, setPage, disabled) {
       .filter(a => a.animationName?.startsWith('leaf-'))
     const clock = animations.find(a => a.animationName === 'leaf-clock')
     const drag = pointer.current
+    // 直接讀取整段動畫的進度，讓畫布與旁邊的書籤同步起落。
+    clock?.effect.updateTiming({ easing: drag?.step ? 'linear' : 'cubic-bezier(.29,.16,.49,1)' })
     if (drag?.step) {
       drag.animations = animations
       scrub(drag)
@@ -33,7 +35,7 @@ export function usePageTurn(frame, page, pages, setPage, disabled) {
     let dirty = true
     function paint() {
       if (dirty) {
-        render = createPaperCurl(book, turning.direction === 'prev')
+        render = createPaperCurl(book, turning.direction === 'prev', turning.tilt)
         if (!render) {
           for (const animation of animations) animation.finish()
           return
@@ -46,10 +48,14 @@ export function usePageTurn(frame, page, pages, setPage, disabled) {
         render(progress)
         previous = progress
       }
-      request = requestAnimationFrame(paint)
+      request = drag?.held ? null : requestAnimationFrame(paint)
     }
-    function prepare() { dirty = true }
+    function schedule() {
+      if (active && request == null) request = requestAnimationFrame(paint)
+    }
+    function prepare() { dirty = true; schedule() }
     if (clock) {
+      if (drag?.step) drag.schedule = schedule
       paint()
       book.addEventListener('load', prepare, true)
       window.addEventListener('resize', prepare)
@@ -63,6 +69,8 @@ export function usePageTurn(frame, page, pages, setPage, disabled) {
     return () => {
       active = false
       cancelAnimationFrame(request)
+      book.style.removeProperty('--flat-start')
+      book.style.removeProperty('--flat-end')
       book.removeEventListener('load', prepare, true)
       window.removeEventListener('resize', prepare)
     }
@@ -71,20 +79,31 @@ export function usePageTurn(frame, page, pages, setPage, disabled) {
   function flip(to) {
     if (disabled || turning || to < 0 || to >= pages || to === page) return
     if (reducedMotion()) setPage(to)
-    else setTurning({ to, direction: to > page ? 'next' : 'prev' })
+    else {
+      const direction = to > page ? 'next' : 'prev'
+      const tilt = (pointer.current?.tilt ?? .135) * (direction === 'next' ? 1 : -1)
+      setTurning({ to, direction, tilt })
+    }
   }
 
   function scrub(drag) {
+    const position = drag.step > 0 ? dragProgress(drag.progress, drag.single)
+      : 1 - dragProgress(1 - drag.progress, drag.single)
     for (const animation of drag.animations || []) {
       animation.pause()
-      animation.currentTime = animation.effect.getTiming().duration * drag.progress
+      animation.currentTime = animation.effect.getTiming().duration * position
     }
+    drag.schedule?.()
   }
 
   function start(e) {
     suppressClick.current = false
     if (disabled || turning || !e.isPrimary || e.button !== 0 || e.target.closest('.city-tabs,.book-bear')) return
-    pointer.current = { id: e.pointerId, x: e.clientX, y: e.clientY, last: e.clientX, time: e.timeStamp, speed: 0 }
+    const bounds = e.currentTarget.getBoundingClientRect()
+    const single = matchMedia('(max-width: 800px)').matches
+    pointer.current = { id: e.pointerId, x: e.clientX, y: e.clientY, last: e.clientX, time: e.timeStamp, speed: 0,
+      single, width: bounds.width * (single ? .89 : .924),
+      tilt: ((e.clientY - bounds.top) / bounds.height - .48) * .34 }
   }
   function move(e) {
     const drag = pointer.current
@@ -99,9 +118,10 @@ export function usePageTurn(frame, page, pages, setPage, disabled) {
       e.currentTarget.setPointerCapture(e.pointerId)
       suppressClick.current = true
       drag.step = Math.sign(dx)
+      drag.held = true
       if (!reducedMotion()) flip(page + drag.step)
     }
-    drag.progress = Math.min(.99, Math.max(0, dx * drag.step / (e.currentTarget.clientWidth * .62)))
+    drag.progress = Math.min(.999, Math.max(0, dx * drag.step / drag.width))
     const speed = (drag.last - e.clientX) * drag.step / Math.max(8, e.timeStamp - drag.time)
     drag.speed = drag.speed * .45 + speed * .55
     drag.last = e.clientX
@@ -115,6 +135,8 @@ export function usePageTurn(frame, page, pages, setPage, disabled) {
     if (drag?.id !== e.pointerId) return
     pointer.current = null
     if (!drag.step) return
+    drag.held = false
+    drag.schedule?.()
     const speed = e.timeStamp - drag.time > 90 ? 0 : drag.speed
     drag.cancelled = e.type !== 'pointerup' || !shouldTurn(drag.progress, speed)
     if (!drag.animations) {
@@ -125,7 +147,7 @@ export function usePageTurn(frame, page, pages, setPage, disabled) {
       if (drag.cancelled && !drag.progress) animation.cancel()
       else if (drag.cancelled) animation.reverse()
       else {
-        animation.playbackRate = 1 + Math.min(1.2, Math.max(0, speed) * .48)
+        animation.playbackRate = 1.16 + Math.min(.8, Math.max(0, speed) * .4)
         animation.play()
       }
     }
@@ -145,5 +167,15 @@ export function usePageTurn(frame, page, pages, setPage, disabled) {
     onPointerCancel: release, onLostPointerCapture: release, onPointerLeave: release, onClickCapture: click,
     onDragStart: e => e.preventDefault(),
   }
-  return { turning, flip, gestures }
+  function settle() {
+    const drag = pointer.current
+    if (drag?.held) return release({ type: 'pointercancel', pointerId: drag.id })
+    // 關閉時讓紙張快些落下，保持正在前翻或退回的方向。
+    for (const motion of frame.current.getAnimations({ subtree: true })) {
+      if (motion.animationName?.startsWith('leaf-') && motion.playState === 'running') {
+        motion.updatePlaybackRate(Math.sign(motion.playbackRate) * 2.4)
+      }
+    }
+  }
+  return { turning, flip, gestures, settle }
 }

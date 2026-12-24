@@ -1,4 +1,4 @@
-import { paperCurve } from './paper-curve.js'
+import { paperCurve, singleRotation } from './paper-curve.js'
 import { drawStamp } from './draw-stamp.js'
 
 function surface(width, height) {
@@ -37,6 +37,15 @@ function printPage(page, paper, width, height) {
     ctx.fill()
     ctx.fillStyle = '#572a14'
     ctx.font = '800 ' + style.fontSize + ' ' + style.fontFamily
+    const count = el.querySelector('small')
+    if (count) {
+      const badge = count.getBoundingClientRect()
+      const title = el.firstChild.textContent.trim()
+      ctx.fillText(title, x + parseFloat(style.paddingLeft) + ctx.measureText(title).width / 2, y + rect.height / 2)
+      ctx.font = '800 ' + getComputedStyle(count).fontSize + ' ' + style.fontFamily
+      ctx.fillText(count.textContent, badge.left - paper.left + badge.width / 2, badge.top - paper.top + badge.height / 2)
+      return
+    }
     const text = el.textContent
     const mid = Math.ceil(text.length / 2)
     const lines = rect.height > parseFloat(style.lineHeight) * 1.5 ? [text.slice(0, mid), text.slice(mid)] : [text]
@@ -57,94 +66,133 @@ function printPage(page, paper, width, height) {
 }
 
 // 換頁的正反面各印一次。翻過曲面最前端的部分取背面，從書脊向外畫可自然遮住底層。
-export function createPaperCurl(book, backwards) {
+export function createPaperCurl(book, backwards, tilt) {
   const canvas = book.querySelector('canvas')
   const ctx = canvas.getContext('2d')
   if (!ctx) return null
   const single = matchMedia('(max-width: 800px)').matches
   const side = single ? '.current' : '[data-side="1"]'
-  const right = book.querySelector((backwards ? ':scope > ' : '.previous-spread ') + side)
-  const left = book.querySelector((backwards ? '.previous-spread ' : ':scope > ') + '[data-side="0"]')
+  const right = book.querySelector((backwards ? '.open-spread ' : '.previous-spread ') + side)
+  const left = book.querySelector((backwards ? '.previous-spread ' : '.open-spread ') + '[data-side="0"]')
   const bounds = book.getBoundingClientRect()
   const page = right.getBoundingClientRect()
-  const scale = Math.max(1.35, Math.min(2, devicePixelRatio))
+  const scale = Math.max(1, Math.min(1.65, devicePixelRatio))
   const w = bounds.width * (single ? .89 : .462)
   const h = page.height + bounds.width * (single ? .045 : .023)
   const spine = bounds.width * (single ? .055 : .5)
   const top = page.top - bounds.top - bounds.width * (single ? .014 : .01)
   const size = Math.round(w * scale)
   const height = Math.round(h * scale)
-  const segments = Math.ceil(w)
-  canvas.width = Math.round(bounds.width * scale)
-  canvas.height = Math.round(bounds.height * 1.5 * scale)
-  const pad = bounds.height * .25
+  const segments = Math.min(180, Math.ceil(w / 3))
+  const area = canvas.getBoundingClientRect()
+  canvas.width = Math.round(area.width * scale)
+  canvas.height = Math.round(area.height * scale)
   const front = printPage(right, { left: bounds.left + spine, top: bounds.top + top, width: w, height: h }, size, height)
   const back = single ? null : printPage(left, { left: bounds.left + spine - w, top: bounds.top + top, width: w, height: h }, size, height)
-  const lit = surface(size, height * (single ? 1 : 2))
-  const light = lit.getContext('2d')
+  // 手機沒有可攤開的左頁，翻過去時只露出紙背，避免出現鏡像文字。
   const crease = w * .065
+  const offset = bounds.top - area.top + top
+  const origin = spine * scale
+  const trims = Array.from({ length: segments + 1 }, (_, i) => {
+    const edge = Math.max(0, crease - w * (1 - i / segments))
+    return crease - Math.sqrt(Math.max(0, crease ** 2 - edge ** 2))
+  })
 
   function render(progress) {
     const t = backwards ? 1 - progress : progress
-    const points = paperCurve(t, segments, single)
+    const points = paperCurve(single ? t * singleRotation : t, segments)
     const lift = Math.sin(Math.PI * t)
-    const slide = single ? Math.pow(t, 5) * w * .36 : 0
-    // 在平面上先做好明暗，再隨紙面一起捲。斜照的光會落在不同的紙纖維上。
-    for (const [i, face] of [front, back].entries()) {
-      if (!face) continue
-      const shade = light.createLinearGradient(i ? size : 0, 0, i ? 0 : size, 0)
-      for (let k = 0; k <= 16; k++) {
-        const u = k / 16
-        const angle = points[Math.max(1, Math.round(u * segments))].angle
-        const amount = (.11 - .19 * Math.cos(angle - 1.05) * (i ? -1 : 1)) * lift
-        shade.addColorStop(u, amount > 0 ? 'rgba(115,49,8,' + amount + ')' : 'rgba(255,255,241,' + (-amount * 6) + ')')
-      }
-      light.drawImage(face, 0, i * height)
-      light.fillStyle = shade
-      light.fillRect(0, i * height, size, height)
+    const projected = points.map(({ x, z }, i) => {
+      const rise = z * w
+      const trim = trims[i]
+      const skew = rise * tilt
+      return { x: x * w + skew, y: trim - rise * .23,
+        bottom: x * w - skew, base: h - trim + rise * .09 }
+    })
+    const tip = projected.at(-1)
+    const fold = points.findIndex(p => p.angle > Math.PI / 2)
+    const peak = fold < 0 ? segments : fold - 1
+
+    // 紙張尚未抬起、即將貼平時，與原來的文字及印章交接。
+    const flat = Math.max(0, 1 - (single ? t : Math.min(t, 1 - t)) / .055)
+    canvas.style.opacity = 1 - flat
+    // 透明時下方只留同一組印章，畫布完全遮住後才換底頁。
+    book.style.setProperty('--flat-start', progress < .5 && flat > 0 ? 1 : 0)
+    book.style.setProperty('--flat-end', progress > .5 && flat > 0 ? 1 : 0)
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+    ctx.clearRect(0, 0, canvas.width, canvas.height)
+    ctx.setTransform(scale, 0, 0, scale, origin, offset * scale)
+    ctx.save()
+    if (single) {
+      ctx.beginPath()
+      ctx.rect(0, -offset, w * 1.06, area.height)
+      ctx.clip()
     }
 
-    ctx.setTransform(scale, 0, 0, scale, (spine - slide) * scale, (pad + top) * scale)
-    ctx.clearRect(slide - spine, -pad - top, bounds.width, bounds.height * 1.5)
-    const reach = points.at(-1).x * w
-    const shadow = ctx.createLinearGradient(Math.min(0, reach) - w * .18, 0, Math.max(0, reach) + w * .28, 0)
-    shadow.addColorStop(0, '#81330600')
-    shadow.addColorStop(.48, '#853a09a6')
-    shadow.addColorStop(1, '#853a0900')
+    // 投影跟著紙端移動，紙張越高，陰影越寬、邊界越柔和。
+    const reach = (tip.x + tip.bottom) / 2
+    const width = w * (.045 + lift * .29)
+    const shadow = ctx.createLinearGradient(reach - width, 0, reach + width, 0)
+    shadow.addColorStop(0, '#70340e00')
+    shadow.addColorStop(.55, '#71331288')
+    shadow.addColorStop(1, '#70340e00')
     ctx.globalAlpha = lift
     ctx.fillStyle = shadow
-    ctx.fillRect(single ? slide : -w, 0, single ? w : 2 * w, h)
+    ctx.fillRect(-w, 0, 2 * w, h)
     ctx.globalAlpha = 1
 
-    // 每條紙帶依高度投影。下角比上角先動，紙端保留圓角。
-    const projected = points.map(({ x, z }, i) => {
-      const edge = Math.max(0, crease - w * (1 - i / segments))
-      const trim = crease - Math.sqrt(Math.max(0, crease ** 2 - edge ** 2))
-      const rise = z * w
-      return { x: x * w + rise * .26, y: trim - rise * .31,
-        skew: -rise * .42, length: h - 2 * trim + rise * .17 }
-    })
-    for (let i = 0; i < segments; i++) {
-      const a = projected[i]
-      const b = projected[i + 1]
-      const reverse = points[i + 1].angle > Math.PI / 2
-      const dx = b.x - a.x
-      const span = Math.max(Math.abs(dx), Math.abs(dx + b.skew - a.skew))
-      const start = reverse && back ? segments - i - 1 : i
-      ctx.setTransform(scale, 0, a.skew * scale, a.length * scale,
-        (spine - slide + a.x + Math.min(0, dx)) * scale, (pad + top + a.y) * scale)
-      ctx.drawImage(lit, start * size / segments, reverse && back ? height : 0, size / segments, height,
-        -.5 / scale, 0, span + 1 / scale, 1)
+    // 正反面分開畫，直接在投影後的紙面覆上明暗，省去逐幀重印兩張大圖。
+    function drawSide(from, to, reverse) {
+      if (from === to) return
+      const face = reverse ? back : front
+      if (face) {
+        for (let i = from; i < to; i++) {
+          const a = projected[i]
+          const b = projected[i + 1]
+          const dx = b.x - a.x
+          const span = Math.max(Math.abs(dx), Math.abs(b.bottom - a.bottom))
+          const start = reverse ? segments - i - 1 : i
+          ctx.setTransform(scale, 0, (a.bottom - a.x) * scale, (a.base - a.y) * scale,
+            origin + (a.x + Math.min(0, dx)) * scale, (offset + a.y) * scale)
+          ctx.drawImage(face, start * size / segments, 0, size / segments, height,
+            -.5 / scale, 0, span + 1 / scale, 1)
+        }
+        ctx.setTransform(scale, 0, 0, scale, origin, offset * scale)
+      }
+
+      ctx.beginPath()
+      for (let i = from; i <= to; i++) ctx.lineTo(projected[i].x, projected[i].y)
+      for (let i = to; i >= from; i--) ctx.lineTo(projected[i].bottom, projected[i].base)
+      ctx.closePath()
+      if (!face) {
+        ctx.fillStyle = '#fff0d5'
+        ctx.fill()
+      }
+      const start = projected[from]
+      const end = projected[to]
+      const shade = ctx.createLinearGradient(start.x, start.y, end.x, end.y)
+      shade.addColorStop(0, reverse ? '#87431a84' : '#7937134d')
+      shade.addColorStop(.2, reverse ? '#b06b3433' : '#b56a3219')
+      shade.addColorStop(.64, '#fffee8a8')
+      shade.addColorStop(1, reverse ? '#c887473b' : '#a05e306b')
+      ctx.globalAlpha = lift
+      ctx.fillStyle = shade
+      ctx.fill()
+      ctx.globalAlpha = 1
+      ctx.strokeStyle = '#d59d69'
+      ctx.lineWidth = .8
+      ctx.stroke()
     }
-    // 紙緣反光使捲起的薄頁與下面的紙堆分開。
-    const tip = projected.at(-1)
-    ctx.setTransform(scale, 0, 0, scale, (spine - slide) * scale, (pad + top) * scale)
+    drawSide(0, peak, false)
+    drawSide(peak, segments, true)
     ctx.beginPath()
     ctx.moveTo(tip.x, tip.y)
-    ctx.lineTo(tip.x + tip.skew, tip.y + tip.length)
-    ctx.strokeStyle = '#fff3d4'
-    ctx.lineWidth = 1.4
+    ctx.lineTo(tip.bottom, tip.base)
+    ctx.strokeStyle = '#fff8dc'
+    ctx.lineWidth = 1.5
     ctx.stroke()
+    ctx.restore()
   }
   return render
 }

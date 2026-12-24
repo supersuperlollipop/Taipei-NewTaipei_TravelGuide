@@ -241,6 +241,7 @@ export function PassportPage() {
   const { state } = useLocation()
   const initial = findStamp(arrival?.id) || state?.returnView
   const [cover, setCover] = useState(() => !initial && !reducedMotion() ? 'opening' : null)
+  const [closePending, setClosePending] = useState(false)
   const [city, setCity] = useState(initial?.city || 0)
   const [page, setPage] = useState(initial?.page || 0)
   const [query, setQuery] = useState(initial?.query || '')
@@ -255,10 +256,16 @@ export function PassportPage() {
   function close() {
     if (cover === 'closing') return
     if (reducedMotion()) return leave()
+    if (turning) {
+      setClosePending(true)
+      settle()
+      return
+    }
     if (cover === 'opening') {
       // 使用者還沒等書攤開就關閉，從當下位置收回。
       for (const animation of dialog.current.getAnimations({ subtree: true })) {
-        if (animation.playbackRate > 0 && animation.playState === 'running') animation.reverse()
+        if (animation.effect.getTiming().iterations !== Infinity && animation.playbackRate > 0 &&
+          animation.playState === 'running') animation.reverse()
       }
       return
     }
@@ -332,12 +339,19 @@ export function PassportPage() {
           const img = new Image()
           img.fetchPriority = 'low'
           img.src = art(stampArt(place, ids.includes(place.id)))
+          img.decode?.().catch(() => {})
         }
       }
     }
   }, [current, totalPages, overview, extras, ids])
-  const { turning, flip, gestures } = usePageTurn(frame, current, totalPages, setPage,
+  const { turning, flip, gestures, settle } = usePageTurn(frame, current, totalPages, setPage,
     Boolean(cover || overview || extras || fresh || reward))
+  useLayoutEffect(() => {
+    if (closePending && !turning) {
+      setClosePending(false)
+      close()
+    }
+  }, [closePending, turning])
   useLayoutEffect(() => {
     // 拖曳時原本取得焦點的景點會離開畫面，讓方向鍵仍可繼續翻頁。
     if (document.activeElement === document.body) title.current.focus({ preventScroll: true })
@@ -401,17 +415,22 @@ export function PassportPage() {
             <PassportEffects cover={cover} captain={wearing('captain')} fresh={fresh} turning={turning} />
             <div className="city-tabs" role="group" aria-label="選擇城市">
               {cities.map((name, i) => <button key={name} aria-pressed={active === i} disabled={!filtered[i].length}
-                onClick={() => { turn(sections[i].length ? current : 0); setCity(i) }}>
+                onClick={() => { if (!cover && !turning) { turn(sections[i].length ? current : 0); setCity(i) } }}>
                 {name} <small>{counts[i]}/{chapters[i].length}</small>
               </button>)}
             </div>
           </>}
-          {sections.map((list, i) => <StampPage key={cities[i] + (turning?.to ?? current)} list={list} side={i} active={active}
-            counts={counts} fresh={fresh} view={view} empty={filtered[i].length ? '這一頁沒有其他章了' : '沒有符合條件的景點'} />)}
-          {turning && <><div className="previous-spread" inert aria-hidden="true">
-            {spread(current).map((list, i) => <StampPage key={cities[i]} list={list} side={i}
-              active={active} counts={counts} view={view} />)}
-          </div><canvas className="curl-sheet" aria-hidden="true" /></>}
+          {/* 留住正在看的那一頁，翻動時不用重新載入它的印章。 */}
+          {(turning ? [current, turning.to] : [current]).map(index => {
+            const previous = Boolean(turning && index === current)
+            const pages = previous ? spread(current) : sections
+            return <div key={index} className={previous ? 'previous-spread' : 'open-spread'}
+              inert={previous} aria-hidden={previous || undefined}>
+              {pages.map((list, i) => <StampPage key={cities[i]} list={list} side={i} active={active}
+                counts={counts} fresh={fresh} view={view} empty={filtered[i].length ? '這一頁沒有其他章了' : '沒有符合條件的景點'} />)}
+            </div>
+          })}
+          {turning && <canvas className="curl-sheet" aria-hidden="true" />}
           {!overview && <>
             <button className="page-edge left" disabled={!current} aria-label="點左側書頁翻回上一頁"
               onClick={() => flip(current - 1)}>‹</button>
