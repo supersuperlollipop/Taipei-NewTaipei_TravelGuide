@@ -6,7 +6,7 @@ export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)'
 
 // 點按、鍵盤和拖曳共用同一組書頁動畫。放手前只預覽，翻完才更新頁碼。
 export function usePageTurn(frame, page, pages, setPage, disabled, options = {}) {
-  const { createCurl = createPaperCurl, single, loop = false } = options
+  const { createCurl = createPaperCurl, single, lang, loop = false } = options
   const [turning, setTurning] = useState(null)
   const pointer = useRef(null)
   const returning = useRef(false)
@@ -65,6 +65,7 @@ export function usePageTurn(frame, page, pages, setPage, disabled, options = {})
       paint()
       book.addEventListener('load', prepare, true)
       window.addEventListener('resize', prepare)
+      document.fonts.addEventListener('loadingdone', prepare)
     }
     // 改變視窗大小或切換減少動態效果，瀏覽器可能會取消動畫。
     Promise.allSettled(animations.map(a => a.finished)).then(() => {
@@ -79,8 +80,9 @@ export function usePageTurn(frame, page, pages, setPage, disabled, options = {})
       book.style.removeProperty('--flat-end')
       book.removeEventListener('load', prepare, true)
       window.removeEventListener('resize', prepare)
+      document.fonts.removeEventListener('loadingdone', prepare)
     }
-  }, [turning, frame, setPage, disabled, createCurl, single, page])
+  }, [turning, frame, setPage, disabled, createCurl, single, page, lang])
 
   function flip(requested) {
     const to = loop ? (requested + pages) % pages : requested

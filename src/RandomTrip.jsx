@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { landmarks } from './travel'
 import { Picture } from './ui'
 import { useLanguage } from './i18n/Language'
+import LanguagePicker from './i18n/LanguagePicker'
 import './draw.css'
 
 function draw(previous) {
@@ -22,7 +23,7 @@ function ShakingBear() {
 }
 
 export default function RandomTrip({ expanded, previous, choose, close }) {
-  const { t, name, area, original } = useLanguage()
+  const { t, name, area, original, lang } = useLanguage()
   const dialog = useRef(null)
   const [place, setPlace] = useState(() => draw(previous))
   const [reduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -52,7 +53,7 @@ export default function RandomTrip({ expanded, previous, choose, close }) {
     close()
   }
 
-  return <dialog ref={dialog} aria-label={t.random} onCancel={dismiss}
+  return <dialog lang={lang} ref={dialog} aria-label={t.random} onCancel={dismiss}
     onKeyDown={event => event.stopPropagation()}
     onClick={event => { if (event.target === dialog.current) dismiss() }}
     className={'passport-dialog draw-dialog' + (headerVisible ? ' with-header' : '')}>
@@ -60,6 +61,7 @@ export default function RandomTrip({ expanded, previous, choose, close }) {
       <button className="passport-close" aria-label={t.close} onClick={dismiss}>
         <Picture name="passport/close" />
       </button>
+      <LanguagePicker />
       {original ? <Picture name="journey/title" alt={t.random} className="draw-sign" />
         : <h2 className="draw-sign"><Picture name="dice" />{t.random}<Picture name="blossom" /></h2>}
       <Picture name="petals" className="draw-petals" />

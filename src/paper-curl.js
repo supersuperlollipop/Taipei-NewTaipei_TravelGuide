@@ -8,6 +8,31 @@ function surface(width, height) {
   return canvas
 }
 
+// 從實際排版讀取每行的字元範圍，避免翻頁時拆開音節或把文字硬切成兩半。
+export function printWrappedText(ctx, el, paper, rect, lineHeight) {
+  const text = el.firstChild.data
+  const range = document.createRange()
+  let middle, line = ''
+  function flush() {
+    if (line.trim()) ctx.fillText(line.trim(), rect.left - paper.left + rect.width / 2,
+      middle - paper.top, rect.width)
+    line = ''
+  }
+  const segments = new Intl.Segmenter(document.documentElement.lang).segment(text)
+  for (const { segment, index } of segments) {
+    range.setStart(el.firstChild, index)
+    range.setEnd(el.firstChild, index + segment.length)
+    const glyph = range.getBoundingClientRect()
+    const center = glyph.top + glyph.height / 2
+    if (middle === undefined || Math.abs(center - middle) > lineHeight / 2) {
+      flush()
+      middle = center
+    }
+    line += segment
+  }
+  flush()
+}
+
 // 只在翻頁期間繪製紙面。沿用目前頁面中的印章、收集狀態和實際排版。
 function printPage(page, paper, width, height) {
   const face = surface(width, height)
@@ -36,7 +61,7 @@ function printPage(page, paper, width, height) {
     ctx.roundRect(x, y, rect.width, rect.height, rect.height * .28)
     ctx.fill()
     ctx.fillStyle = '#572a14'
-    ctx.font = '800 ' + style.fontSize + ' ' + style.fontFamily
+    ctx.font = style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily
     const count = el.querySelector('small')
     if (count) {
       const badge = count.getBoundingClientRect()
@@ -46,10 +71,10 @@ function printPage(page, paper, width, height) {
       ctx.fillText(count.textContent, badge.left - paper.left + badge.width / 2, badge.top - paper.top + badge.height / 2)
       return
     }
-    const text = el.textContent
-    const mid = Math.ceil(text.length / 2)
-    const lines = rect.height > parseFloat(style.lineHeight) * 1.5 ? [text.slice(0, mid), text.slice(mid)] : [text]
-    lines.forEach((line, i) => ctx.fillText(line, x + rect.width / 2, y + rect.height * (i + .5) / lines.length, rect.width * .97))
+    const lineHeight = parseFloat(style.lineHeight)
+    if (Intl.Segmenter && rect.height > lineHeight * 1.5) {
+      printWrappedText(ctx, el, paper, rect, lineHeight)
+    } else ctx.fillText(el.textContent, x + rect.width / 2, y + rect.height / 2, rect.width)
   }
   label(page.querySelector('h2'), left ? '#b8dffa' : '#e2cefa')
   for (const slot of page.querySelectorAll('.stamp-slot')) {

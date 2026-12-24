@@ -1,7 +1,9 @@
 import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useLanguage } from './i18n/Language'
-import { byId } from './travel'
+import LanguagePicker from './i18n/LanguagePicker'
+import { passportLanguage } from './i18n/passport-language'
+import { byId, landmarks } from './travel'
 import { Picture, PlacePicture, art, useCollection } from './ui'
 import { reducedMotion, usePageTurn } from './usePageTurn'
 import { PassportEffects, PrizeCompanion } from './PassportEffects'
@@ -13,6 +15,14 @@ import {
 const Passport = createContext(null)
 const progressKey = 'shuangbei.passport'
 const infoKey = progressKey + '.details'
+
+function useFolio() {
+  return passportLanguage(useLanguage())
+}
+
+function fontFamily() {
+  return getComputedStyle(document.documentElement).getPropertyValue('--serif').trim() || 'serif'
+}
 
 function readDetails() {
   try {
@@ -88,22 +98,24 @@ export function PassportButton() {
 }
 
 export function StampButton({ place, compact = false }) {
-  const { t, name } = useLanguage()
+  const { t, name, m } = useFolio()
   const { ids, stamp } = useContext(Passport)
   const saved = ids.includes(place.id)
   return <button className="stamp-button" onClick={() => stamp(place.id)}
     aria-label={saved ? t.stamped + ' · ' + t.passport : t.stamp + ' · ' + name(place)}>
     <Picture name={saved ? 'passport/check' : 'passport/stamp'} />
-    {compact ? (saved ? t.stamped : t.stamp) : (saved ? '已集章・查看護照' : '蓋上這一站的紀念章')}
+    {compact ? (saved ? t.stamped : t.stamp) : m(saved ? '已集章・查看護照' : '蓋上這一站的紀念章')}
   </button>
 }
 
 function StampSlot({ place, fresh, view }) {
   const { ids, dates } = useContext(Passport)
-  const { id, name } = place
+  const { t, m, day, name } = useFolio()
+  const { id } = place
   const collected = ids.includes(id)
-  const date = collected && dates[id]
-  const label = name + (date ? '，' + date + ' 集章' : collected ? '，已收集' : '，尚未收集') + '，查看景點'
+  const date = collected && day(dates[id])
+  const status = m(collected ? '已收集' : '未收集')
+  const label = [name(place), status, date, t.view].filter(Boolean).join(' · ')
   return <Link className={'stamp-slot' + (fresh ? ' newly-stamped' : '')}
     data-stamp={id} aria-label={label} title={label} to={'/attractions/' + id} state={{ fromPassport: view }}>
     <div className="stamp-art">
@@ -117,74 +129,107 @@ function StampSlot({ place, fresh, view }) {
         <Picture className="stamp-stars" name="passport/stars" />
       </>}
     </div>
-    <span>{name}</span>
-    {view.overview && collected && <small>{date || '已收集'}</small>}
+    <span>{name(place)}</span>
+    {view.overview && collected && <small>{date || status}</small>}
   </Link>
 }
 
 function RewardDialog({ reward, close }) {
   const dialog = useRef(null)
   const { ids, wearing, wear } = useContext(Passport)
-  const { name, art: icon, title, wearable, count } = reward
-  const unlocked = reward === classic ? hasClassic(ids) : ids.length >= count
+  const locale = useFolio()
+  const { t, lang, original, m, remaining } = locale
+  const { art: icon, wearable, count } = reward
+  const name = m(reward.name)
+  const needed = reward === classic ? landmarks.filter(p => !ids.includes(p.id)).length : count - ids.length
+  const unlocked = needed <= 0
+  const [postcard, setPostcard] = useState(null)
+  const translateCard = unlocked && reward === classic && !original
+  const card = postcard?.lang === lang ? postcard : null
+  const image = translateCard ? card?.url : art('passport/' + icon)
+  const filename = t.brand + '-' + name + (translateCard && card?.type === 'image/png' ? '.png' : '.webp')
+  useEffect(() => {
+    setPostcard(null)
+    if (!translateCard) return
+    let active = true
+    let url
+    const family = fontFamily()
+    import('./passport-image').then(({ makePostcard }) => makePostcard(locale, family))
+      .then(blob => {
+        if (!active) return
+        url = URL.createObjectURL(blob)
+        setPostcard({ lang, url, type: blob.type })
+      })
+      .catch(() => { if (active) setPostcard({ lang, error: true }) })
+    return () => {
+      active = false
+      if (url) URL.revokeObjectURL(url)
+    }
+  }, [translateCard, lang])
   useLayoutEffect(() => {
     const el = dialog.current
     el.showModal()
     return () => el.close()
   }, [])
-  return <dialog ref={dialog} className="prize-dialog paper" aria-label={name} onCancel={close}
+  return <dialog lang={lang} ref={dialog} className="prize-dialog paper" aria-label={name} onCancel={close}
     onClick={e => { if (e.target === dialog.current) close() }}>
     <div>
-      <button className="passport-close" aria-label="關閉獎勵" onClick={close}><Picture name="passport/close" /></button>
+      <button className="passport-close" aria-label={t.close} onClick={close}><Picture name="passport/close" /></button>
+      <LanguagePicker />
       {unlocked && <PrizeCompanion captain={wearing('captain')} />}
-      <p>{unlocked ? '已解鎖' : '尚未解鎖'}・{title}</p>
+      <p>{m(unlocked ? '已解鎖' : '尚未解鎖')} · {m(reward.title)}</p>
       <h2>{name}</h2>
-      <Picture className={'prize-art' + (unlocked ? '' : ' locked')} name={'passport/' + icon} />
+      {image ? <img className={'prize-art' + (unlocked ? '' : ' locked')} src={image} alt={name} />
+        : <p role="status">{card?.error ? m('圖片製作失敗，請再試一次。') : m('製作紀念圖中…')}</p>}
       {unlocked ? <div className="prize-buttons">
         {wearable && <button className="folio-button" onClick={() => wear(icon)}>
-          {wearing(icon) ? '恢復原樣' : '套用' + (icon === 'captain' ? '造型' : '封面')}
+          {m(wearing(icon) ? '恢復原樣' : icon === 'captain' ? '套用造型' : '套用封面')}
         </button>}
-        <a className="peach" href={art('passport/' + icon)} download={'雙北漫遊-' + name + '.webp'}>下載獎勵 ↓</a>
-      </div> : <p>再收集 {count - ids.length} 枚紀念章就能領取！</p>}
+        {image && <a className="peach" href={image} download={filename}>{m('下載獎勵')} ↓</a>}
+      </div> : <p>{remaining(needed)}</p>}
     </div>
   </dialog>
 }
 
 function Milestones({ count, show }) {
   const { ids } = useContext(Passport)
+  const { m, stamps } = useFolio()
   return <section className="milestones">
-    <h2>我的里程碑</h2>
+    <h2>{m('我的里程碑')}</h2>
     <div>{rewards.map(reward => {
       const locked = count < reward.count
       return <button key={reward.art} onClick={() => show(reward)} aria-haspopup="dialog"
-        aria-label={reward.count + ' 枚，' + reward.name + (locked ? '，未解鎖' : '，已解鎖')}>
+        aria-label={[stamps(reward.count), m(reward.name), m(locked ? '尚未解鎖' : '已解鎖')].join(' · ')}>
         <span className={'prize-icon ' + reward.art}>
           <Picture name={'passport/' + reward.art} />
           {locked ? <i className="prize-lock" /> : <Picture name="passport/check" className="prize-tick" />}
         </span>
-        <strong>{reward.count} 枚</strong>
-        <small>{reward.title}</small>
+        <strong>{stamps(reward.count)}</strong>
+        <small>{m(reward.title)}</small>
       </button>
     })}</div>
-    {hasClassic(ids) && <button className="inline-link" onClick={() => show(classic)}>領取八景紀念明信片 →</button>}
+    {hasClassic(ids) && <button className="inline-link" onClick={() => show(classic)}>{m(classic.name)} →</button>}
   </section>
 }
 
 function Recommendation({ next, view }) {
   const { wearing } = useContext(Passport)
+  const { m, name } = useFolio()
   return <section className="stamp-next">
     <Picture name={'passport/' + (wearing('captain') ? 'captain' : next ? 'guide' : 'cheer')} />
     <div>
-      <h2>{next ? '漫漫推薦下一站' : '雙北傳奇旅人'}</h2>
+      <h2>{m(next ? '漫漫推薦下一站' : '雙北傳奇旅人')}</h2>
       {next ? <Link to={'/attractions/' + next.id} state={{ fromPassport: view }}>
         <span className="taped"><PlacePicture place={next} /></span>
-        <span>{next.name}<b className="peach">前往集章 →</b></span>
-      </Link> : <p>恭喜你集滿 {totals} 枚紀念章！<br />下載護照，留下這趟旅行的回憶。</p>}
+        <span>{name(next)}<b className="peach">{m('前往集章')} →</b></span>
+      </Link> : <p>{m('恭喜你集滿 # 枚紀念章！').replace('#', totals)}<br />{m('下載護照，留下這趟旅行的回憶。')}</p>}
     </div>
   </section>
 }
 
 function DownloadButton() {
+  const locale = useFolio()
+  const { m, original } = locale
   const { ids, dates, wearing } = useContext(Passport)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(false)
@@ -192,8 +237,9 @@ function DownloadButton() {
     setBusy(true)
     setError(false)
     try {
+      const family = fontFamily()
       const { downloadPassport } = await import('./passport-image')
-      await downloadPassport(ids, dates, wearing('midnight'), wearing('captain'))
+      await downloadPassport(ids, dates, wearing('midnight'), wearing('captain'), locale, family)
     } catch {
       setError(true)
     } finally {
@@ -202,35 +248,38 @@ function DownloadButton() {
   }
   return <div className="passport-download">
     <button className="peach" disabled={busy} onClick={download}>
-      <Picture name="passport/cover" />{busy ? '製作紀念圖中…' : '下載旅行護照'}
+      <Picture name={original ? 'passport/cover' : 'passport/stamp'} />{m(busy ? '製作紀念圖中…' : '下載旅行護照')}
     </button>
-    {error && <small role="alert">圖片製作失敗，請再試一次。</small>}
+    {error && <small role="alert">{m('圖片製作失敗，請再試一次。')}</small>}
   </div>
 }
 
 function PageControls({ page, pages, turn }) {
-  return <div className="turn-pages" role="group" aria-label="護照翻頁">
-    <button disabled={!page} onClick={() => turn(page - 1)} aria-label="上一頁">‹</button>
-    <label className="page-index" title="跳至指定頁">
+  const { t, m } = useFolio()
+  return <div className="turn-pages" role="group" aria-label={m('護照翻頁')}>
+    <button disabled={!page} onClick={() => turn(page - 1)} aria-label={t.上一頁}>‹</button>
+    <label className="page-index" title={t.跳到指定頁}>
       <span aria-live="polite">{page + 1} / {pages}</span>
-      <select aria-label="跳至指定頁" value={page} onChange={e => turn(Number(e.target.value))}>
-        {Array.from({ length: pages }, (_, i) => <option key={i} value={i}>第 {i + 1} 頁</option>)}
+      <select aria-label={t.跳到指定頁} value={page} onChange={e => turn(Number(e.target.value))}>
+        {Array.from({ length: pages }, (_, i) => <option key={i} value={i}>{m('第 # 頁').replace('#', i + 1)}</option>)}
       </select>
     </label>
-    <button disabled={page + 1 === pages} onClick={() => turn(page + 1)} aria-label="下一頁">›</button>
+    <button disabled={page + 1 === pages} onClick={() => turn(page + 1)} aria-label={t.下一頁}>›</button>
   </div>
 }
 
 function StampPage({ list, side, active, counts, view, fresh, empty }) {
-  return <section aria-label={cities[side]} data-side={side}
+  const { cityName } = useLanguage()
+  return <section aria-label={cityName(cities[side])} data-side={side}
     className={'stamp-page' + (side === active ? ' current' : '')}>
-    <h2>{cities[side]} <small>{counts[side]} / {chapters[side].length}</small></h2>
+    <h2>{cityName(cities[side])} <small>{counts[side]} / {chapters[side].length}</small></h2>
     {list.length ? list.map(place => <StampSlot key={place.id} place={place} fresh={fresh === place.id} view={view} />)
       : <p>{empty}</p>}
   </section>
 }
 
 export function PassportPage() {
+  const { t, lang, original, m, name, cityName, countPlaces } = useFolio()
   const navigate = useNavigate()
   const dialog = useRef(null)
   const title = useRef(null)
@@ -349,7 +398,7 @@ export function PassportPage() {
     }
   }, [current, totalPages, overview, extras, ids])
   const { turning, flip, gestures, settle } = usePageTurn(frame, current, totalPages, setPage,
-    Boolean(cover || overview || extras || fresh || reward))
+    Boolean(cover || overview || extras || fresh || reward), { lang })
   useLayoutEffect(() => {
     if (closePending && !turning) {
       setClosePending(false)
@@ -377,30 +426,34 @@ export function PassportPage() {
     turn(0)
   }
 
-  return <dialog lang="zh-TW" className={'passport-home' + (wearing('midnight') ? ' midnight' : '')} ref={dialog}
-    data-cover={cover} aria-label="旅行護照" onKeyDown={event => {
+  return <dialog lang={lang} className={'passport-home' + (wearing('midnight') ? ' midnight' : '')} ref={dialog}
+    data-cover={cover} aria-label={t.passport} onKeyDown={event => {
       if (overview || extras || reward || event.target.tagName === 'SELECT') return
       if (event.key === 'ArrowLeft') flip(current - 1)
       if (event.key === 'ArrowRight') flip(current + 1)
     }} onCancel={e => { if (e.target === dialog.current) { e.preventDefault(); close() } }}
     onClick={e => { if (e.target === dialog.current) close() }}>
     <div ref={wrap} className={'passport-wrap' + (overview || extras ? ' folio-panel' : '')}>
-      <h1 ref={title} tabIndex={-1}><Picture name="passport/title" alt="旅行護照" /></h1>
-      <button className="passport-close" aria-label="關閉旅行護照" onClick={close}>
+      <h1 ref={title} tabIndex={-1}>
+        {original ? <Picture name="passport/title" alt={t.passport} />
+          : <span className="folio-title"><Picture name="passport/compass" />{t.passport}</span>}
+      </h1>
+      <LanguagePicker />
+      <button className="passport-close" aria-label={t.close + ' · ' + t.passport} onClick={close}>
         <Picture name="passport/close" />
       </button>
-      {(overview || extras) && <button className="folio-button back-book" onClick={() => switchPanel('book')}>‹ 返回護照</button>}
+      {(overview || extras) && <button className="folio-button back-book" onClick={() => switchPanel('book')}>‹ {m('返回護照')}</button>}
       {overview && <div className="stamp-tools">
-        <label><span className="sr-only">搜尋景點</span><input type="search" value={query} placeholder="搜尋景點"
+        <label><span className="sr-only">{t.findPlace}</span><input type="search" value={query} placeholder={t.findPlace}
           onChange={e => { setQuery(e.target.value); turn(0) }} /></label>
-        <div role="group" aria-label="集章狀態">
+        <div role="group" aria-label={m('集章狀態')}>
           {['全部', '已收集', '未收集'].map(value => <button key={value} aria-pressed={value === filter}
-            onClick={() => { setFilter(value); turn(0) }}>{value}</button>)}
+            onClick={() => { setFilter(value); turn(0) }}>{value === '全部' ? t.all : m(value)}</button>)}
         </div>
       </div>}
-      {temporary && <p role="alert" className="folio-note">瀏覽器未能儲存全部變更。離開前請下載護照留念。</p>}
+      {temporary && <p role="alert" className="folio-note">{m('瀏覽器未能儲存全部變更。離開前請下載護照留念。')}</p>}
       {overview && (query || filter !== '全部') && <p className="folio-note" role="status">
-        找到 {filtered.flat().length} 個景點　<button className="inline-link" onClick={reset}>清除篩選</button>
+        {countPlaces(filtered.flat().length)}　<button className="inline-link" onClick={reset}>{t.clear}</button>
       </p>}
       {extras ? <div className="passport-extras">
         <Recommendation next={next} view={view} />
@@ -411,16 +464,19 @@ export function PassportPage() {
           {!overview && <>
             {cover && <>
               <div className="cover-stack" aria-hidden="true"><i /><i /><i /><i /></div>
-              <div className="passport-lid" aria-hidden="true"><div className="lid-face"><i className="compass-gleam" /></div></div>
+              <div className="passport-lid" aria-hidden="true"><div className="lid-face">
+                {!original && !wearing('midnight') && <b>{t.cover}</b>}
+                <i className="compass-gleam" />
+              </div></div>
             </>}
             <div className="page-stack" aria-hidden="true" style={{ '--read': current / Math.max(1, totalPages - 1) }}>
               <i /><i />
             </div>
             <PassportEffects cover={cover} captain={wearing('captain')} fresh={fresh} turning={turning} />
-            <div className="city-tabs" role="group" aria-label="選擇城市">
+            <div className="city-tabs" role="group" aria-label={t.city}>
               {cities.map((name, i) => <button key={name} aria-pressed={active === i} disabled={!filtered[i].length}
                 onClick={() => { if (!cover && !turning) { turn(sections[i].length ? current : 0); setCity(i) } }}>
-                {name} <small>{counts[i]}/{chapters[i].length}</small>
+                {cityName(name)} <small>{counts[i]}/{chapters[i].length}</small>
               </button>)}
             </div>
           </>}
@@ -431,37 +487,37 @@ export function PassportPage() {
             return <div key={index} className={previous ? 'previous-spread' : 'open-spread'}
               inert={previous} aria-hidden={previous || undefined}>
               {pages.map((list, i) => <StampPage key={cities[i]} list={list} side={i} active={active}
-                counts={counts} fresh={fresh} view={view} empty={filtered[i].length ? '這一頁沒有其他章了' : '沒有符合條件的景點'} />)}
+                counts={counts} fresh={fresh} view={view} empty={m(filtered[i].length ? '這一頁沒有其他章了' : '沒有符合條件的景點')} />)}
             </div>
           })}
           {turning && <canvas className="curl-sheet" aria-hidden="true" />}
           {!overview && <>
-            <button className="page-edge left" disabled={!current} aria-label="點左側書頁翻回上一頁"
+            <button className="page-edge left" disabled={!current} aria-label={t.上一頁}
               onClick={() => flip(current - 1)}>‹</button>
-            <button className="page-edge right" disabled={current + 1 === totalPages} aria-label="點右側書頁翻到下一頁"
+            <button className="page-edge right" disabled={current + 1 === totalPages} aria-label={t.下一頁}
               onClick={() => flip(current + 1)}>›</button>
           </>}
         </div>
       </> : <div className="folio-empty"><Picture name="puzzled" />
-        <p>{filter === '未收集' && count === totals ? '全部收集完成！' : '這裡還沒有紀念章。'}</p>
-        <button className="folio-button" onClick={reset}>回到全部景點</button></div>}
+        <p>{m(query ? '沒有符合條件的景點' : filter === '未收集' && count === totals ? '全部收集完成！' : '這裡還沒有紀念章。')}</p>
+        <button className="folio-button" onClick={reset}>{t.allPlaces}</button></div>}
       {!overview && !extras && <div className="folio-toolbar">
         <div className="folio-progress">
           <div className="stamp-count" role="status">
-            已收集 {count} / {totals}
+            {m('已收集')} {count} / {totals}
             <span className="stamp-track"><span style={{ width: count / totals * 100 + '%' }} /></span>
           </div>
           <PageControls page={current} pages={totalPages} turn={flip} />
         </div>
         <div className="folio-options">
-          <button className="folio-button" disabled={!!turning} onClick={() => switchPanel('overview')}><i aria-hidden="true" />集章總覽</button>
+          <button className="folio-button" disabled={!!turning} onClick={() => switchPanel('overview')}><i aria-hidden="true" />{m('集章總覽')}</button>
           <button className="folio-button" disabled={!!turning} onClick={() => switchPanel('extras')}>
-            <Picture name="passport/trophy" />成就獎勵
+            <Picture name="passport/trophy" />{m('成就獎勵')}
           </button>
           <DownloadButton />
         </div>
         {arrival && ids.includes(arrival.id) && initial?.page === current &&
-          <span className="sr-only" role="status">{byId[arrival.id].name}・已收集紀念章</span>}
+          <span className="sr-only" role="status">{name(byId[arrival.id])} · {m('已收集')}</span>}
       </div>}
       {overview && <DownloadButton />}
     </div>

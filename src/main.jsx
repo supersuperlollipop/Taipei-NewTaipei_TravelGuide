@@ -30,6 +30,7 @@ import '@fontsource/noto-serif-jp/700.css'
 import '@fontsource/noto-serif-kr/700.css'
 import './i18n/language.css'
 import './i18n/food.css'
+import './i18n/passport.css'
 import { foodLanguage } from './i18n/food-language'
 
 function Home() {

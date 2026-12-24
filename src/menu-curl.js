@@ -1,4 +1,4 @@
-import { renderSheet } from './paper-curl.js'
+import { printWrappedText, renderSheet } from './paper-curl.js'
 
 function printTrim(ctx, page, w, h, sweet) {
   const deck = page.closest('.menu-deck')
@@ -137,27 +137,8 @@ function printMenu(page, paper, width, height) {
     const icon = el.querySelector('b,svg')
     const shift = icon ? printIcon(ctx, icon, paper) : 0
     const text = (icon ? el.lastChild : el).textContent.trim()
-    if (Intl.Segmenter && !button && el.childNodes.length === 1 && rect.height > parseFloat(style.lineHeight) * 1.5) {
-      // 以瀏覽器的斷行為準，整行繪製以保留泰文和緬文的組合字形。
-      const range = document.createRange()
-      let top, middle, line = ''
-      const flush = () => {
-        if (line.trim()) ctx.fillText(line.trim(), x + rect.width / 2, middle, rect.width)
-        line = ''
-      }
-      const segments = new Intl.Segmenter(document.documentElement.lang).segment(text)
-      for (const { segment, index } of segments) {
-        range.setStart(el.firstChild, index)
-        range.setEnd(el.firstChild, index + segment.length)
-        const glyph = range.getBoundingClientRect()
-        if (top === undefined || Math.abs(glyph.top - top) > parseFloat(style.lineHeight) / 2) {
-          flush()
-          top = glyph.top
-          middle = top - paper.top + glyph.height / 2
-        }
-        line += segment
-      }
-      flush()
+    if (Intl.Segmenter && !button && el.childNodes.length === 1 && el.firstChild.nodeType === Node.TEXT_NODE && rect.height > parseFloat(style.lineHeight) * 1.5) {
+      printWrappedText(ctx, el, paper, rect, parseFloat(style.lineHeight))
     } else ctx.fillText(text, x + (rect.width + shift) / 2, y + rect.height / 2, rect.width - shift)
   }
   return canvas
