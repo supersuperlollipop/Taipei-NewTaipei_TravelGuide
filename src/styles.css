@@ -182,14 +182,46 @@ img.cutout { object-fit: contain !important; background: radial-gradient(#fff8e8
 .detail h2 { font-size: 21px; margin-top: 1em }
 .actions, .references { justify-content: flex-start; align-items: center }
 .references { text-decoration: underline; font-size: 15px }
+.collection { padding-top: clamp(32px, 3.5vw, 56px); overflow-wrap: anywhere }
+.collection .heading { margin-bottom: .65em; text-align: center; text-wrap: balance }
+.collection:not(:lang(zh)) .heading { letter-spacing: 0 }
+.collection:lang(ja) { line-break: strict }
+.collection:not(:lang(zh)) :is(.note, .empty p, .postcard p) { font-family: var(--serif) }
+.collection :is(.note, .empty p) { text-wrap: balance }
+.collection .peach { max-width: 100%; font-family: var(--serif); font-weight: 700; line-height: 1.65 }
+.collection .empty { padding-top: 32px }
+.favorites .note .peach { gap: .5em; padding: .48em 1.15em }
+.favorites .peach span { white-space: nowrap; padding: 0 .65em; border-radius: 2em; background: var(--pale); font-size: .9em }
+.favorites .guide-card-tags span { max-width: 100% }
 .planner { text-align: center; max-width: 770px }
+.planner select { width: min(100%, 21rem); min-height: 44px; text-align: center; font-size: 1rem }
+/* 可自訂原生選單的瀏覽器讓長地名完整換行，其餘沿用系統選單。 */
+@supports (appearance: base-select) {
+  .planner select, .planner select::picker(select) { appearance: base-select }
+  .planner select { display: inline-flex; align-items: center }
+  .planner select::picker(select) {
+    max-height: min(50dvh, 24rem); width: min(90vw, 21rem); padding: 6px; margin-block: 4px;
+    border: 1px solid #d8a071; border-radius: 16px; background: var(--paper); box-shadow: var(--shadow);
+    color: var(--ink); font: inherit; overscroll-behavior: contain;
+  }
+  .planner option { min-height: 44px; padding: .45em .7em; border-radius: 10px; white-space: normal; text-wrap: balance; text-align: left }
+  .planner option:disabled, .planner option::checkmark { display: none }
+  .planner option:is(:hover, :focus-visible) { background: #ffd0b8; outline-offset: -3px }
+}
+.planner ol { padding: 0; list-style: none }
 .planner li, .planner li a, .order { display: flex; align-items: center; gap: 10px }
-.planner li { text-align: left; padding: 12px; margin-top: 20px; justify-content: space-between; flex-wrap: wrap }
-.planner img { width: 92px }
-.planner h2 { font-size: 21px }
+.planner li { text-align: left; padding: 12px; margin-top: 20px }
+.planner li a { min-width: 0; flex: 1 }
+.planner li a:hover h2 { color: #a54330 }
+.planner li img { flex: none; width: 92px; aspect-ratio: 1.15; object-fit: contain; border-radius: 6px }
+.planner h2 { font-size: 21px; text-wrap: pretty }
+.planner small { display: flex; flex-wrap: wrap; column-gap: .45em; font-size: .9rem; line-height: 1.7; color: var(--brown) }
+.planner small [aria-hidden] { color: #a54330 }
 .order { margin-left: auto }
-.order button { padding: 8px 14px }
-.toast { position: fixed; left: 50%; bottom: 20px; translate: -50%; background: #542b1aef; color: white; box-shadow: var(--shadow); text-align: center; padding: 12px 24px; border-radius: 25px; z-index: 20; width: max-content; max-width: 90%; pointer-events: none }
+.order button { padding: 6px 13px; min-width: 44px; min-height: 44px }
+.order button:last-child { color: #a54330 }
+.collection:lang(my) :is(.peach, small, .guide-card-tags span), .toast:lang(my) { line-height: 2 }
+.toast { position: fixed; left: 50%; bottom: 20px; translate: -50%; background: #542b1aef; color: white; box-shadow: var(--shadow); text-align: center; padding: 12px 24px; border-radius: 25px; z-index: 20; width: max-content; max-width: 90%; pointer-events: none; overflow-wrap: anywhere }
 @media (max-width: 1080px) {
   :root { --header: 65px }
   .logo-bear { width: 85px }
@@ -219,6 +251,13 @@ img.cutout { object-fit: contain !important; background: radial-gradient(#fff8e8
   .footer-bar { font-size: 14px; gap: 14px }
   .footer-bar span { display: none }
 }
+@media (max-width: 720px) {
+  .planner li { flex-direction: column; align-items: stretch }
+  .planner li img { width: clamp(60px, 16vw, 92px) }
+  .planner h2 { font-size: 18px }
+  .collection .heading { font-size: clamp(21px, 6.5vw, 26px) }
+  .collection .note { font-size: .95rem }
+}
 @media (max-width: 600px) {
   .grid { grid-template-columns: 1fr; width: min(92%,400px); margin: auto }
   .theme-links span { font-size: 15px; padding-inline: .95em }
@@ -227,8 +266,6 @@ img.cutout { object-fit: contain !important; background: radial-gradient(#fff8e8
   .filters button, select { padding: .55em .87em; font-size: 15px }
   .station { height: 55vw; object-fit: cover }
   .footer-name, .footer-bar button { width: 100%; text-align: center }
-  .planner img { width: 60px }
-  .planner h2 { font-size: 18px }
   .actions { gap: 8px }
   .actions :is(.peach,button) { padding-inline: 1em }
 }

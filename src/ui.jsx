@@ -51,7 +51,8 @@ export function Favorite({ place }) {
   const { favorites, toggle } = useTravel()
   const { t, name } = useLanguage()
   const saved = favorites.ids.includes(place.id)
-  return <button className="favorite" aria-label={t.favorites + ' · ' + name(place)} aria-pressed={saved}
+  const action = saved ? t.取消收藏 : t.heart
+  return <button className="favorite" title={action} aria-label={action + ' · ' + name(place)} aria-pressed={saved}
     onClick={() => toggle('favorites', place)}>
     <span aria-hidden="true">{saved ? '♥' : '♡'}</span>
   </button>

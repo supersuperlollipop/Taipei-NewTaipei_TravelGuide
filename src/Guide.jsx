@@ -8,7 +8,7 @@ import { streetMenus } from './street-menu'
 import { StreetMenu } from './StreetMenu'
 import { byId } from './travel'
 import { FoodStreet, FoodCheck, FoodHeart, FoodPicture } from './FoodStreet'
-import { Favorite, Picture, PlacePicture, useTravel } from './ui'
+import { Picture, useTravel } from './ui'
 import { ShopBook } from './ShopBook'
 import { foodLanguage } from './i18n/food-language'
 import { useLanguage } from './i18n/Language'
@@ -21,7 +21,6 @@ import './guide.css'
 import './food.css'
 
 const cities = ['臺北市', '新北市']
-const spotPath = id => '/attractions/' + id
 const foodPath = id => '/food/' + id
 function googleMaps(place, directions = false) {
   const destination = encodeURIComponent((place.mapName || place.name) + ' ' + place.address)
@@ -78,23 +77,6 @@ function EmptyGuide({ children, to, label }) {
     <Picture name="puzzled" />
     <p>{children}</p>
     {to && <Link className="peach" to={to}>{label} →</Link>}
-  </div>
-}
-
-export function PlaceGrid({ list, returnSearch }) {
-  return <div className="grid guide-grid">
-    {list.map(place => <article key={place.id} className="postcard paper guide-card">
-      <Link to={spotPath(place.id)} state={returnSearch ? { returnSearch } : undefined}>
-        <PlacePicture place={place} loading="lazy" />
-        <small>{place.area}</small>
-        <h2>{place.name}</h2>
-        <p className="guide-card-summary">{place.intro}</p>
-      </Link>
-      <Favorite place={place} />
-      <div className="guide-card-tags">
-        <span>{place.type}</span><span>{place.duration}</span>
-      </div>
-    </article>)}
   </div>
 }
 
@@ -233,6 +215,10 @@ function GuideBack({ parent, backLabel }) {
   const navigate = useNavigate()
   if (state?.fromStreetMenu) return <button className="inline-link guide-back"
     onClick={() => navigate(-1)}>← {t.backMenu}</button>
+  const collection = state?.fromCollection
+  if (collection === 'planner' || collection === 'favorites') {
+    return <Link className="inline-link guide-back" to={'/' + collection}>← {t[collection]}</Link>
+  }
   const from = state?.metroFrom
   const station = from && allStations.find(s => s.code === from.code && s.line.id === from.line)
   const listLink = state?.returnSearch ? parent + '?' + state.returnSearch : parent

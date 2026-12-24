@@ -32,6 +32,7 @@ pnpm exec vite preview --outDir dist-pages --base /Taipei-NewTaipei_TravelGuide/
 ## 共同開發
 
 - `src/main.jsx` 管理頁面和網址。收藏與行程只保存在目前瀏覽器。
+- `src/Collections.jsx` 提供行程規劃 `/planner` 和我的收藏 `/favorites`。兩頁沿用景點詳情的六語名稱、簡介和散步路線。切換語言時保留景點編號、行程順序和美食收藏。
 - `src/ui.jsx` 提供導覽列、頁尾、圖片與收藏按鈕。
 - `src/TravelMap.jsx` 管理地圖操作和預覽。透過 `/map?spot=jiufen` 或 `/map?spot=yehliu` 可直接開啟預覽。用加減按鈕或雙指縮放，完整地圖也支援滾輪。搜尋小景點會自動放大並定位。
 - `src/PlaceStory.jsx` 的景點相簿先顯示手繪插畫，第二張為實景照片。點圖片、箭頭、下方標籤或左右滑動均可切換。照片來源見[景點照片查核](docs/景點照片查核.md)。
