@@ -114,7 +114,7 @@ function PhotoPreview({ place, close }) {
   return <ExploreDialog className="explore-lightbox" label={place.name + '實景'} close={close}>
     <h2>{place.name}</h2>
     {failed ? <p role="alert">照片暫時無法顯示，請從下方連結查看原圖。</p>
-      : <img src={'/photos/' + place.id + '.webp'} alt={photo.alt} onError={() => setFailed(true)} />}
+      : <img src={import.meta.env.BASE_URL + 'photos/' + place.id + '.webp'} alt={photo.alt} onError={() => setFailed(true)} />}
     <p>{photo.alt}</p>
     <PhotoCredit place={place} />
   </ExploreDialog>

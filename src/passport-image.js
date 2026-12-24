@@ -4,7 +4,7 @@ import { drawStamp } from './draw-stamp.js'
 // 在本機排版，與螢幕大小、護照目前的分頁或篩選無關。
 async function picture(name) {
   const image = new Image()
-  image.src = '/art/' + name + '.webp'
+  image.src = import.meta.env.BASE_URL + 'art/' + name + '.webp'
   await image.decode()
   return image
 }

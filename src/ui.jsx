@@ -4,7 +4,7 @@ import { byId } from './travel'
 import { SceneSwitch } from './Scene'
 import MemberMenu from './MemberMenu'
 
-export const art = name => '/art/' + name + '.webp'
+export const art = name => import.meta.env.BASE_URL + 'art/' + name + '.webp'
 export const TravelContext = createContext(null)
 export const useTravel = () => useContext(TravelContext)
 
@@ -106,6 +106,8 @@ export function Footer({ compact }) {
     <Picture name="station" loading="lazy" className="station" alt="旅行小熊坐在月台上等火車" />
     <div className="footer-bar">
       <Link to="/" className="footer-name">雙北漫遊</Link>
+      <Link to="/privacy">隱私權政策</Link>
+      <Link to="/terms">使用條款</Link>
       <span>旅遊資料</span>
       <a href="https://www.travel.taipei/zh-tw" target="_blank" rel="noreferrer">臺北旅遊網 ↗</a>
       <a href="https://newtaipei.travel/zh-tw" target="_blank" rel="noreferrer">新北市觀光旅遊網 ↗</a>

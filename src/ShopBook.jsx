@@ -34,7 +34,7 @@ function Album({ food }) {
   const pick = p => setIndex(p ? photos.indexOf(p) : photos.length)
   const label = photo ? photo.caption + '・' + photo.year : '料理手繪示意'
   const image = photo
-    ? <img key={photo.id} draggable="false" src={'/shop-photos/' + photo.id + '.webp'} alt={name + '・' + label}
+    ? <img key={photo.id} draggable="false" src={import.meta.env.BASE_URL + 'shop-photos/' + photo.id + '.webp'} alt={name + '・' + label}
         onError={() => { setIndex(0); setFailed(list => [...list, photo.id]) }} />
     : <FoodPicture food={food} />
   const arrows = photos.length > 0 && <>

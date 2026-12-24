@@ -106,6 +106,7 @@
   mask-image: radial-gradient(ellipse 65% 65%, #000 65%, transparent 100%);
 }
 .register-welcome p { font-size: max(13px,1.56cqw); position: relative }
+.register-welcome a { display: inline-block; padding-block: 6px; text-decoration: underline; text-underline-offset: 3px }
 .register-panel {
   border-radius: 12% 3.9cqw 3cqw 12% / 5% 4cqw 3cqw 5%;
   background: linear-gradient(90deg,#b8753736,transparent 9%),var(--paper);

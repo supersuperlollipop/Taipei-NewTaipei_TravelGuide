@@ -11,7 +11,19 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-執行 `pnpm build` 產生 `dist/`，再用 `pnpm preview` 預覽。部署時請將前端路徑導回 `index.html`，以便直接開啟景點頁。本版使用網站根目錄作為起點。
+執行 `pnpm build` 產生 `dist/`，再用 `pnpm preview` 預覽。這個版本適合網站根目錄，主機需將前端路徑導回 `index.html`。
+
+## GitHub Pages
+
+本儲存庫的專案網站使用 `/Taipei-NewTaipei_TravelGuide/` 子目錄。先依[會員設定](docs/會員登入.md)填妥 Supabase 公開設定，再執行下列指令。
+
+```sh
+node --test
+pnpm run build:pages
+pnpm exec vite preview --outDir dist-pages --base /Taipei-NewTaipei_TravelGuide/
+```
+
+發布時只使用 `dist-pages/` 內的檔案，包含 `.nojekyll`。建置會為登入回站頁、景點、下一站和店家等網址各建立一份入口檔，支援直接開啟與重新整理。新增獨立頁面時請同步更新 `scripts/build-pages.js`。
 
 ## 會員登入
 
@@ -26,6 +38,7 @@ pnpm dev
 - `src/Guide.jsx` 提供景點與美食的探索、篩選和詳細頁。網址為 `/attractions`、`/attractions/:id`、`/food` 和 `/food/:id`。
 - `src/travel.js` 管理八大地標、主題、手帳及搜尋，並匯入 `src/attractions.js` 的其他景點。地標位置依 1536 × 1024 底圖標記，依序為圖片底部中心的水平座標、垂直座標與圖寬。`src/map-points.js` 另存小景點的圖章中心與顯示倍率。圖章按地區示意排列，實際導航仍以景點頁的地址為準。
 - `src/food.js` 整合店家、24 道來臺必吃和漫漫私房榜。店家分別收在 `src/food-shops.js` 和 `src/taipei-food.js`，搜尋與篩選在 `src/food-explore.js`。詳見[美食查核紀錄](docs/美食查核.md)。
+- `src/nearby.js` 整理八大地標的順路小吃、參考來源和下一站。已有完整景點頁的下一站沿用原有相簿、收藏與集章。
 - `public/art/` 放網站直接使用的 WebP 圖片，啟動網站不需要解壓縮原始美術包。
 
 ## 旅行護照

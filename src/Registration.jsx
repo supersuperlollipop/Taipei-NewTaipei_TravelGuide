@@ -1,14 +1,15 @@
 import React, { useEffect, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Picture, useTravel } from './ui'
 import { landmarks } from './travel'
 import { WIDTH, HEIGHT } from './map-points'
 import { authConfig, authMessage, callbackParams, createAuth, finishCallback, formIssue, submitMember } from './member-auth'
 
 const config = authConfig(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY)
-const callback = callbackParams(new URL(window.location.href))
+const base = import.meta.env.BASE_URL
+const callback = callbackParams(new URL(window.location.href), base)
 // 路由啟動前先移除一次性驗證碼，重新整理不會重複使用。
-if (callback) window.history.replaceState(null, '', '/login')
+if (callback) window.history.replaceState(null, '', base + 'login')
 
 export function useMember() {
   const navigate = useNavigate()
@@ -112,7 +113,7 @@ function RegistrationForm({ leave }) {
     if (issue) return
     setBusy(true)
     try {
-      const result = await submitMember(auth, action, { ...fields, recoveryId }, window.location.origin)
+      const result = await submitMember(auth, action, { ...fields, recoveryId }, window.location.origin, base)
       if (result === 'redirect') return
       if (result === 'signedIn') return navigate('/', { replace: true })
       if (result === 'changed' || result === 'signedOut') setRecoveryId(null)
@@ -192,6 +193,7 @@ export function Registration() {
           <h2>{member.user ? '歡迎回來，旅人！' : '歡迎光臨，旅人！'}</h2>
           <Picture name="passport/registration" alt="漫漫在櫻花與九份燈籠前遞出旅行護照" />
           <p>收藏、行程與集章目前只存在這個瀏覽器。</p>
+          <p><Link to="/privacy">隱私權政策</Link> ・ <Link to="/terms">使用條款</Link></p>
         </div>
         <div className="register-panel"><RegistrationForm leave={leave} /></div>
       </div>

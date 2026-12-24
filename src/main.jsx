@@ -17,6 +17,7 @@ import { foodById } from './food'
 import { AttractionDetail, Food, FoodDetail, PlaceGrid } from './Guide'
 import { Attractions } from './ExplorePage'
 import { Registration, useMember } from './Registration'
+import { SiteInfo } from './SiteInfo'
 import './registration.css'
 import './member.css'
 
@@ -28,6 +29,7 @@ function Home() {
     <TravelMap />
     <section className="wrap themes">
       <h2 className="heading">今天想怎麼玩？</h2>
+      <p className="note">用雙北漫遊找景點、美食和捷運路線，排好行程，沿途收集旅行紀念章。</p>
       <div className="theme-links">
         {themes.map(t => <Link key={t.name} to={'/attractions?theme=' + t.name}>
           <Picture name={t.art} loading="lazy" /><span>{t.name}</span>
@@ -130,6 +132,8 @@ function App() {
       <Routes location={background}>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Registration />} />
+        <Route path="/privacy" element={<SiteInfo privacy />} />
+        <Route path="/terms" element={<SiteInfo />} />
         <Route path="/map" element={<TravelMap expanded />} />
         <Route path="/attractions" element={<Attractions memory={exploreMemory} />} />
         <Route path="/attractions/:id" element={<AttractionDetail />} />
@@ -153,6 +157,12 @@ function App() {
   </TravelContext.Provider>
 }
 
+// GitHub Pages 直接開啟子頁時會補上目錄斜線，站內路由一律使用同一種寫法。
+const base = import.meta.env.BASE_URL
+const { pathname, search, hash } = window.location
+if (pathname.startsWith(base) && pathname !== base && pathname.endsWith('/')) {
+  window.history.replaceState(window.history.state, '', pathname.slice(0, -1) + search + hash)
+}
 createRoot(document.getElementById('root')).render(
-  <BrowserRouter><PassportProvider><App /></PassportProvider></BrowserRouter>
+  <BrowserRouter basename={base}><PassportProvider><App /></PassportProvider></BrowserRouter>
 )

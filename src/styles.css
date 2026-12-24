@@ -161,6 +161,12 @@ img.cutout { object-fit: contain !important; background: radial-gradient(#fff8e8
 .footer-bar button { margin-left: auto }
 .footer-bar :is(a,button):hover, .inline-link:hover { text-decoration: underline }
 .page { min-height: 55vh }
+.site-info { width: min(90%, 750px); margin: 42px auto; padding: clamp(20px, 4vw, 50px); border: 1px solid #eac59c; border-radius: 26px; box-shadow: var(--shadow) }
+.site-info h1 { text-align: center; font-size: clamp(26px, 4vw, 36px) }
+.site-info h2 { font-size: 20px; margin: 1.2em 0 .4em }
+.site-info p { font: 400 16px/1.9 system-ui,sans-serif; margin: .6em 0 }
+.site-info a { color: #913a23; text-decoration: underline; text-underline-offset: 3px }
+.site-info > div { margin-top: 26px; display: flex; gap: 20px; flex-wrap: wrap }
 .empty { padding: 56px 15px; text-align: center }
 .empty img { margin: auto; width: 155px }
 .empty p, .note { text-align: center; margin-bottom: 1.3em }

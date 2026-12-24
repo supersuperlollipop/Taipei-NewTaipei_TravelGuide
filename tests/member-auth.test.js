@@ -131,3 +131,25 @@ test('重設密碼只在驗證連結交換成功且帳號一致時更新', async
   assert.equal(requests.at(-1).path, 'user')
   assert.equal(requests.at(-1).body.password, fields.password)
 })
+
+test('部署於 GitHub Pages 時，Google、註冊和重設信使用專案專屬回站網址', async () => {
+  const site = 'https://supersuperlollipop.github.io'
+  const base = '/Taipei-NewTaipei_TravelGuide/'
+  const expected = site + base + 'auth/callback/'
+  const { auth, requests } = await setup()
+  let redirect
+  const google = { signInWithOAuth: async args => {
+    const result = await auth.signInWithOAuth(args)
+    redirect = new URL(result.data.url).searchParams.get('redirect_to')
+    return result
+  } }
+  await submitMember(google, 'google', {}, site, base)
+  assert.equal(redirect, expected)
+  for (const action of ['register', 'forgot']) {
+    await submitMember(auth, action, fields, site, base)
+    assert.equal(requests.at(-1).url.searchParams.get('redirect_to'), expected)
+  }
+  assert.equal(callbackParams(new URL(expected + '?code=example'), base).code, 'example')
+  assert.equal(callbackParams(new URL(site + '/auth/callback?code=example'), base), null)
+  assert.equal(callbackParams(new URL(expected), '/other-site/'), null)
+})

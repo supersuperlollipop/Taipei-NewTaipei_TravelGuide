@@ -40,7 +40,7 @@ function Album({ place }) {
   const start = useRef(null)
   const dragged = useRef(false)
   const photo = placePhotos[place.id]
-  const src = '/photos/' + place.id + '.webp'
+  const src = import.meta.env.BASE_URL + 'photos/' + place.id + '.webp'
   const art = place.id === 'jiufen' ? 'story/jiufen' : place.view || 'journey/' + place.id
   const label = place.name + '童話插畫'
   const caption = index ? '真實照片' : '童話插畫'

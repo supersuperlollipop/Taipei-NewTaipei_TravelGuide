@@ -19,8 +19,12 @@ export async function createAuth(config, options = {}) {
   }).auth
 }
 
-export function callbackParams(url) {
-  if (url.pathname !== '/auth/callback') return null
+export function callbackPath(base = '/') {
+  return base + 'auth/callback' + (base === '/' ? '' : '/')
+}
+
+export function callbackParams(url, base = '/') {
+  if (url.pathname !== callbackPath(base)) return null
   const hash = new URLSearchParams(url.hash.slice(1))
   return {
     code: url.searchParams.get('code'),
@@ -51,8 +55,8 @@ export function memberProfile(user) {
   }
 }
 
-export async function submitMember(auth, action, fields, origin) {
-  const redirectTo = new URL('/auth/callback', origin).href
+export async function submitMember(auth, action, fields, origin, base = '/') {
+  const redirectTo = new URL(callbackPath(base), origin).href
   const email = fields.email?.trim()
   const password = fields.password
   const check = ({ error, data }) => {
