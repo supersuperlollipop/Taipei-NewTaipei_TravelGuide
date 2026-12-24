@@ -26,7 +26,7 @@ export function usePageTurn(frame, page, pages, setPage, disabled, options = {})
     }
     const animations = book.getAnimations({ subtree: true })
       .filter(a => a.animationName?.startsWith('leaf-'))
-    const clock = animations.find(a => a.animationName === 'leaf-clock')
+    const clock = createCurl && animations.find(a => a.animationName === 'leaf-clock')
     const drag = pointer.current
     // 直接讀取整段動畫的進度，讓畫布與旁邊的書籤同步起落。
     clock?.effect.updateTiming({ easing: drag?.step ? 'linear' : 'cubic-bezier(.29,.16,.49,1)' })
@@ -95,7 +95,8 @@ export function usePageTurn(frame, page, pages, setPage, disabled, options = {})
   }
 
   function scrub(drag) {
-    const position = drag.step > 0 ? dragProgress(drag.progress, drag.single)
+    // 點餐單和禮盒直接拖動各自的動畫，只有書頁需要從紙端位置反推捲曲角度。
+    const position = !createCurl ? drag.progress : drag.step > 0 ? dragProgress(drag.progress, drag.single)
       : 1 - dragProgress(1 - drag.progress, drag.single)
     for (const animation of drag.animations || []) {
       animation.pause()

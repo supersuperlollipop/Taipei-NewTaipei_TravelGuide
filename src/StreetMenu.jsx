@@ -7,6 +7,13 @@ import { createMenuCurl } from './menu-curl'
 import { menuPosition, menuPrice, menuSpreads } from './street-menu'
 import './street-menu.css'
 
+const menuTimes = {
+  famous: { opening: 1150, closing: 830, single: 650, spread: 790 },
+  sweet: { opening: 1150, closing: 830, single: 650, spread: 740 },
+  local: { opening: 960, closing: 690, single: 540, spread: 640 },
+  gift: { opening: 1080, closing: 780, single: 490, spread: 590 },
+}
+
 function useMedia(query) {
   const [matches, setMatches] = useState(() => matchMedia(query).matches)
   useEffect(() => {
@@ -97,8 +104,10 @@ function MenuShop({ shop, book }) {
   </article>
 }
 
-function MenuSpread({ menu, start, size, first, old = false, book, moving }) {
-  return <div className={old ? 'menu-spread outgoing' : 'menu-spread current'} inert={old || !!moving}>
+function MenuSpread({ menu, start, size, first, old, book, moving }) {
+  const roll = menu.id === 'local' && moving && old === (moving.direction === 'next')
+  return <div className={old ? 'menu-spread outgoing' : 'menu-spread current'} inert={!!moving}
+    data-roll={roll ? moving.direction : undefined}>
     {menu.shops.slice(start, start + size).map(shop => <MenuShop key={shop.id} shop={shop} book={book} />)}
     {size === 2 && start + 1 === menu.shops.length && <div className="menu-leaf menu-end">
       <Picture name="passport/cheer" />
@@ -106,13 +115,14 @@ function MenuSpread({ menu, start, size, first, old = false, book, moving }) {
       <button onClick={first}>↶ 回到第一頁</button>
       <Link to={'?view=' + menu.id}>查看全部 {menu.shops.length} 家 ›</Link>
     </div>}
+    {roll && <i className="order-roll" aria-hidden="true" />}
+    {roll && size === 2 && <i className="order-roll" aria-hidden="true" />}
   </div>
 }
 
 export function StreetMenu({ menu }) {
   const dialog = useRef(null)
   const deck = useRef(null)
-  const swipe = useRef(null)
   const queuedPage = useRef(null)
   const reversing = useRef(false)
   const navigate = useNavigate()
@@ -124,10 +134,10 @@ export function StreetMenu({ menu }) {
   const size = useMedia('(max-width: 660px)') ? 1 : 2
   const book = menu.id === 'famous' || menu.id === 'sweet'
   const item = params.get('item')
-  // 落頁與撤下畫布同時完成，避免等待網址更新時閃回原頁。
+  // 動畫結束才換頁，避免等待網址更新時閃回原頁。
   const [shown, setShown] = useState(item)
   useLayoutEffect(() => setShown(item), [item])
-  const { page, pages, start } = menuPosition(menu.shops.length, book ? shown : item, size)
+  const { page, pages, start } = menuPosition(menu.shops.length, shown, size)
   const [motion, setMotion] = useState(() => reduced ? null : { kind: 'opening' })
   const [closePending, setClosePending] = useState(false)
   const commitPage = useCallback((index, originalSize = size) => {
@@ -135,11 +145,9 @@ export function StreetMenu({ menu }) {
     setShown(value)
     setParams({ menu: menu.id, item: value }, { replace: true, state })
   }, [size, menu.id, setParams, state])
-  const { turning, flip, gestures, settle } = usePageTurn(deck, page, pages, commitPage, !book || !!motion,
-    { createCurl: createMenuCurl, single: size === 1, loop: true, width: 1 })
-  const timings = book ? { opening: 1150, closing: 830, turning: size === 1 ? 650 : menu.id === 'sweet' ? 740 : 790 }
-    : { opening: 820, closing: 540, turning: 580 }
-  const duration = reduced ? 0 : timings[motion?.kind ?? 'turning']
+  const { turning, flip, gestures, settle } = usePageTurn(deck, page, pages, commitPage, !!motion,
+    { createCurl: book ? createMenuCurl : null, single: size === 1, loop: true, width: 1 })
+  const duration = reduced ? 0 : menuTimes[menu.id][motion?.kind ?? (size === 1 ? 'single' : 'spread')]
   useLayoutEffect(() => {
     if (closePending && !turning) {
       setClosePending(false)
@@ -147,7 +155,7 @@ export function StreetMenu({ menu }) {
     }
   }, [closePending, turning])
   useEffect(() => {
-    if (!book || navigator.connection?.saveData) return
+    if (navigator.connection?.saveData) return
     const sheets = new Set()
     for (const next of [(page + 1) % pages, (page + pages - 1) % pages]) {
       for (const shop of menu.shops.slice(next * size, (next + 1) * size)) sheets.add(shop.artSheet)
@@ -158,7 +166,7 @@ export function StreetMenu({ menu }) {
       image.src = art(sheet)
       image.decode?.().catch(() => {})
     }
-  }, [book, menu.shops, page, pages, size])
+  }, [menu.shops, page, pages, size])
 
   useLayoutEffect(() => {
     const node = dialog.current
@@ -188,10 +196,6 @@ export function StreetMenu({ menu }) {
       }
       return
     }
-    if (motion.kind === 'turning') {
-      const timer = setTimeout(() => setMotion(null), duration)
-      return () => clearTimeout(timer)
-    }
     // 跟隨實際動畫結束，避免慢裝置首幀較晚時被計時器提前切掉封面。
     let active = true
     const animations = dialog.current.querySelector('.menu-motion').getAnimations()
@@ -211,10 +215,7 @@ export function StreetMenu({ menu }) {
       queuedPage.current = to
       return
     }
-    if (book) return flip(to)
-    const next = (to + pages) % pages
-    setMotion(reduced ? null : { kind: 'turning', direction: to > page ? 'next' : 'prev', start })
-    setParams({ menu: menu.id, item: String(next * size + 1) }, { replace: true, state })
+    flip(to)
   }
   function close() {
     if (motion?.kind === 'closing' || reversing.current) return
@@ -240,38 +241,15 @@ export function StreetMenu({ menu }) {
       turn(page + (event.key === 'ArrowLeft' ? -1 : 1))
     }
   }
-  function endSwipe(event) {
-    const origin = swipe.current
-    swipe.current = null
-    if (!origin || event.pointerId !== origin.id) return
-    const dx = event.clientX - origin.x
-    if (Math.abs(dx) < 42 || Math.abs(dx) < 1.4 * Math.abs(event.clientY - origin.y)) return
-    origin.swiped = true
-    swipe.current = origin
-    turn(page + (dx < 0 ? 1 : -1))
-  }
-
-  const swipeHandlers = {
-    onPointerDown: e => { swipe.current = { id: e.pointerId, x: e.clientX, y: e.clientY } },
-    onPointerCancel: () => { swipe.current = null },
-    onPointerUp: endSwipe,
-    onClickCapture: e => {
-      if (swipe.current?.swiped && e.detail) {
-        e.preventDefault()
-        e.stopPropagation()
-        swipe.current = null
-      }
-    },
-  }
   return <dialog ref={dialog} className="street-menu" aria-labelledby="street-menu-title"
     data-menu={menu.id} data-book={book || undefined} data-phase={turning ? 'turning' : motion?.kind}
-    data-direction={turning?.direction ?? motion?.direction}
+    data-direction={turning?.direction}
     style={{ '--menu-time': duration + 'ms' }}
     onCancel={event => { event.preventDefault(); close() }} onKeyDown={keys}
     onClick={event => { if (!motion && event.target === dialog.current) close() }}>
     <div className="menu-stage"><div className="menu-motion">
       <div className="menu-case">
-        <div className="menu-deck" ref={deck} inert={!!motion && !reduced} {...(book ? gestures : swipeHandlers)}>
+        <div className="menu-deck" ref={deck} inert={!!motion && !reduced} {...gestures}>
           {book && <div hidden>
             <Picture name="blossom" className="menu-blossom" />
             {menu.id === 'sweet' && <Picture name="petals" className="menu-petals" />}
@@ -279,9 +257,7 @@ export function StreetMenu({ menu }) {
           {menuSpreads(start, size, turning).map(index =>
             <MenuSpread key={index} menu={menu} start={index} size={size} first={() => turn(0)}
               book={book} old={!!turning && index === start} moving={turning} />)}
-          {turning && <canvas className="menu-curl" aria-hidden="true" />}
-          {motion?.kind === 'turning' && <MenuSpread key={'old' + motion.start}
-            menu={menu} start={motion.start} size={size} old />}
+          {turning && book && <canvas className="menu-curl" aria-hidden="true" />}
         </div>
         {menu.id === 'gift' && <div className="menu-sparks" aria-hidden="true">✦　✧　✦　✧　✦</div>}
         <Crest menu={menu} />
