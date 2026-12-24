@@ -122,7 +122,7 @@ function App() {
     const remove = ids.includes(place.id)
     const next = remove ? ids.filter(id => id !== place.id) : [...ids, place.id]
     save(key, next, key === 'favorites' ? name(place) + ' · ' + (remove ? t.removed : t.saved)
-      : place.name + (remove ? '已移出行程' : '已加入行程'))
+      : name(place) + ' · ' + (remove ? t.planRemoved : t.planAdded))
   }
   function toggleFood(food) {
     const { ids } = savedFood
@@ -144,7 +144,7 @@ function App() {
       <SceneSwitch scene={scene} />
       <LanguagePicker />
     </header> : !shopOpen && <Header />}
-    <main lang={expanded || background.pathname === '/' ? undefined : 'zh-TW'}>
+    <main lang={expanded || background.pathname === '/' || /^\/attractions(?:\/|$)/.test(background.pathname) ? undefined : 'zh-TW'}>
       <Routes location={background}>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Registration />} />

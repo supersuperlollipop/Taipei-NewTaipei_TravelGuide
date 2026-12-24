@@ -184,3 +184,53 @@ main:has(.place-story) + footer .station { display: none }
   .info-links button { text-align: left }
   .info-panel { padding: 10px }
 }
+
+.place-story:not(:lang(zh-TW)) { overflow-wrap: anywhere }
+.place-story:not(:lang(zh-TW)) .story-header h1 {
+  font-size: clamp(24px,2.65vw,46px);
+  line-height: 1.32;
+  letter-spacing: 0;
+}
+.place-story:not(:lang(zh-TW)) .story-header .story-icon { width: 17% }
+.place-story:not(:lang(zh-TW)) .story-location a { white-space: normal }
+.place-story:not(:lang(zh-TW)) .story-notes li img { flex: none }
+.story-address span { display: block }
+.story-address [lang="zh-TW"] { font-family: 'Noto Serif TC', serif; word-break: normal }
+.story-address [lang="en"] + span { font-size: .9em; color: #72442e }
+.place-story:lang(my) .story-header h1 span { display: inline-block; padding-bottom: .1em }
+.place-story:not(:lang(zh-TW)) .story-actions { grid-template-columns: 1.4fr 1fr 1.15fr; gap: 8px }
+.place-story:not(:lang(zh-TW)) .story-actions button {
+  min-width: 0; white-space: normal; font-size: clamp(14px,1.12vw,18px); line-height: 1.4;
+}
+.place-story:is(:lang(my),:lang(th),:lang(ja),:lang(ko)) :is(.story-notes > p,.info-panel > p,.guide-facts dd,.nearby-next small) {
+  font-family: var(--serif);
+}
+.place-story:lang(my) :is(.story-header h1,.story-actions button,.story-notes li,.info-panel,.guide-facts dd,.nearby-next small) { line-height: 1.85 }
+.place-story:lang(my) .story-header h1 { font-size: clamp(22px,2.2vw,40px) }
+.place-story:not(:lang(zh-TW)) .story-walk li { min-width: 0 }
+.place-story:not(:lang(zh-TW)) .story-walk li div { min-width: 0; text-wrap: balance }
+.place-story:not(:lang(zh-TW)) .story-walk ol { min-width: 0 }
+.place-story:not(:lang(zh-TW)) .info-panel .guide-facts > div { grid-template-columns: minmax(5em, 18%) minmax(0,1fr) }
+@media (min-width: 761px) {
+  .place-story:not(:lang(zh-TW)) .story-spread { grid-template-columns: minmax(0,1.08fr) minmax(0,1fr); align-items: center }
+  .place-story:not(:lang(zh-TW)) .album-track span { aspect-ratio: 1.26 }
+}
+@media (max-width: 1200px) {
+  .place-story:not(:lang(zh-TW)) .story-walk { display: block; padding-right: 0 }
+  .place-story:not(:lang(zh-TW)) .story-walk ol { margin-block: 8px; align-items: start }
+  .place-story:not(:lang(zh-TW)) .story-walk li { flex: 1; flex-direction: column; text-align: center }
+  .place-story:not(:lang(zh-TW)) .story-walk li + li::before { display: none }
+}
+@media (max-width: 540px) {
+  .place-story:not(:lang(zh-TW)) .info-panel .guide-facts > div { grid-template-columns: 1fr; gap: 2px }
+  .place-story:not(:lang(zh-TW)) .info-links { grid-template-columns: 1fr 1fr }
+  .place-story:not(:lang(zh-TW)) .story-actions { gap: 5px }
+  .place-story:not(:lang(zh-TW)) .story-actions .stamp-button img { width: 1.35em }
+}
+
+@media (max-width: 480px) {
+  .place-story:not(:lang(zh-TW)) .nearby-food-list { grid-template-columns: 1fr }
+  .next-stop:not(:lang(zh-TW)) .guide-facts > div { grid-template-columns: 1fr }
+}
+.next-stop:not(:lang(zh-TW)) { overflow-wrap: anywhere }
+.next-stop:not(:lang(zh-TW)) .heading { font-size: clamp(22px,4vw,38px) }

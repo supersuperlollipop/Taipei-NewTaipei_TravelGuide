@@ -1,5 +1,7 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
+import { nextStops } from './nearby'
+import { areas, bites, directions } from './i18n/nearby-text'
 import { useLanguage } from './i18n/Language'
 
 export function mapSearchUrl(query) {
@@ -7,20 +9,25 @@ export function mapSearchUrl(query) {
 }
 
 export function NearbyFoodList({ route }) {
-  const { t, lang } = useLanguage()
+  const { t, lang, translated, nextStopName } = useLanguage()
+  const { placeId } = nextStops[route.next.id]
+  const foodLabel = food => translated(bites[food], food)
   return <>
-    <p lang="zh-TW" className="nearby-note">{route.area}{route.note && <><br />{route.note}</>}</p>
+    <p lang={lang} className="nearby-note">
+      {translated(areas[placeId], <>{route.area}{route.note && <><br />{route.note}</>}</>)}
+    </p>
     <ul className="nearby-food-list">
       {route.options.map(({ id, name }) => <li key={name}>
         {id
-          ? <Link to={'/food/' + id}><strong lang="zh-TW">{name}</strong><small lang={lang}>{t.foodDetails} →</small></Link>
+          ? <Link to={'/food/' + id}><strong lang={lang}>{foodLabel(name)}</strong><small lang={lang}>{t.foodDetails} →</small></Link>
           : <a href={mapSearchUrl(route.searchArea + ' ' + name)} target="_blank" rel="noreferrer">
-            <strong lang="zh-TW">{name}</strong><small lang={lang}>{t.findFood} ↗</small>
+            <strong lang={lang}>{foodLabel(name)}</strong><small lang={lang}>{t.findFood} ↗</small>
           </a>}
       </li>)}
     </ul>
     <Link className="nearby-next" to={'/attractions/' + route.next.id}>
-      <span lang={lang}>{t.next}</span>・<span lang="zh-TW">{route.next.name}</span> →<small lang="zh-TW">{route.next.directions}</small>
+      <span lang={lang}>{t.next}</span>・<span lang={lang}>{nextStopName(route.next)}</span> →
+      <small lang={lang}>{translated(directions[placeId], route.next.directions)}</small>
     </Link>
     <details className="nearby-sources">
       <summary lang={lang}>{t.sources}</summary>

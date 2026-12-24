@@ -10,6 +10,10 @@ import { byId } from './travel'
 import { FoodStreet, FoodCheck, FoodHeart, FoodPicture } from './FoodStreet'
 import { Favorite, Picture, PlacePicture, useTravel } from './ui'
 import { ShopBook } from './ShopBook'
+import { useLanguage } from './i18n/Language'
+import { directions, extraStops } from './i18n/nearby-text'
+import { streets } from './i18n/streets'
+import { stationLabel } from './i18n/stories'
 import { PlaceStory } from './PlaceStory'
 import { allStations, metroPath } from './metro-lines'
 import './guide.css'
@@ -221,17 +225,18 @@ export function Food() {
 }
 
 function GuideBack({ parent, backLabel }) {
+  const { t, lang } = useLanguage()
   const { state } = useLocation()
   const navigate = useNavigate()
   if (state?.fromStreetMenu) return <button className="inline-link guide-back"
-    onClick={() => navigate(-1)}>← 回到菜單</button>
+    onClick={() => navigate(-1)}>← {t.backMenu}</button>
   const from = state?.metroFrom
   const station = from && allStations.find(s => s.code === from.code && s.line.id === from.line)
   const listLink = state?.returnSearch ? parent + '?' + state.returnSearch : parent
   return <Link className="inline-link guide-back" to={state?.fromPassport ? '/passport' : station ? metroPath(station) : listLink}
     state={state?.fromPassport ? { returnView: state.fromPassport }
       : state?.exploreKey ? { exploreKey: state.exploreKey } : undefined}>
-    ← {state?.fromPassport ? '旅行護照' : station ? '捷運線探索・' + station.name : backLabel}
+    ← {state?.fromPassport ? t.passport : station ? t.metro + ' · ' + stationLabel(station, lang) : backLabel}
   </Link>
 }
 
@@ -242,34 +247,37 @@ function GuideFacts({ items }) {
 }
 
 export function AttractionDetail() {
+  const { t, original } = useLanguage()
   const { id } = useParams()
   const place = Object.hasOwn(byId, id) ? byId[id] : null
   if (!place && Object.hasOwn(nextStops, id)) return <NextStopDetail stop={nextStops[id]} />
-  if (!place) return <EmptyGuide to="/attractions" label="回到探索景點">找不到這個景點。</EmptyGuide>
+  if (!place) return <EmptyGuide to="/attractions" label={t.attractions}>{t.missingPlace}</EmptyGuide>
   const food = foodByPlace[id]
   const address = <a className="story-address" href={googleMaps(place)} target="_blank" rel="noopener noreferrer">
-    {place.mapName && <>{place.mapName}<br /></>}{place.address}
+    {!original && <span lang="en">{streets[id]}</span>}
+    <span lang="zh-TW">{place.mapName && <>{place.mapName}<br /></>}{place.address}</span>
   </a>
 
   return <PlaceStory key={place.id} place={place} address={address} directions={googleMaps(place, true)}
-    back={<GuideBack parent="/attractions" backLabel="探索景點" />}
-    hours={<GuideFacts items={[['開放資訊', place.hours], ['費用', place.fee]]} />}
+    back={<GuideBack parent="/attractions" backLabel={t.attractions} />}
     food={nearbyByPlace[id] ? <NearbyFoodList route={nearbyByPlace[id]} /> : food && <Link className="guide-pair" to={foodPath(food.id)}>
       <FoodPicture food={food} /><span>{food.name} →<small>{food.location}</small></span>
     </Link>} />
 }
 
 function NextStopDetail({ stop }) {
+  const { t, name, nextStopName, translated } = useLanguage()
   const start = byId[stop.placeId]
   return <article className="wrap page next-stop">
-    <Link className="inline-link guide-back" to={'/map?spot=' + start.id}>← 回到地圖・{start.name}</Link>
+    <Link className="inline-link guide-back" to={'/map?spot=' + start.id}>← {t.returnMap} · {name(start)}</Link>
     <div className="paper">
       <Picture name="map" />
-      <h1 className="heading">{stop.name}</h1>
-      <p>{stop.intro}</p>
-      <GuideFacts items={[['地址', stop.address], ['從哪裡走', stop.directions]]} />
-      <a className="peach" href={googleMaps(stop, true)} target="_blank" rel="noreferrer">Google 地圖導航 ↗</a>
-      <a className="inline-link" href={stop.source} target="_blank" rel="noreferrer">景點資料來源 ↗</a>
+      <h1 className="heading">{nextStopName(stop)}</h1>
+      <p>{translated(extraStops[stop.id], stop.intro)}</p>
+      <GuideFacts items={[[t.address, <span lang="zh-TW">{stop.address}</span>],
+        [t.directions, translated(directions[start.id], stop.directions)]]} />
+      <a className="peach" href={googleMaps(stop, true)} target="_blank" rel="noreferrer">{t.navigate} ↗</a>
+      <a className="inline-link" href={stop.source} target="_blank" rel="noreferrer">{t.placeSource} ↗</a>
     </div>
   </article>
 }

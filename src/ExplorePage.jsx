@@ -5,7 +5,8 @@ import { currentGroup, filterGroups, groupsFor, pickPlace } from './explore'
 import { Favorite, Picture } from './ui'
 import { usePassportStamps } from './Passport'
 import { PhotoCredit } from './PlaceStory'
-import { placePhotos } from './place-photos'
+import { useLanguage } from './i18n/Language'
+import { getStory } from './i18n/stories'
 import './explore.css'
 
 const previewSize = 3
@@ -23,6 +24,7 @@ function Icon({ index }) {
 }
 
 function FilterRow({ label, options, selected, choose, isTheme = false }) {
+  const { t, lang } = useLanguage()
   const row = useRef(null)
   useLayoutEffect(() => {
     const bar = row.current
@@ -35,21 +37,23 @@ function FilterRow({ label, options, selected, choose, isTheme = false }) {
     }
     const observer = new ResizeObserver(alignSelection)
     observer.observe(bar)
+    observer.observe(bar.querySelector('[aria-pressed="true"]'))
     alignSelection()
     return () => observer.disconnect()
-  }, [selected])
+  }, [selected, lang])
   return <div ref={row} className={'explore-row ' + (isTheme ? 'explore-themes' : 'explore-types')}
     role="group" aria-label={label}>
     {options.map(({ name, icon }) => <button key={name} aria-pressed={selected === name}
       onClick={() => choose(name)}>
       {isTheme ? (name === '情侶約會' && selected === name && <span aria-hidden="true">♥</span>)
         : <Icon index={icon} />}
-      {name || (isTheme ? '全部主題' : '全部')}
+      {name ? t[name] : isTheme ? t.allThemes : t.all}
     </button>)}
   </div>
 }
 
 function Categories({ theme, group, groups, change }) {
+  const { t } = useLanguage()
   const anchor = useRef(null)
   const [pinned, setPinned] = useState(false)
   useEffect(() => {
@@ -63,36 +67,38 @@ function Categories({ theme, group, groups, change }) {
     change(key, value)
   }
   return <>
-    <FilterRow label="旅遊主題" options={themeOptions} selected={theme} isTheme
+    <FilterRow label={t.themes} options={themeOptions} selected={theme} isTheme
       choose={name => change('theme', name)} />
     <div className="explore-anchor" ref={anchor} />
     <div className={'explore-bar paper' + (pinned ? ' pinned' : '')}>
-      {pinned && <select aria-label="切換旅遊主題" value={theme} onChange={e => select('theme', e.target.value)}>
-        {themeOptions.map(t => <option key={t.name} value={t.name}>{t.name || '全部主題'}</option>)}
+      {pinned && <select aria-label={t.changeTheme} value={theme} onChange={e => select('theme', e.target.value)}>
+        {themeOptions.map(({ name }) => <option key={name} value={name}>{t[name] || t.allThemes}</option>)}
       </select>}
-      <FilterRow label="景點分類" options={[{ name: '', icon: 0 }, ...groups]} selected={group}
+      <FilterRow label={t.groups} options={[{ name: '', icon: 0 }, ...groups]} selected={group}
         choose={name => select('group', name)} />
     </div>
   </>
 }
 
 function ExploreCard({ place, linkProps, collected, showPhoto }) {
+  const { t, name, area, duration } = useLanguage()
   return <article className="explore-card paper">
     <div className="explore-view">
       <Picture name={scenery(place)} loading="lazy" />
-      {collected && <span className="explore-seal" role="img" aria-label="已集章" title="已集章" />}
-      <button className="explore-photo" onClick={() => showPhoto(place)} aria-label={'查看' + place.name + '實景'}>
-        <span><Picture name="story/watch" />{place.duration}</span>
-        <Picture name="camera" /><span>查看實景</span>
+      {collected && <span className="explore-seal" role="img" aria-label={t.stamped} title={t.stamped} />}
+      <button className="explore-photo" onClick={() => showPhoto(place)} aria-label={t.viewPhoto + ' · ' + name(place)}>
+        <span><Picture name="story/watch" />{duration(place)}</span>
+        <Picture name="camera" /><span>{t.viewPhoto}</span>
       </button>
     </div>
-    <h3><Link to={'/attractions/' + place.id} {...linkProps}>{place.name}</Link></h3>
-    <p><Icon index={0} />{place.area}</p>
+    <h3><Link to={'/attractions/' + place.id} {...linkProps}>{name(place)}</Link></h3>
+    <p><Icon index={0} />{area(place)}</p>
     <Favorite place={place} />
   </article>
 }
 
 function ExploreDialog({ children, label, close, className }) {
+  const { t } = useLanguage()
   const ref = useRef(null)
   useEffect(() => {
     const dialog = ref.current
@@ -102,7 +108,7 @@ function ExploreDialog({ children, label, close, className }) {
   return <dialog ref={ref} className={'explore-dialog ' + className} aria-label={label} onClose={close}
     onClick={e => { if (e.target === ref.current) ref.current.close() }}>
     <div>
-      <button className="explore-close" aria-label="關閉" onClick={() => ref.current.close()}>×</button>
+      <button className="explore-close" aria-label={t.close} onClick={() => ref.current.close()}>×</button>
       {children}
     </div>
   </dialog>
@@ -110,41 +116,44 @@ function ExploreDialog({ children, label, close, className }) {
 
 function PhotoPreview({ place, close }) {
   const [failed, setFailed] = useState(false)
-  const photo = placePhotos[place.id]
-  return <ExploreDialog className="explore-lightbox" label={place.name + '實景'} close={close}>
-    <h2>{place.name}</h2>
-    {failed ? <p role="alert">照片暫時無法顯示，請從下方連結查看原圖。</p>
-      : <img src={import.meta.env.BASE_URL + 'photos/' + place.id + '.webp'} alt={photo.alt} onError={() => setFailed(true)} />}
-    <p>{photo.alt}</p>
+  const { t, lang, name } = useLanguage()
+  const { alt } = getStory(place, lang)
+  return <ExploreDialog className="explore-lightbox" label={name(place) + ' · ' + t.photo} close={close}>
+    <h2>{name(place)}</h2>
+    {failed ? <p role="alert">{t.failedPhoto} · {t.sourceHint}</p>
+      : <img src={import.meta.env.BASE_URL + 'photos/' + place.id + '.webp'} alt={alt} onError={() => setFailed(true)} />}
+    <p>{alt}</p>
     <PhotoCredit place={place} />
   </ExploreDialog>
 }
 
 function Inspiration({ theme, results, count, linkProps }) {
   const [pick, setPick] = useState(null)
-  const title = invitations[theme] || '今天去哪玩？'
+  const { t, name, area, duration } = useLanguage()
+  const title = t[invitations[theme] || '今天去哪玩？']
   return <>
     <button className="explore-invite" disabled={!count} aria-haspopup="dialog"
       onClick={() => setPick(pickPlace(results))}>
       <Picture name="manman-letter" />{title}
     </button>
-    {pick && <ExploreDialog className="explore-inspiration" label="漫漫的旅行靈感" close={() => setPick(null)}>
-      <h2>漫漫的旅行靈感</h2>
+    {pick && <ExploreDialog className="explore-inspiration" label={t.idea} close={() => setPick(null)}>
+      <h2>{t.idea}</h2>
       <div key={pick.id} className="explore-letter paper" aria-live="polite">
         <Picture name={scenery(pick)} />
-        <h3>{pick.name}</h3>
-        <p>{pick.area}　{pick.duration}</p>
+        <h3>{name(pick)}</h3>
+        <p>{area(pick)} · {duration(pick)}</p>
         <Picture name="manman-letter" />
       </div>
       <div className="explore-actions">
-        {count > 1 && <button className="outline" onClick={() => setPick(pickPlace(results, pick))}>再抽一次</button>}
-        <Link to={'/attractions/' + pick.id} {...linkProps} className="peach">探索景點 →</Link>
+        {count > 1 && <button className="outline" onClick={() => setPick(pickPlace(results, pick))}>{t.again}</button>}
+        <Link to={'/attractions/' + pick.id} {...linkProps} className="peach">{t.attractions} →</Link>
       </div>
     </ExploreDialog>}
   </>
 }
 
 export function Attractions({ memory }) {
+  const { t, cityName, districtName, countPlaces } = useLanguage()
   const [params, setParams] = useSearchParams()
   const location = useLocation()
   const stamps = usePassportStamps()
@@ -207,33 +216,33 @@ export function Attractions({ memory }) {
 
   return <section className="explore" ref={root}>
     <header className="explore-top">
-      <h1><Picture name="binoculars" />探索景點</h1>
+      <h1><Picture name="binoculars" />{t.attractions}</h1>
       <label className="explore-search">
-        <input type="search" aria-label="搜尋景點" placeholder="搜尋景點" value={query}
+        <input type="search" aria-label={t.findPlace} placeholder={t.findPlace} value={query}
           onChange={event => change('q', event.target.value)} />
       </label>
       <button className="explore-filter-toggle" aria-expanded={filtersOpen} aria-controls="explore-region"
         onClick={() => setFiltersOpen(!filtersOpen)}>
-        {district || city || '地區篩選'} {filtersOpen ? '⌃' : '⌄'}
+        {districtName(district) || cityName(city) || t.region} {filtersOpen ? '⌃' : '⌄'}
       </button>
       <div id="explore-region" className={filtersOpen ? 'is-open' : ''}>
-        <select aria-label="城市" value={city} onChange={event => change('city', event.target.value)}>
-          <option value="">雙北全區</option>
-          {cities.map(name => <option key={name}>{name}</option>)}
+        <select aria-label={t.city} value={city} onChange={event => change('city', event.target.value)}>
+          <option value="">{t.both}</option>
+          {cities.map(name => <option key={name} value={name}>{cityName(name)}</option>)}
         </select>
-        <select aria-label="行政區" value={district} onChange={event => change('district', event.target.value)}>
-          <option value="">行政區</option>
-          {districts.map(name => <option key={name}>{name}</option>)}
+        <select aria-label={t.district} value={district} onChange={event => change('district', event.target.value)}>
+          <option value="">{t.district}</option>
+          {districts.map(name => <option key={name} value={name}>{districtName(name)}</option>)}
         </select>
       </div>
       <div className="explore-count">
-        <span role="status">共 {count} 個景點</span>
-        {(city || district || query || type) && <button onClick={reset}>清除篩選</button>}
+        <span role="status">{countPlaces(count, true)}</span>
+        {(city || district || query || type) && <button onClick={reset}>{t.clear}</button>}
       </div>
       <Inspiration theme={theme} results={results} count={count} linkProps={linkProps} />
     </header>
     <Categories theme={theme} group={group} groups={groups} change={change} />
-    {type && <button className="outline" onClick={() => change('type', '')}>{type} ×</button>}
+    {type && <button className="outline" onClick={() => change('type', '')}>{Object.hasOwn(t, type) ? t[type] : type} ×</button>}
     {results.map(item => {
       const expandable = preview && item.places.length > previewSize
       const expanded = expandable && opened.includes(item.name)
@@ -241,14 +250,14 @@ export function Attractions({ memory }) {
       const id = 'explore-' + item.name
       return <section className="explore-section" key={theme + item.name}>
         <header>
-          <h2><Icon index={item.icon} />{item.title}</h2>
-          <small>{item.places.length} 個景點</small>
+          <h2><Icon index={item.icon} />{t[item.title]}</h2>
+          <small>{countPlaces(item.places.length)}</small>
           <span />
           {expandable && <button aria-expanded={expanded} aria-controls={id} onClick={() => toggleSection(item.name)}
-            aria-label={(expanded ? '收起' : '展開') + item.title}>
-            {expanded ? '收起' : '展開更多'}<i aria-hidden="true" />
+            aria-label={(expanded ? t.less : t.more) + ' · ' + t[item.title]}>
+            {expanded ? t.less : t.more}<i aria-hidden="true" />
           </button>}
-          {group && <button onClick={() => change('group', '')}>‹ 全部分類</button>}
+          {group && <button onClick={() => change('group', '')}>‹ {t.allGroups}</button>}
         </header>
         <div id={id} className={'explore-grid' + (compact ? ' is-preview' : expanded ? ' is-expanded' : '')}>
           {(compact ? item.places.slice(0, previewSize) : item.places).map(place =>
@@ -259,8 +268,8 @@ export function Attractions({ memory }) {
     })}
     {!count && <div className="empty">
       <Picture name="puzzled" />
-      <p>找不到符合條件的景點，試試其他關鍵字或分類。</p>
-      <button className="peach" onClick={reset}>查看所有景點</button>
+      <p>{t.emptyPlaces}</p>
+      <button className="peach" onClick={reset}>{t.allPlaces}</button>
     </div>}
     {photo && <PhotoPreview place={photo} close={() => setPhoto(null)} />}
   </section>

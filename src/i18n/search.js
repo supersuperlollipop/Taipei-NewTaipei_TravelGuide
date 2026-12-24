@@ -1,5 +1,10 @@
 import { allStations } from '../metro-lines.js'
 import { tripsAt } from '../metro-trips.js'
+import { stationNames } from './stations.js'
+import { bites } from './nearby-text.js'
+import { streets } from './streets.js'
+import { messages } from './messages.js'
+import { exploreMessages } from './explore-messages.js'
 import { districts, names } from './places.js'
 
 // 搜尋別名，不取代店家菜單和車站的原文。捷運與景點的對應沿用捷運頁，包含需轉乘的行程。
@@ -13,19 +18,9 @@ const localFood = {
   竹筒飯: ['bamboo rice', '竹筒ご飯', '대통밥', 'ข้าวกระบอกไม้ไผ่', 'ဝါးကျည်တောက်ထမင်း'],
   雞翅包飯: ['rice-stuffed chicken wings', 'ご飯入り手羽先', '닭날개 볶음밥', 'ปีกไก่ยัดไส้ข้าว', 'ထမင်းသွပ်ကြက်တောင်ပံ'],
 }
-const stationNames = {
-  動物園: names['taipei-zoo'], 木柵: ['Muzha'], 劍南路: ['Jiannan Road'], 大湖公園: names['dahu-park'],
-  象山: ['Xiangshan', '샹산', 'เซี่ยงซาน', 'ရှန်းရှန်း'], '台北101/世貿': [...names['taipei-101'], 'Taipei 101/World Trade Center'],
-  大安森林公園: names['daan-park'], 東門: ['Dongmen'], 中正紀念堂: names['memorial-hall'],
-  台大醫院: ['NTU Hospital'], 台北車站: ['Taipei Main Station'], 中山: districts.中山區, 雙連: ['Shuanglian'],
-  圓山: ['Yuanshan'], 劍潭: ['Jiantan'], 士林: districts.士林區, 北投: districts.北投區, 紅樹林: ['Hongshulin'],
-  淡水: districts.淡水區, 新店: districts.新店區, 小南門: ['Xiaonanmen'], 西門: ['Ximen'], 北門: ['Beimen'],
-  松山: districts.松山區, 忠孝新生: ['Zhongxiao Xinsheng'], 大橋頭: ['Daqiaotou'], 三重: districts.三重區,
-  蘆洲: ['Luzhou'], 永寧: ['Yongning'], 亞東醫院: ['Far Eastern Hospital'], 府中: ['Fuzhong'], 板橋: districts.板橋區,
-  龍山寺: ['Longshan Temple', 'Lungshan Temple'], 善導寺: ['Shandao Temple'], 忠孝敦化: ['Zhongxiao Dunhua'],
-  國父紀念館: ['Sun Yat-Sen Memorial Hall'], 市政府: ['Taipei City Hall'], 三峽: districts.三峽區,
-  臺北大學: ['National Taipei University'], 鶯歌車站: ['Yingge Station'], 陶瓷老街: ['Ceramics Old Street'],
-  新北投: ['Xinbeitou', '新北投', '신베이터우', 'ซินเป่ยโถว', 'ရှင်းပေ့ထို'],
+const otherNames = {
+  大安森林公園: names['daan-park'], '台北101/世貿': names['taipei-101'],
+  龍山寺: ['Lungshan Temple'], 鶯歌車站: districts.鶯歌區, 動物園: names['taipei-zoo'],
 }
 const metro = new Map()
 for (const station of allStations) {
@@ -35,12 +30,14 @@ for (const station of allStations) {
     const aliases = metro.get(id)
     aliases.add(station.code)
     aliases.add('MRT ' + station.code)
-    for (const title of stationNames[station.name] || []) {
+    const labels = stationNames[station.name]
+    if (labels) aliases.add(labels[1] + '駅')
+    for (const title of [...(labels ?? []), ...(otherNames[station.name] ?? [])]) {
       // 不擴大既有中文行政區搜尋的範圍。
       if (/\p{Script=Han}/u.test(title)) continue
       const name = title.replace(/\n/g, ' ')
       aliases.add(name)
-      if (/^[A-Z]/.test(name)) aliases.add('MRT ' + name + ' Station')
+      if (/^[A-Z]/.test(name)) aliases.add('MRT ' + name + (name.endsWith(' Station') ? '' : ' Station'))
       if (/\p{Script=Hangul}/u.test(name)) aliases.add(name + '역')
       if (/\p{Script=Thai}/u.test(name)) aliases.add('สถานี' + name)
       if (/\p{Script=Myanmar}/u.test(name)) aliases.add(name + ' ဘူတာ')
@@ -55,5 +52,8 @@ export function stationAliases(place) {
 export function searchAliases(place, food, nearby) {
   const district = place.area.split('・')[1]
   const snacks = food ? [food.dish, ...(nearby?.snacks ?? [])].flatMap(item => localFood[item] ?? []) : []
-  return [...(districts[district] ?? []), ...stationAliases(place), ...snacks]
+  const options = nearby?.options.flatMap(item => bites[item.name] || []) || []
+  const themes = place.themes.flatMap(theme => messages[theme]?.slice(1) ?? [])
+  return [...(districts[district] ?? []), ...stationAliases(place), ...snacks, ...options,
+    streets[place.id], ...themes, ...(exploreMessages[place.type]?.slice(1) ?? [])]
 }
