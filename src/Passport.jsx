@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { useLanguage } from './i18n/Language'
 import { byId } from './travel'
 import { Picture, PlacePicture, art, useCollection } from './ui'
 import { reducedMotion, usePageTurn } from './usePageTurn'
@@ -75,22 +76,25 @@ export function usePassportStamps() {
 }
 
 export function PassportButton() {
+  const { t, original } = useLanguage()
   const { ids, wearing } = useContext(Passport)
   const { pathname, search } = useLocation()
-  return <Link className="passport-entry" to="/passport" state={{ map: { pathname, search } }} aria-label={'旅行護照，已收集 ' + ids.length + ' / ' + totals}>
+  return <Link className="passport-entry" to="/passport" state={{ map: { pathname, search } }} aria-label={t.passport + ' ' + ids.length + ' / ' + totals}>
     <Picture name="cloud" />
     <Picture name={wearing('midnight') ? 'passport/midnight' : 'passport/cover'} />
+    {!original && !wearing('midnight') && <b>{t.cover}</b>}
     <span>{ids.length}/{totals}</span>
   </Link>
 }
 
 export function StampButton({ place, compact = false }) {
+  const { t, name } = useLanguage()
   const { ids, stamp } = useContext(Passport)
   const saved = ids.includes(place.id)
   return <button className="stamp-button" onClick={() => stamp(place.id)}
-    aria-label={saved ? '已集章，查看旅行護照' : '收集' + place.name + '紀念章'}>
+    aria-label={saved ? t.stamped + ' · ' + t.passport : t.stamp + ' · ' + name(place)}>
     <Picture name={saved ? 'passport/check' : 'passport/stamp'} />
-    {compact ? (saved ? '已集章' : '蓋章') : (saved ? '已集章・查看護照' : '蓋上這一站的紀念章')}
+    {compact ? (saved ? t.stamped : t.stamp) : (saved ? '已集章・查看護照' : '蓋上這一站的紀念章')}
   </button>
 }
 
@@ -373,7 +377,7 @@ export function PassportPage() {
     turn(0)
   }
 
-  return <dialog className={'passport-home' + (wearing('midnight') ? ' midnight' : '')} ref={dialog}
+  return <dialog lang="zh-TW" className={'passport-home' + (wearing('midnight') ? ' midnight' : '')} ref={dialog}
     data-cover={cover} aria-label="旅行護照" onKeyDown={event => {
       if (overview || extras || reward || event.target.tagName === 'SELECT') return
       if (event.key === 'ArrowLeft') flip(current - 1)

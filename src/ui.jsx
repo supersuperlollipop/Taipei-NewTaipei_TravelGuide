@@ -3,6 +3,8 @@ import { Link, NavLink, useLocation } from 'react-router-dom'
 import { byId } from './travel'
 import { SceneSwitch } from './Scene'
 import MemberMenu from './MemberMenu'
+import LanguagePicker from './i18n/LanguagePicker'
+import { useLanguage } from './i18n/Language'
 
 export const art = name => import.meta.env.BASE_URL + 'art/' + name + '.webp'
 export const TravelContext = createContext(null)
@@ -47,23 +49,23 @@ export function PlacePicture({ place, loading }) {
 
 export function Favorite({ place }) {
   const { favorites, toggle } = useTravel()
+  const { t, name } = useLanguage()
   const saved = favorites.ids.includes(place.id)
-  return <button className="favorite" aria-label={'收藏' + place.name} aria-pressed={saved}
+  return <button className="favorite" aria-label={t.favorites + ' · ' + name(place)} aria-pressed={saved}
     onClick={() => toggle('favorites', place)}>
     <span aria-hidden="true">{saved ? '♥' : '♡'}</span>
   </button>
 }
 
 const nav = [
-  ['/', 'home', '首頁'], ['/attractions', 'binoculars', '探索景點'],
-  ['/food', 'pudding', '美食探索'], ['/map', 'map', '旅遊地圖'],
-  ['/metro', 'metro', '捷運線探索'],
-  ['/planner', 'notebook', '行程規劃'], ['/favorites', 'backpack', '我的收藏'],
+  ['/', 'home', 'home'], ['/attractions', 'binoculars', 'attractions'], ['/food', 'pudding', 'food'],
+  ['/metro', 'metro', 'metro'], ['/planner', 'notebook', 'planner'], ['/favorites', 'backpack', 'favorites'],
 ]
 
 export function Header() {
   const [open, setOpen] = useState(false)
   const { scene, member } = useTravel()
+  const { t, original } = useLanguage()
   const menuButton = useRef(null)
   const location = useLocation()
   useEffect(() => { setOpen(false) }, [location])
@@ -74,44 +76,46 @@ export function Header() {
       menuButton.current.focus()
     }
   }}>
-    <Link to="/" className="brand" aria-label="雙北漫遊首頁">
+    <Link to="/" className="brand" aria-label={t.brand + ' · ' + t.home}>
       <span className="logo-bear"><Picture name="blossom" /><Picture name="wave" /></span>
-      <span>雙北漫遊</span>
+      <span>{t.brand}{!original && <small>{t.guide}</small>}</span>
     </Link>
     {home && <SceneSwitch scene={scene} />}
+    <LanguagePicker closeNav={() => setOpen(false)} />
     {member.signedIn ? <MemberMenu key={member.user.id} closeNav={() => setOpen(false)} /> :
       <Link to="/login" className="member-entry peach" replace={location.pathname === '/login'}
         state={location.pathname === '/login' ? location.state : { fromSite: true }}
-        aria-label={member.user ? '我的帳戶' : '登入'}>
-        <Picture name="passport/peek" /><span>{member.user ? '帳戶' : '登入'}</span>
+        aria-label={member.user ? t.account : t.login}>
+        <Picture name="passport/peek" /><span>{member.user ? t.account : t.login}</span>
       </Link>}
     <button ref={menuButton} className="menu-toggle" aria-controls="navigation"
-      aria-label={open ? '關閉選單' : '開啟選單'} aria-expanded={open} onClick={() => setOpen(!open)}>
+      aria-label={open ? t.close : t.menu} aria-expanded={open} onClick={() => setOpen(!open)}>
       {open ? '×' : '☰'}
     </button>
-    {open && <button className="scrim" aria-label="收起選單" onClick={() => setOpen(false)} />}
-    <nav id="navigation" className={open ? 'open' : ''} aria-label="主選單">
+    {open && <button className="scrim" aria-label={t.close} onClick={() => setOpen(false)} />}
+    <nav id="navigation" className={open ? 'open' : ''} aria-label={t.menu}>
       {nav.map(([to, icon, title]) => <NavLink key={to} to={to} end={to === '/'}>
-        <Picture name={icon} /><span>{title}</span>
+        <Picture name={icon} /><span>{t[title]}</span>
       </NavLink>)}
     </nav>
   </header>
 }
 
 export function Footer({ compact }) {
+  const { t } = useLanguage()
   if (compact) return <footer className="explore-footer">
-    <button onClick={() => window.scrollTo(0, 0)}><Picture name={compact} />回到頂端 ↑</button>
+    <button onClick={() => window.scrollTo(0, 0)}><Picture name={compact} />{t.top} ↑</button>
   </footer>
   return <footer>
-    <Picture name="station" loading="lazy" className="station" alt="旅行小熊坐在月台上等火車" />
+    <Picture name="station" loading="lazy" className="station" alt={t.station} />
     <div className="footer-bar">
-      <Link to="/" className="footer-name">雙北漫遊</Link>
-      <Link to="/privacy">隱私權政策</Link>
-      <Link to="/terms">使用條款</Link>
-      <span>旅遊資料</span>
-      <a href="https://www.travel.taipei/zh-tw" target="_blank" rel="noreferrer">臺北旅遊網 ↗</a>
-      <a href="https://newtaipei.travel/zh-tw" target="_blank" rel="noreferrer">新北市觀光旅遊網 ↗</a>
-      <button onClick={() => window.scrollTo(0, 0)}>回到頂端 ↑</button>
+      <Link to="/" className="footer-name">{t.brand}</Link>
+      <Link to="/privacy">{t.privacy}</Link>
+      <Link to="/terms">{t.terms}</Link>
+      <span>{t.info}</span>
+      <a href="https://www.travel.taipei/zh-tw" target="_blank" rel="noreferrer">{t.taipeiLink} ↗</a>
+      <a href="https://newtaipei.travel/zh-tw" target="_blank" rel="noreferrer">{t.newTaipeiLink} ↗</a>
+      <button onClick={() => window.scrollTo(0, 0)}>{t.top} ↑</button>
     </div>
   </footer>
 }

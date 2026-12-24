@@ -1,29 +1,32 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { useLanguage } from './i18n/Language'
 import { Picture, useTravel } from './ui'
 import { usePassportStamps } from './Passport'
 import { authMessage, memberProfile, portraits, submitMember } from './member-auth'
 
 const shortcuts = [
-  ['/passport', 'passport/cover', '旅行護照'],
-  ['/planner', 'notebook', '我的行程'],
-  ['/food?view=book', 'pudding', '美食足跡'],
-  ['/favorites', 'backpack', '我的收藏'],
+  ['/passport', 'passport/cover', 'passport'],
+  ['/planner', 'notebook', 'trips'],
+  ['/food?view=book', 'pudding', 'dining'],
+  ['/favorites', 'backpack', 'favorites'],
 ]
 
 function Shortcuts({ overview = false }) {
+  const { t } = useLanguage()
   const stamps = usePassportStamps()
   const { plan, checkins, favorites } = useTravel()
   const { pathname, search } = useLocation()
-  const counts = [stamps.length + ' 枚', plan.ids.length + ' 站', checkins.ids.length + ' 家', favorites.ids.length + ' 個景點']
+  const counts = [stamps.length, plan.ids.length, checkins.ids.length, favorites.ids.length]
   return shortcuts.slice(0, overview ? 4 : 3).map(([to, icon, title], i) =>
     <Link key={to} className="member-row" to={to}
       state={to === '/passport' && pathname === '/' ? { map: { pathname, search } } : undefined}>
-      <Picture name={icon} />{title}{overview && <small>{counts[i]}</small>}
+      <Picture name={icon} />{t[title]}{overview && <small>{counts[i]}</small>}
     </Link>)
 }
 
 function ProfileForm({ profile, close }) {
+  const { t, original } = useLanguage()
   const { member: { user, auth } } = useTravel()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -35,26 +38,28 @@ function ProfileForm({ profile, close }) {
       await submitMember(auth, 'profile', { ...fields, id: user.id }, window.location.origin)
       close()
     } catch (err) {
-      setError(authMessage(err))
+      setError(original ? authMessage(err) : t.tryAgain)
       setBusy(false)
     }
   }
+  const portraitNames = { 'member-traveller': t.traveller, 'passport/peek': t.bear, pudding: t.pudding }
   return <form onSubmit={save}>
     <p>{user.email}</p>
-    <label>旅行暱稱<input name="name" defaultValue={profile.name} maxLength={24} autoComplete="nickname" required /></label>
+    <label>{t.nickname}<input name="name" defaultValue={profile.name} maxLength={24} autoComplete="nickname" required /></label>
     <fieldset>
-      <legend>選擇頭像</legend>
-      {Object.entries(portraits).map(([value, name]) => <label key={value} title={name}>
-        <input type="radio" className="sr-only" name="portrait" value={value} defaultChecked={profile.portrait === value} aria-label={name} />
+      <legend>{t.portrait}</legend>
+      {Object.keys(portraits).map(value => <label key={value} title={portraitNames[value]}>
+        <input type="radio" className="sr-only" name="portrait" value={value} defaultChecked={profile.portrait === value} aria-label={portraitNames[value]} />
         <Picture className="portrait" name={value} />
       </label>)}
     </fieldset>
     {error && <p role="alert">{error}</p>}
-    <button className="peach" disabled={busy}>{busy ? '儲存中…' : '儲存設定'}</button>
+    <button className="peach" disabled={busy}>{busy ? t.saving : t.save}</button>
   </form>
 }
 
 function MemberPanel({ panel, profile, close }) {
+  const { t } = useLanguage()
   const dialog = useRef(null)
   const cottage = panel === 'cottage'
   useLayoutEffect(() => {
@@ -65,11 +70,11 @@ function MemberPanel({ panel, profile, close }) {
   return <dialog ref={dialog} className="member-panel" aria-labelledby="member-title"
     onCancel={close} onClick={e => { if (e.target === e.currentTarget) close() }}>
     <div className="member-sheet">
-      <button className="member-close" onClick={close} aria-label="關閉">×</button>
+      <button className="member-close" onClick={close} aria-label={t.close}>×</button>
       <Picture name={cottage ? 'home' : profile.portrait} className={cottage ? 'cottage-icon' : 'portrait'} />
-      <h2 id="member-title">{cottage ? '我的旅行小屋' : '帳戶設定'}</h2>
+      <h2 id="member-title">{cottage ? t.cottage : t.settings}</h2>
       {cottage ? <>
-        <p>以下是這個瀏覽器的旅行紀錄，尚未同步到帳戶。</p>
+        <p>{t.records}</p>
         <Shortcuts overview />
       </> : <ProfileForm profile={profile} close={close} />}
     </div>
@@ -77,6 +82,7 @@ function MemberPanel({ panel, profile, close }) {
 }
 
 export default function MemberMenu({ closeNav }) {
+  const { t, original } = useLanguage()
   const { member: { user, auth } } = useTravel()
   const profile = memberProfile(user)
   const [panel, setPanel] = useState(null)
@@ -124,13 +130,13 @@ export default function MemberMenu({ closeNav }) {
     try {
       await submitMember(auth, 'logout', {}, window.location.origin)
     } catch (err) {
-      setError(authMessage(err))
+      setError(original ? authMessage(err) : t.tryAgain)
       setBusy(false)
     }
   }
 
   return <div className="member-box" ref={box} onKeyDown={keyDown}>
-    <button className="member-toggle peach" ref={trigger} aria-label="會員選單" aria-expanded={open}
+    <button className="member-toggle peach" ref={trigger} aria-label={t.member} aria-expanded={open}
       aria-controls={open ? 'member-dropdown' : undefined}
       onClick={() => { closeNav(); setPanel(open ? null : 'menu') }}>
       <Picture className="portrait" name={profile.portrait} />
@@ -139,22 +145,22 @@ export default function MemberMenu({ closeNav }) {
       <div className="member-sheet">
         <div className="member-person">
           <Picture className="portrait" name={profile.portrait} />
-          <div><strong title={profile.name} dir="auto">{profile.name}</strong><small>紀錄存於此瀏覽器</small></div>
+          <div><strong title={profile.name} dir="auto">{profile.name}</strong><small>{t.onDevice}</small></div>
           <Picture name="blossom" />
         </div>
-        <button className="member-row cottage-row" onClick={() => setPanel('cottage')}><Picture name="home" />我的旅行小屋</button>
+        <button className="member-row cottage-row" onClick={() => setPanel('cottage')}><Picture name="home" />{t.cottage}</button>
         <Shortcuts />
         <button className="member-row" onClick={() => setPanel('settings')}>
           <svg viewBox="0 0 32 32" aria-hidden="true">
             <path d="M13 2h6l1 4 2 1 4-2 3 5-3 3v5l3 3-3 5-4-1-2 1-1 4h-6l-1-4-2-1-4 1-3-5 3-3v-5l-3-3 3-5 4 2 2-1Z"/>
             <circle cx="16" cy="16" r="5" fill="#fff7e9" />
-          </svg>帳戶設定
+          </svg>{t.settings}
         </button>
         <button className="member-row member-logout" onClick={logout} disabled={busy}>
           <svg viewBox="0 0 32 32" aria-hidden="true">
             <path d="M19 10V6q0-2-2-2H6Q4 4 4 6v20q0 2 2 2h11q2 0 2-2v-4" />
             <path d="M13 16h16m-5-5 5 5-5 5" fill="none" stroke="currentColor" strokeWidth="2.5" />
-          </svg>{busy ? '登出中…' : '登出'}
+          </svg>{busy ? t.leaving : t.logout}
         </button>
         {error && <p role="alert">{error}</p>}
       </div>

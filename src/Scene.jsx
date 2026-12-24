@@ -1,14 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { automaticScene, weatherUrl } from './scene-weather'
+import { useLanguage } from './i18n/Language'
 
-const modes = { sun: '晴天', sunset: '夕陽', night: '夜晚', rain: '雨天' }
+const modes = ['sun', 'sunset', 'night', 'rain']
 const key = 'shuangbei.scene'
 
 export function useScene(onMap) {
+  const { t, original } = useLanguage()
   const [choice, setChoice] = useState(() => {
     try {
       const saved = localStorage.getItem(key)
-      if (Object.hasOwn(modes, saved)) return saved
+      if (modes.includes(saved)) return saved
     } catch { /* 停用儲存時仍能切換 */ }
     return 'auto'
   })
@@ -62,17 +64,18 @@ export function useScene(onMap) {
     setChoice(value)
     try { localStorage.setItem(key, value) } catch { /* 只在本次瀏覽生效 */ }
   }
-  const scene = auto ? automaticScene(now, forecast) : { mode: choice }
-  const label = scene.wetNight ? '雨夜' : modes[scene.mode]
-  const status = scene.weather || (forecast ? '暫無近期天氣，依臺灣時間切換' : '正在取得雙北天氣…')
-  return { ...scene, auto, select, description: '自動・' + label + '　' + status }
+  const scene = auto ? automaticScene(now, forecast, original ? null : t) : { mode: choice }
+  const label = scene.wetNight ? t.wetNight : t[scene.mode]
+  const status = scene.weather || (forecast ? t.weatherMissing : t.weatherWait)
+  return { ...scene, auto, select, description: t.auto + ' · ' + label + '　' + status }
 }
 
 export function WeatherNote({ scene }) {
+  const { t } = useLanguage()
   if (!scene.auto) return null
   return <div className="weather-note">
     <span role="status">{scene.description}</span>
-    <span>天氣估算取自 <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>
+    <span>{t.credit} <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>
       {' · '}<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>
     </span>
   </div>
@@ -96,12 +99,13 @@ function Icon({ mode }) {
   </svg>
 }
 
-export function SceneSwitch({ scene, label = '地圖場景', allowAuto = true }) {
-  return <div className="scene-switch" role="group" aria-label={label}>
+export function SceneSwitch({ scene, label, allowAuto = true }) {
+  const { t } = useLanguage()
+  return <div className="scene-switch" role="group" aria-label={label || t.scene}>
     {allowAuto && <button type="button" className="scene-auto" aria-pressed={scene.auto}
-      title={scene.auto ? scene.description : '依臺灣時間和雙北天氣切換'} onClick={() => scene.select('auto')}>自動</button>}
-    {Object.entries(modes).map(([id, label]) => <button key={id} type="button" title={label}
-      aria-label={label} aria-pressed={!scene.auto && scene.mode === id}
+      title={scene.auto ? scene.description : t.autoHint} onClick={() => scene.select('auto')}>{t.auto}</button>}
+    {modes.map(id => <button key={id} type="button" title={t[id]}
+      aria-label={t[id]} aria-pressed={!scene.auto && scene.mode === id}
       data-current={scene.auto && scene.mode === id} onClick={() => scene.select(id)}>
       <Icon mode={id} />
     </button>)}

@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { landmarks } from './travel'
 import { Picture } from './ui'
+import { useLanguage } from './i18n/Language'
 import './draw.css'
 
 function draw(previous) {
@@ -21,6 +22,7 @@ function ShakingBear() {
 }
 
 export default function RandomTrip({ expanded, previous, choose, close }) {
+  const { t, name, area, original } = useLanguage()
   const dialog = useRef(null)
   const [place, setPlace] = useState(() => draw(previous))
   const [reduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -50,15 +52,16 @@ export default function RandomTrip({ expanded, previous, choose, close }) {
     close()
   }
 
-  return <dialog ref={dialog} aria-label="隨機旅行" onCancel={dismiss}
+  return <dialog ref={dialog} aria-label={t.random} onCancel={dismiss}
     onKeyDown={event => event.stopPropagation()}
     onClick={event => { if (event.target === dialog.current) dismiss() }}
     className={'passport-dialog draw-dialog' + (headerVisible ? ' with-header' : '')}>
     <div className={'draw-panel' + (rolling ? ' rolling' : '')}>
-      <button className="passport-close" aria-label="關閉隨機旅行" onClick={dismiss}>
+      <button className="passport-close" aria-label={t.close} onClick={dismiss}>
         <Picture name="passport/close" />
       </button>
-      <Picture name="journey/title" alt="隨機旅行" className="draw-sign" />
+      {original ? <Picture name="journey/title" alt={t.random} className="draw-sign" />
+        : <h2 className="draw-sign"><Picture name="dice" />{t.random}<Picture name="blossom" /></h2>}
       <Picture name="petals" className="draw-petals" />
       <div className="draw-clouds" aria-hidden="true">
         {[0, 1, 2].map(i => <Picture key={i} name="cloud" />)}
@@ -66,16 +69,16 @@ export default function RandomTrip({ expanded, previous, choose, close }) {
       <ShakingBear />
       <div className="trip-ticket" key={place.id}>
         <Picture className="ticket-view" name={place.view || 'journey/' + place.id} />
-        <h2><Picture name="blossom" />{place.name}<Picture name="blossom" /></h2>
-        <p>{place.area}</p>
+        <h2><Picture name="blossom" />{name(place)}<Picture name="blossom" /></h2>
+        <p>{area(place)}</p>
       </div>
-      <div className="draw-status" role="status">{rolling ? '漫漫搖籤中…' : '抽中了' + place.name}</div>
+      <div className="draw-status" role="status">{rolling ? t.drawing : t.result + ' · ' + name(place)}</div>
       <div className="passport-actions">
         <button className="paper" aria-disabled={rolling} onClick={again}>
-          <Picture name="dice" />再抽一次
+          <Picture name="dice" />{t.again}
         </button>
-        {rolling ? <button className="peach" disabled>前往景點 →</button>
-          : <Link className="peach" to={'/attractions/' + place.id}>前往景點 →</Link>}
+        {rolling ? <button className="peach" disabled>{t.view} →</button>
+          : <Link className="peach" to={'/attractions/' + place.id}>{t.view} →</Link>}
       </div>
     </div>
   </dialog>

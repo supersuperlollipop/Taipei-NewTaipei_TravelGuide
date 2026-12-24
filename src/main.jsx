@@ -20,21 +20,31 @@ import { Registration, useMember } from './Registration'
 import { SiteInfo } from './SiteInfo'
 import './registration.css'
 import './member.css'
+import { LanguageProvider, useLanguage } from './i18n/Language'
+import TravelTools from './i18n/TravelTools'
+import LanguagePicker from './i18n/LanguagePicker'
+import '@fontsource/noto-sans-thai/thai-700.css'
+import '@fontsource/noto-sans-myanmar/myanmar-700.css'
+import '@fontsource/noto-serif-jp/700.css'
+import '@fontsource/noto-serif-kr/700.css'
+import './i18n/language.css'
 
 const detail = place => '/attractions/' + place.id
 
 function Home() {
+  const { t } = useLanguage()
   return <>
-    <h1 className="sr-only">雙北漫遊</h1>
+    <h1 className="sr-only">{t.brand}</h1>
     <TravelMap />
     <section className="wrap themes">
-      <h2 className="heading">今天想怎麼玩？</h2>
-      <p className="note">用雙北漫遊找景點、美食和捷運路線，排好行程，沿途收集旅行紀念章。</p>
+      <h2 className="heading"><span>{t.style}</span></h2>
+      <p className="note">{t.intro}</p>
       <div className="theme-links">
-        {themes.map(t => <Link key={t.name} to={'/attractions?theme=' + t.name}>
-          <Picture name={t.art} loading="lazy" /><span>{t.name}</span>
+        {themes.map(theme => <Link key={theme.name} to={'/attractions?theme=' + theme.name}>
+          <Picture name={theme.art} loading="lazy" /><span>{t[theme.name]}</span>
         </Link>)}
       </div>
+      <TravelTools />
     </section>
   </>
 }
@@ -80,6 +90,7 @@ function Planner() {
 }
 
 function App() {
+  const { t, name } = useLanguage()
   const member = useMember()
   const favorites = useCollection('shuangbei.favorites')
   const plan = useCollection('shuangbei.plan')
@@ -104,13 +115,14 @@ function App() {
   }, [toast])
   function save(key, next, message) {
     const saved = (key === 'favorites' ? favorites : plan).save(next)
-    setToast({ message: saved ? message : '無法儲存，這次變更只在本頁有效' })
+    setToast({ message: saved ? message : t.temporary })
   }
   function toggle(key, place) {
     const { ids } = key === 'favorites' ? favorites : plan
     const remove = ids.includes(place.id)
     const next = remove ? ids.filter(id => id !== place.id) : [...ids, place.id]
-    save(key, next, place.name + (remove ? '已移出' : '已加入') + (key === 'favorites' ? '收藏' : '行程'))
+    save(key, next, key === 'favorites' ? name(place) + ' · ' + (remove ? t.removed : t.saved)
+      : place.name + (remove ? '已移出行程' : '已加入行程'))
   }
   function toggleFood(food) {
     const { ids } = savedFood
@@ -127,8 +139,12 @@ function App() {
     setToast({ message: saved ? message : '瀏覽器無法儲存打卡，重新整理後會失效' })
   }
   return <TravelContext.Provider value={{ member, favorites, plan, save, toggle, scene, checkins, checkIn, savedFood, toggleFood, toast }}>
-    {expanded ? <header className="map-toolbar paper"><Link to="/">← 雙北漫遊</Link><SceneSwitch scene={scene} /></header> : !shopOpen && <Header />}
-    <main>
+    {expanded ? <header className="map-toolbar paper">
+      <Link to="/" aria-label={t.back}>← <span>{t.home}</span></Link>
+      <SceneSwitch scene={scene} />
+      <LanguagePicker />
+    </header> : !shopOpen && <Header />}
+    <main lang={expanded || background.pathname === '/' ? undefined : 'zh-TW'}>
       <Routes location={background}>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Registration />} />
@@ -164,5 +180,5 @@ if (pathname.startsWith(base) && pathname !== base && pathname.endsWith('/')) {
   window.history.replaceState(window.history.state, '', pathname.slice(0, -1) + search + hash)
 }
 createRoot(document.getElementById('root')).render(
-  <BrowserRouter basename={base}><PassportProvider><App /></PassportProvider></BrowserRouter>
+  <BrowserRouter basename={base}><LanguageProvider><PassportProvider><App /></PassportProvider></LanguageProvider></BrowserRouter>
 )

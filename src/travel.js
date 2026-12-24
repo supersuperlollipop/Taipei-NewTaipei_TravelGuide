@@ -1,3 +1,5 @@
+import { names } from './i18n/places.js'
+import { searchAliases, stationAliases } from './i18n/search.js'
 import { foodByPlace } from './food.js'
 import { nearbyByPlace } from './nearby.js'
 import { additionalPlaces } from './attractions.js'
@@ -117,7 +119,7 @@ export const places = [
 
 export const byId = Object.fromEntries(places.map(place => [place.id, place]))
 
-const normalize = text => text.toLowerCase().replaceAll('台', '臺').replace(/[\s／/・，、-]+/g, '')
+const normalize = text => text.normalize('NFKC').toLowerCase().replaceAll('台', '臺').replace(/[\s／/・，、'’.-]+/g, '')
 
 export function matchesSearch(fields, query) {
   const terms = query.trim().split(/\s+/).map(normalize).filter(Boolean)
@@ -125,10 +127,16 @@ export function matchesSearch(fields, query) {
   return terms.every(term => index.some(value => value.includes(term)))
 }
 
+// 切換介面語言時保留原查詢，各語言的地名都可以直接搜尋。
+function placeNames(place) {
+  return [place.name, ...(names[place.id] ?? [])]
+}
+
 export function matches(place, query) {
   const food = foodByPlace[place.id]
   const nearby = nearbyByPlace[place.id]
-  return matchesSearch([place.name, place.area, place.address, place.mapName, place.station, place.keywords, place.type,
+  return matchesSearch([...placeNames(place), ...searchAliases(place, food, nearby),
+    place.area, place.address, place.mapName, place.station, place.keywords, place.type,
     nearby?.area, ...(nearby?.snacks ?? []),
     food?.name, food?.dish, food?.location, ...place.themes, ...place.stops], query)
 }
@@ -137,8 +145,12 @@ export function searchPlaces(list, query) {
   if (!query.trim()) return list
   const term = normalize(query)
   const rank = place => {
-    const name = normalize(place.name)
-    return name === term ? 0 : name.includes(term) ? 1 : 2
+    const labels = placeNames(place).map(normalize)
+    return labels.includes(term) ? 0 : labels.some(name => name.includes(term)) ? 1 : 2
   }
-  return list.filter(place => matches(place, query)).sort((a, b) => rank(a) - rank(b))
+  // 指定捷運站時要整個站名相符，才不會把同區其他車站的行程一起列出。
+  const exactStation = /^mrt\s+|\s+station$/i.test(query.trim())
+  return list.filter(place => exactStation
+    ? [...stationAliases(place)].some(alias => normalize(alias).includes(term))
+    : matches(place, query)).sort((a, b) => rank(a) - rank(b))
 }
