@@ -6,6 +6,7 @@ import { streetScenes } from './food-explore'
 import { metroPath } from './metro-lines'
 import { byId } from './travel'
 import './shop-book.css'
+import { MealArt, MealDialog, MiniBill, Signature, useMealPlan } from './MealBook'
 
 function Outside({ href, children, ...props }) {
   return <a href={href} target="_blank" rel="noopener noreferrer" {...props}>{children}</a>
@@ -18,21 +19,40 @@ function Album({ food }) {
   const touch = useRef(null)
   const [index, setIndex] = useState(0)
   const [failed, setFailed] = useState([])
-  const { photos, name } = food
+  const { name } = food
+  const photos = food.photos.filter(p => !failed.includes(p.id))
+  const groups = [
+    ['門市實景', photos.filter(p => !p.kind)],
+    ['料理實拍', photos.filter(p => p.kind === 'dish')],
+    ['手繪插畫', [null]],
+  ].filter(([, entries]) => entries.length)
   const photo = photos[index]
-  const visible = photo && !failed.includes(photo.id)
-  const story = food.photoStory || (photo && !visible && original(photo))
+  const group = groups.find(([, entries]) => entries.includes(photo || null))[1]
+  const story = food.photoStory || (failed.length > 0 && original({ id: failed[0] }))
   const turn = step => setIndex(i => (i + step + photos.length + 1) % (photos.length + 1))
-  const label = visible ? photo.caption + '・' + photo.year : '料理手繪示意'
-  const image = visible
-    ? <img key={photo.id} src={'/shop-photos/' + photo.id + '.webp'} alt={name + '・' + label}
-        onError={() => setFailed(list => [...list, photo.id])} />
+  const pick = p => setIndex(p ? photos.indexOf(p) : photos.length)
+  const label = photo ? photo.caption + '・' + photo.year : '料理手繪示意'
+  const image = photo
+    ? <img key={photo.id} draggable="false" src={'/shop-photos/' + photo.id + '.webp'} alt={name + '・' + label}
+        onError={() => { setIndex(0); setFailed(list => [...list, photo.id]) }} />
     : <FoodPicture food={food} />
   const arrows = photos.length > 0 && <>
     <button className="shop-prev" aria-label="上一張" onClick={() => turn(-1)}>‹</button>
     <button className="shop-next" aria-label="下一張" onClick={() => turn(1)}>›</button>
   </>
   const gestures = {
+    onMouseDown(e) {
+      if (e.button === 0 && e.target.closest('.shop-enlarge')) touch.current = { clientX: e.clientX, clientY: e.clientY }
+    },
+    onClickCapture(e) {
+      if (!touch.current || !e.detail) return
+      const dx = e.clientX - touch.current.clientX
+      if (Math.abs(dx) > 42) {
+        e.stopPropagation()
+        turn(dx < 0 ? 1 : -1)
+      }
+      touch.current = null
+    },
     onTouchStart(e) { touch.current = e.touches.length === 1 ? e.touches[0] : null },
     onTouchEnd(e) {
       if (!touch.current) return
@@ -47,6 +67,9 @@ function Album({ food }) {
     },
   }
   return <section className="shop-album" aria-label={name + '相簿'}>
+    {groups.length > 1 && <div className="album-tabs">{groups.map(([title, entries]) =>
+      <button key={title} aria-pressed={entries === group} onClick={() => pick(entries[0])}>{title}</button>
+    )}</div>}
     <div className="shop-frame" {...gestures}>
       <button className="shop-enlarge" aria-label={'放大' + label} onClick={() => dialog.current.showModal()}>
         {image}
@@ -57,37 +80,22 @@ function Album({ food }) {
       {arrows}
     </div>
     <div className="shop-caption">
-      {photos.length > 0 && <div className="shop-dots">{[...photos, null].map((item, i) =>
+      {group.length > 1 && <div className="shop-dots">{group.map(item =>
         <button key={item?.id || 'art'} aria-label={item?.caption || '料理手繪示意'}
-          aria-pressed={index === i} onClick={() => setIndex(i)} />)}</div>}
+          aria-pressed={photo === item} onClick={() => pick(item)} />)}</div>}
       <span aria-live="polite">{label}</span>
+      {group.length > 1 && <span>{group.indexOf(photo) + 1} / {group.length}</span>}
       {story && <Outside href={story} className="inline-link">看店家實拍 ↗</Outside>}
     </div>
     <dialog className="shop-zoom" ref={dialog} aria-label={name + '大圖'} {...gestures}>
       <button className="shop-dismiss" aria-label="關閉大圖" onClick={() => dialog.current.close()}>×</button>
       {image}{arrows}
-      <p aria-live="polite">{label} {visible && <Outside href={original(photo)}>原圖 ↗</Outside>}</p>
+      <p aria-live="polite">{label} {photo && <Outside href={original(photo)}>原圖 ↗</Outside>}</p>
     </dialog>
   </section>
 }
 
-function Signature({ food }) {
-  return <section className="shop-signature">
-    <h2>招牌料理</h2>
-    {food.signaturePlate ? <>
-      <Picture name="street/signatures" />
-      <div className="shop-plate">{food.signaturePlate.map(([dish, price]) =>
-        <p key={dish}>{dish}<strong>約 {price} 元</strong></p>)}</div>
-      <small>料理示意・內用另加一成服務費</small>
-    </> : <>
-      <h3>{food.dish}</h3>
-      <strong>{food.price}</strong>
-      {(food.manualReview || food.tip) && <p>{food.order}</p>}
-    </>}
-  </section>
-}
-
-function Visit({ food, directions, map }) {
+function Visit({ food, directions, map, meal }) {
   const { stop, walk } = food
   return <section className="shop-leaf shop-visit" aria-label="到店資訊">
     <div className="shop-intro">
@@ -102,9 +110,7 @@ function Visit({ food, directions, map }) {
         <dd><Link to={metroPath(stop)}><b style={{ backgroundColor: stop.line.color }}>{stop.code}</b>
           {food.stopLabel} ›</Link><br />{stop.line.name}{walk && '・' + walk}</dd></div>
     </dl>
-    <div className="shop-note"><span><Picture name="street/chef" /></span>
-      <p>{food.manualReview || food.tip || food.order}</p>
-    </div>
+    <MiniBill meal={meal} />
     <div className="shop-controls">
       <FoodHeart food={food} showLabel /><FoodCheck food={food} />
       <Outside href={directions} aria-label={'用 Google Maps 導航到' + food.name}>
@@ -136,24 +142,27 @@ function ShopSources({ food }) {
 
 export function ShopBook({ food, map, directions, back }) {
   const place = byId[food.placeId]
+  const meal = useMealPlan(food)
   const [sky] = useState(savedScene)
   return <article className="shop-scene" style={{ '--street-view': 'url(' + art('street/' + streetScenes[sky][0]) + ')' }}>
     <div className="shop-volume">
       <header className="shop-heading">
-        {back}
+        <div className="shop-return">{back}<MealArt tile={2} /></div>
         <h1 data-long={food.name.length > 10}>{food.name}</h1>
         <Link to="/food" aria-label="關閉詳情，回到童話美食街">×</Link>
       </header>
       <div className="shop-binding">
         <div className="shop-leaf shop-left">
           <Album food={food} />
-          <Signature food={food} />
+          <Signature meal={meal} />
         </div>
-        <Visit food={food} directions={directions} map={map} />
+        <Visit meal={meal} food={food} directions={directions} map={map} />
       </div>
+      {meal.screen !== null && <MealDialog meal={meal} />}
       <aside className="shop-more paper">
+        {food.manualReview && <p>{food.manualReview}</p>}
+        {food.tip && <p>{food.tip}</p>}
         {food.rank && <p>漫漫私房榜第 {food.rank} 名・{food.reason}</p>}
-        {food.manualReview && food.tip && <p>{food.tip}</p>}
         {place && <Link className="shop-pair" to={'/attractions/' + place.id}>
           <PlacePicture place={place} /><span>吃完接著玩・{place.name} ›</span></Link>}
         <ShopSources food={food} />

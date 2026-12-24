@@ -84,6 +84,7 @@ function App() {
   const passport = location.pathname === '/passport'
   // 開啟護照時保持地圖元件掛載，關閉後仍在原來的縮放和位置。
   const background = passport ? location.state?.map || { pathname: '/' } : location
+  const shopOpen = Object.hasOwn(foodById, background.pathname.match(/^\/food\/([^/]+)\/?$/)?.[1])
   const expanded = background.pathname === '/map'
   const scene = useScene(background.pathname === '/' || expanded)
   const exploreMemory = useRef(null)
@@ -120,7 +121,7 @@ function App() {
     setToast({ message: saved ? message : '瀏覽器無法儲存打卡，重新整理後會失效' })
   }
   return <TravelContext.Provider value={{ favorites, plan, save, toggle, scene, checkins, checkIn, savedFood, toggleFood, toast }}>
-    {expanded ? <header className="map-toolbar paper"><Link to="/">← 雙北漫遊</Link><SceneSwitch scene={scene} /></header> : <Header />}
+    {expanded ? <header className="map-toolbar paper"><Link to="/">← 雙北漫遊</Link><SceneSwitch scene={scene} /></header> : !shopOpen && <Header />}
     <main>
       <Routes location={background}>
         <Route path="/" element={<Home />} />
@@ -141,7 +142,7 @@ function App() {
       </Routes>
       {passport && <PassportPage />}
     </main>
-    {!expanded && <Footer compact={background.pathname === '/attractions' ? 'wave'
+    {!expanded && !shopOpen && <Footer compact={background.pathname === '/attractions' ? 'wave'
       : background.pathname.startsWith('/food/') || (background.pathname === '/food' && !background.search) ? 'street/chef' : null} />}
     <div role="status" className={toast ? 'toast' : ''}>{toast?.message}</div>
   </TravelContext.Provider>
