@@ -1,4 +1,5 @@
 import React, { useRef } from 'react'
+import { useLanguage } from './i18n/Language'
 import { Link } from 'react-router-dom'
 import { streetMenus } from './street-menu'
 import { art } from './ui'
@@ -76,6 +77,7 @@ function GiftBox() {
 const actions = { famous: Steamer, local: Market, sweet: TeaHouse, gift: GiftBox }
 
 export function StreetShops({ entering, suggested, onEnter }) {
+  const { t } = useLanguage()
   const warmed = useRef(new Set())
   function prepare(shops) {
     if (navigator.connection?.saveData) return
@@ -96,7 +98,7 @@ export function StreetShops({ entering, suggested, onEnter }) {
         onPointerEnter={() => prepare(shops)} onFocus={() => prepare(shops)} onPointerDown={() => prepare(shops)}
         className={entering === id ? 'entering' : suggested === id ? 'suggested' : ''}>
         <div className="shop-act" aria-hidden="true"><Act /></div>
-        <span>{label}<b aria-hidden="true"> →</b></span>
+        <span>{t[label]}<b aria-hidden="true"> →</b></span>
       </Link>
     })}
   </div>

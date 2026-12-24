@@ -28,6 +28,8 @@ import '@fontsource/noto-sans-myanmar/myanmar-700.css'
 import '@fontsource/noto-serif-jp/700.css'
 import '@fontsource/noto-serif-kr/700.css'
 import './i18n/language.css'
+import './i18n/food.css'
+import { foodLanguage } from './i18n/food-language'
 
 const detail = place => '/attractions/' + place.id
 
@@ -90,7 +92,7 @@ function Planner() {
 }
 
 function App() {
-  const { t, name } = useLanguage()
+  const { t, name, shopName } = foodLanguage(useLanguage())
   const member = useMember()
   const favorites = useCollection('shuangbei.favorites')
   const plan = useCollection('shuangbei.plan')
@@ -128,15 +130,15 @@ function App() {
     const { ids } = savedFood
     const remove = ids.includes(food.id)
     const saved = savedFood.save(remove ? ids.filter(id => id !== food.id) : [food.id, ...ids])
-    const message = food.name + (remove ? '已移出美食收藏' : '已加入美食收藏')
-    setToast({ message: saved ? message : '無法儲存，這次變更只在本頁有效' })
+    const message = shopName(food) + ' · ' + (remove ? t.removed : t.saved)
+    setToast({ message: saved ? message : t.temporary })
   }
   function checkIn(food) {
     const { ids } = checkins
     const cancel = ids.includes(food.id)
     const saved = checkins.save(cancel ? ids.filter(id => id !== food.id) : [food.id, ...ids])
-    const message = food.name + (cancel ? '已取消打卡' : '打卡成功！')
-    setToast({ message: saved ? message : '瀏覽器無法儲存打卡，重新整理後會失效' })
+    const message = shopName(food) + ' · ' + (cancel ? t.已取消打卡 : t['打卡成功！'])
+    setToast({ message: saved ? message : t.temporary })
   }
   return <TravelContext.Provider value={{ member, favorites, plan, save, toggle, scene, checkins, checkIn, savedFood, toggleFood, toast }}>
     {expanded ? <header className="map-toolbar paper">
@@ -144,7 +146,7 @@ function App() {
       <SceneSwitch scene={scene} />
       <LanguagePicker />
     </header> : !shopOpen && <Header />}
-    <main lang={expanded || background.pathname === '/' || /^\/attractions(?:\/|$)/.test(background.pathname) ? undefined : 'zh-TW'}>
+    <main lang={expanded || background.pathname === '/' || /^\/(?:attractions|food)(?:\/|$)/.test(background.pathname) ? undefined : 'zh-TW'}>
       <Routes location={background}>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Registration />} />

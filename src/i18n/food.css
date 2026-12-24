@@ -1,0 +1,137 @@
+/* 菜單和相簿會蓋住網站導覽列，語言選單必須留在對話框內。 */
+:is(.shop-heading,.meal-cover,.shop-zoom,.meal-ticket,.street-menu) > .languages {
+  order: 0; position: relative; z-index: 6; color: #632d17; align-self: center;
+}
+:is(.shop-heading,.meal-cover,.shop-zoom,.meal-ticket,.street-menu) .language-trigger {
+  font: 700 14px/1.5 var(--serif); color: #632d17; padding: 0 8px 0 2px;
+  box-shadow: inset 0 0 0 2px #cf8844, 0 2px 3px #65260e38;
+}
+:is(.shop-heading,.meal-cover,.shop-zoom,.meal-ticket,.street-menu) .language-trigger img { width: 35px }
+:is(.shop-heading,.meal-cover,.shop-zoom,.meal-ticket,.street-menu) .language-pop {
+  top: calc(100% + 15px); right: 0; width: min(250px,78vw); text-shadow: none;
+}
+:is(.meal-cover,.shop-zoom,.meal-ticket,.street-menu) > .languages {
+  position: absolute; top: 8px; left: 9px;
+}
+:is(.meal-cover,.shop-zoom,.meal-ticket,.street-menu) .language-pop { left: 0; right: auto }
+:is(.meal-cover,.shop-zoom,.meal-ticket,.street-menu) .language-sheet { max-height: min(62dvh,385px); font-size: 16px }
+.street-menu > .languages { position: fixed; top: 12px; left: 12px }
+.meal-ticket h2 { padding-top: 36px }
+.meal-ticket .actions { flex-wrap: wrap; gap: 9px }
+.shop-heading { grid-template-columns: minmax(0,1fr) fit-content(58%) minmax(0,1fr) }
+.shop-heading > .languages { grid-area: 1 / 3; justify-self: end; margin-right: 56px; align-self: end }
+.shop-heading > a:last-child { grid-area: 1 / 3 }
+.shop-heading h1 { overflow-wrap: anywhere; text-wrap: balance }
+.shop-heading h1:not(:lang(zh)) { padding-inline: 1.25em; letter-spacing: 0; font-size: clamp(21px,2.25vw,34px); line-height: 1.45 }
+.shop-heading .guide-back { font-size: .91em; text-align: center }
+.shop-heading .language-sheet { max-height: 65dvh }
+.shop-heading .language-sheet button { color: #632d17 }
+.shop-volume, .food-page, .food-street, .meal-dialog { overflow-wrap: anywhere }
+.shop-sign { text-align: center }
+.shop-visit dd [lang="zh-TW"] { font-family: 'Noto Serif TC', serif }
+.shop-controls :is(button,a) { white-space: normal; text-align: center; line-height: 1.45 }
+.shop-controls > a:not(:lang(zh)) { font-size: .92em }
+.shop-controls svg { flex: none }
+.meal-cover > .languages { top: -6px; left: 4% }
+.meal-cover h2 { max-width: calc(100% - 200px); font-size: clamp(19px,2.4vw,33px); line-height: 1.4; text-wrap: balance }
+.meal-cover .shop-dismiss { right: 3.5% }
+.dish-story { grid-template-columns: minmax(0,46%) minmax(0,1fr) }
+.dish-story h3:not(:lang(zh)) { font-size: clamp(21px,2.2vw,32px); line-height: 1.5 }
+.meal-spread h3 { flex-wrap: wrap; font-size: 1.15em }
+.meal-spread section:first-child h3 { padding-inline: 15% }
+.meal-spread select { max-width: 100% }
+.meal-summary:not(:lang(zh)) :is(b,em) { white-space: normal; display: block }
+.meal-mini:not(:lang(zh)) > .meal-counter { position: static; grid-column: 2; justify-self: center; margin: 8px auto 0 }
+.meal-mini:not(:lang(zh)) > .meal-art { grid-row: 1 / span 2; align-self: center }
+.meal-summary:not(:lang(zh)) { text-align: center }
+:is(.dish-open, .shop-signature, .meal-counter, .shop-visit, .meal-summary, .meal-cta, .meal-cover h2, .shop-heading h1):lang(my) { line-height: 1.8 }
+.food-page .shop-actions { gap: 6px; flex-wrap: wrap }
+.food-tabs button { line-height: 1.6 }
+.food-header h1 { text-wrap: balance }
+.food-page:lang(my) .food-intro p { font: 700 .9rem/1.9 var(--serif) }
+.food-grid:not(:lang(zh)) :is(.guide-card-summary,.shop-price) { line-height: 1.7; max-height: none; display: block }
+:is(.food-grid,.street-cards) .postcard h3 { text-wrap: balance }
+.street-scene h1:not(:lang(zh)) { font-size: 1.92cqw; letter-spacing: 0 }
+.street-scene h1:lang(my) { font-size: 1.52cqw }
+.street-scene .street-diary:not(:lang(zh)) { font-size: 1.26cqw }
+.street-scene > .street-ranking:not(:lang(zh)) { font-size: 1.62cqw }
+.street-scene .street-ranking span { line-height: 1.65 }
+.street-scene .street-ranking span:lang(my) { line-height: 2.25 }
+.street-scene .storefronts a span:not(:lang(zh)) {
+  white-space: normal; font-size: 1.54cqw; line-height: 1.4; padding: .22em .1em;
+  left: 8%; width: 84%; text-wrap: balance;
+}
+.street-scene .storefronts a span:lang(my) { font-size: 1.25cqw; line-height: 1.75 }
+.street-cards:not(:lang(zh)) .postcard { display: flex; flex-direction: column; align-items: stretch }
+.street-cards:not(:lang(zh)) .postcard > a { flex: 1 }
+.street-cards:not(:lang(zh)) .postcard small { white-space: normal }
+.street-cards:not(:lang(zh)) .postcard .food-check { position: static; align-self: end; margin-top: .35em }
+.menu-shop:not(:lang(zh)) h3 { max-width: 91% }
+.street-scene .friend-note:not(:lang(zh)) {
+  line-height: 1.55; width: max-content; max-width: 34cqw; white-space: normal; text-align: center; text-wrap: balance;
+}
+.street-scene .storefronts b:not(:lang(zh)) { display: none }
+.street-books:not(:lang(zh)) h2 { font-size: 1.27em; text-wrap: balance }
+.menu-shop:not(:lang(zh)) h3, .menu-shop:not(:lang(zh)) h3[data-long=true] {
+  font-size: 2.56cqw; line-height: 1.35; white-space: normal; text-wrap: balance; letter-spacing: 0;
+}
+.menu-shop:not(:lang(zh)) small { font-size: max(13px,1.67cqw) }
+.menu-bill:not(:lang(zh)) { font-size: 2.1cqw; line-height: 1.4; text-wrap: balance }
+.menu-crest:not(:lang(zh)) h2 { font-size: 3.3cqw; letter-spacing: 0 }
+.menu-actions:not(:lang(zh)) button { font-size: max(14px,1.84cqw); line-height: 1.5 }
+.menu-cover:not(:lang(zh)) strong { font-size: 3.28cqw; letter-spacing: 0; white-space: normal }
+.menu-shop:lang(my) :is(h3,h3[data-long=true],small,.menu-bill), .menu-crest:lang(my) h2 { line-height: 1.7 }
+.menu-shop:lang(my) h3[data-long=true] { font-size: 2.05cqw }
+.menu-bill:lang(my) { font-size: 1.8cqw }
+@media (min-width: 791px) and (max-width: 985px) {
+  .shop-return .meal-art { display: none }
+}
+@media (max-width: 790px) {
+  .shop-heading { align-items: center; gap: 4px }
+  .shop-heading > .languages { margin: 0 0 0 auto; align-self: center }
+  .shop-heading h1, .shop-heading h1[data-long=true] { margin-top: 4px; font-size: clamp(18px,5vw,25px); padding-block: .44em }
+  .shop-heading .guide-back { font-size: 14px; max-width: 37vw }
+  .shop-return .meal-art { width: min(12vw,55px) }
+  .shop-controls :is(button,a) { min-width: 0 }
+  .shop-scene { padding-bottom: 108px }
+  .meal-cover { padding-top: 45px }
+  .meal-cover h2 { position: relative; top: auto; left: auto; translate: none; margin: -5px auto -14px; max-width: 100%; font-size: 18px }
+  .meal-cover > .languages { top: -7px }
+  .meal-cover .dish-like { top: -8px; left: auto; right: calc(2% + 48px) }
+  .dish-card { padding-top: 25px }
+  .dish-tip:has(ol) b { margin-left: 18% }
+  .meal-cover .meal-cta { white-space: normal; max-width: 100% }
+}
+@media (max-width: 740px) {
+  .street-scene h1:not(:lang(zh)) { font-size: 3.54cqw }
+  .street-scene h1:lang(my) { font-size: 2.76cqw }
+  .street-scene .street-diary:not(:lang(zh)) { font-size: 2.78cqw }
+  .street-scene > .street-ranking:not(:lang(zh)) { font-size: 3.1cqw }
+  .street-scene .storefronts a span:not(:lang(zh)) {
+    width: 98%; left: 1%; font-size: max(11px,3cqw); min-height: 3.25em;
+    display: grid; place-items: center; padding: .13em; border-radius: 2cqw;
+  }
+  .street-scene .storefronts a span:lang(my) { font-size: max(11px,2.68cqw); min-height: 4.1em }
+  .street-scene .storefronts a span:lang(en) { font-size: max(12px,3.1cqw) }
+  .street-scene .friend-note:not(:lang(zh)) { max-width: 54cqw }
+  .street-scene .chef-note:not(:lang(zh)) { left: 52%; max-width: 45cqw }
+  .street-tools h2:not(:lang(zh)) { font-size: 4.4cqw }
+  .street-books:not(:lang(zh)) h2 { font-size: 1.14em }
+  .food-page .food-header { flex-wrap: wrap }
+  .food-book { max-width: 100%; white-space: normal }
+}
+@media (max-width: 660px) {
+  .menu-shop:not(:lang(zh)) h3, .menu-shop:not(:lang(zh)) h3[data-long=true] { font-size: 5cqw }
+  .menu-shop:lang(my) h3[data-long=true] { font-size: 4.2cqw }
+  .menu-shop:not(:lang(zh)) small { font-size: 3.65cqw }
+  .menu-actions:not(:lang(zh)) button { width: 47%; font-size: 3.94cqw }
+  .menu-bill:not(:lang(zh)) { font-size: 4.18cqw }
+  .menu-bill:lang(my) { font-size: 3.77cqw }
+  .menu-crest:not(:lang(zh)) h2 { font-size: 5.1cqw }
+  .menu-cover:not(:lang(zh)) strong { font-size: 6.1cqw }
+  .menu-stage { margin-top: 42px }
+}
+@media (max-height: 590px) {
+  .street-menu > .languages { position: absolute; top: 4px }
+  .street-menu .menu-stage { margin-top: 44px }
+}

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useId, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { languages } from './messages'
 import { useLanguage } from './Language'
@@ -7,6 +7,7 @@ import globe from './globe.svg'
 export default function LanguagePicker({ closeNav }) {
   const { lang, t, short, label, selectLanguage } = useLanguage()
   const [open, setOpen] = useState(false)
+  const id = useId()
   const box = useRef(null)
   const trigger = useRef(null)
   const location = useLocation()
@@ -31,7 +32,11 @@ export default function LanguagePicker({ closeNav }) {
     trigger.current.focus({ preventScroll: true })
   }
   function keys(e) {
-    if (e.key === 'Escape' && open) return close()
+    if (open || ['ArrowLeft', 'ArrowRight'].includes(e.key)) e.stopPropagation()
+    if (e.key === 'Escape' && open) {
+      e.preventDefault()
+      return close()
+    }
     if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return
     e.preventDefault()
     const buttons = [...box.current.querySelectorAll('[data-code]')]
@@ -48,14 +53,14 @@ export default function LanguagePicker({ closeNav }) {
   }
   return <div ref={box} className="languages" onKeyDown={keys}>
     <button ref={trigger} type="button" className="language-trigger" aria-expanded={open}
-      aria-label={t.language + ' · ' + label} title={t.language} aria-controls={open ? 'languages' : undefined}
+      aria-label={t.language + ' · ' + label} title={t.language} aria-controls={open ? id : undefined}
       onClick={() => { closeNav?.(); setOpen(!open) }}>
       <img alt="" src={globe} /><span>{short}</span>
     </button>
     {open && <div className="language-pop">
       <img className="language-bear" alt="" src={import.meta.env.BASE_URL + 'art/passport/peek.webp'} />
-      <div className="language-sheet paper" role="group" id="languages" aria-labelledby="language-title">
-        <strong id="language-title">{t.language}</strong>
+      <div className="language-sheet paper" role="group" id={id} aria-labelledby={id + '-title'}>
+        <strong id={id + '-title'}>{t.language}</strong>
         {languages.map(([code, title]) => <button key={code} type="button" lang={code}
           data-code={code} aria-pressed={code === lang} onClick={() => { selectLanguage(code); close() }}>
           {title}{code === lang && <span aria-hidden="true">✓</span>}

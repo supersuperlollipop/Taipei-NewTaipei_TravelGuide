@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { useLanguage } from './i18n/Language'
 import { Picture } from './ui'
 import './street-friends.css'
 
@@ -41,6 +42,7 @@ function ChefProp({ mode }) {
 }
 
 export function StreetChef({ mode, greeting, onGreet, onDraw, spinning }) {
+  const { t } = useLanguage()
   return <div className="street-draw" data-spin={spinning || undefined}>
     <div className="street-chef" aria-hidden="true">
       <ChefProp mode="sun" />
@@ -50,10 +52,10 @@ export function StreetChef({ mode, greeting, onGreet, onDraw, spinning }) {
       <i className="chef-blush" /><i className="draw-knob" />
       <i className="draw-capsule" />
     </div>
-    <button className="greet-chef" aria-label="和小熊漫漫打招呼" title="和漫漫打招呼" onClick={onGreet} />
-    <button className="turn-knob" aria-label="轉動漫漫的美食扭蛋機" title="轉動扭蛋機" aria-haspopup="dialog" onClick={onDraw} />
-    <button className="peach" aria-haspopup="dialog" onClick={onDraw}>今天吃什麼？ →</button>
-    <span className="friend-note chef-note" role="status">{greeting && greetings[mode]}</span>
+    <button className="greet-chef" aria-label={t.和漫漫打招呼} title={t.和漫漫打招呼} onClick={onGreet} />
+    <button className="turn-knob" aria-label={t.轉動扭蛋機} title={t.轉動扭蛋機} aria-haspopup="dialog" onClick={onDraw} />
+    <button className="peach" aria-haspopup="dialog" onClick={onDraw}>{t['今天吃什麼？']} →</button>
+    <span className="friend-note chef-note" role="status">{greeting && t[greetings[mode]]}</span>
   </div>
 }
 
@@ -98,16 +100,17 @@ function Tabby() {
 }
 
 export function StreetCat({ friend, onGuide }) {
+  const { t } = useLanguage()
   const [moving, setMoving] = useState(false)
   const greeting = friend === 'chef'
   return <div className={moving ? 'cat-guide moving' : 'cat-guide'} data-visit={friend}
     onTransitionStart={e => { if (e.propertyName === 'left') setMoving(true) }}
     onTransitionCancel={e => { if (e.propertyName === 'left') setMoving(false) }}
     onTransitionEnd={e => { if (e.propertyName === 'left') setMoving(false) }}>
-    <button className="pet-cat" aria-label="摸摸小貓，請牠帶路" title="摸摸我，跟我逛美食街！" onClick={onGuide}>
+    <button className="pet-cat" aria-label={t['摸摸小貓，請牠帶路']} title={t['摸摸小貓，請牠帶路']} onClick={onGuide}>
       <Tabby />
       <i aria-hidden="true" className="cat-heart">♥</i>
     </button>
-    <span className="friend-note cat-note" role="status">{!greeting && hints[friend]}</span>
+    <span className="friend-note cat-note" role="status">{!greeting && t[hints[friend]]}</span>
   </div>
 }

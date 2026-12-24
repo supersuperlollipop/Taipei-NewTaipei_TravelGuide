@@ -1,10 +1,13 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLanguage } from './i18n/Language'
+import LanguagePicker from './i18n/LanguagePicker'
+import { foodLanguage } from './i18n/food-language'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { FoodPicture } from './FoodStreet'
 import { art, Picture, useTravel } from './ui'
 import { usePageTurn } from './usePageTurn'
 import { createMenuCurl } from './menu-curl'
-import { menuPosition, menuPrice, menuSpreads } from './street-menu'
+import { menuPosition, menuSpreads } from './street-menu'
 import './street-menu.css'
 
 const menuTimes = {
@@ -45,6 +48,7 @@ function Bow() {
 }
 
 function Crest({ menu }) {
+  const { t } = useLanguage()
   return <header className="menu-crest">
     {menu.id === 'famous' && <div className="peek-chef"><Picture name="street/chef" /></div>}
     {menu.id === 'local' && <svg className="peek-cat" viewBox="0 0 112 56" aria-hidden="true"
@@ -55,15 +59,16 @@ function Crest({ menu }) {
       <path fill="#fff6e1" d="M7 45Q24 32 42 40Q65 23 67 42Q57 57 43 48Q9 60 7 45ZM81 43Q99 32 100 47Q92 57 81 52Z" />
       <path fill="none" strokeWidth="2.4" strokeLinecap="round" d="M65 28q3 4 6 0M85 28q3 4 6 0M75 35q3 4 6 0" />
     </svg>}
-    <h2 tabIndex={-1} id="street-menu-title">{menu.title}</h2>
+    <h2 tabIndex={-1} id="street-menu-title">{t[menu.title]}</h2>
   </header>
 }
 
 function MenuCover({ menu }) {
+  const { t } = useLanguage()
   if (menu.id === 'local') return null
   return <div className="menu-cover" aria-hidden="true">
     {menu.id !== 'famous' && <Bow />}
-    <strong>{menu.title}</strong>
+    <strong>{t[menu.title]}</strong>
     {menu.id === 'famous' && <Picture name="street/dumplings" />}
   </div>
 }
@@ -72,13 +77,15 @@ function MenuShop({ shop, book }) {
   const { checkins, savedFood, checkIn, toggleFood } = useTravel()
   const checked = checkins.ids.includes(shop.id)
   const saved = savedFood.ids.includes(shop.id)
-  const { dish, amount, note } = menuPrice(shop)
+  const { t, shopName, area, quote } = foodLanguage(useLanguage())
+  const name = shopName(shop)
+  const { dish, amount, note } = quote(shop)
   return <article className="menu-leaf">
-    <Link to={'/food/' + shop.id} state={{ fromStreetMenu: true }} draggable={false} className="menu-shop" title="查看店家詳情">
-      <h3 data-long={shop.name.length > 9}>{shop.name}</h3>
+    <Link to={'/food/' + shop.id} state={{ fromStreetMenu: true }} draggable={false} className="menu-shop" title={t.foodDetails}>
+      <h3 data-long={name.length > 9}>{name}</h3>
       <small><svg viewBox="0 0 18 22" aria-hidden="true">
         <path fill="#df3e2e" fillRule="evenodd" d="M9 22C8 19 0 13 0 9a9 9 0 1 1 18 0Q18 13 9 22M9 5a4 4 0 1 0 .01 0" />
-      </svg>{shop.area}</small>
+      </svg>{area(shop)}</small>
       <div className="menu-dish">
         <FoodPicture food={shop} />
         {book && <img hidden alt="" src={art(shop.artSheet)} data-cell={shop.artIndex} />}
@@ -91,29 +98,30 @@ function MenuShop({ shop, book }) {
     </Link>
     <div className="menu-actions">
       <button className="menu-save" onClick={() => toggleFood(shop)} aria-pressed={saved}
-        aria-label={(saved ? '取消收藏' : '收藏') + shop.name}>
-        <b aria-hidden="true">{saved ? '♥' : '♡'}</b>{saved ? '已收藏' : '收藏'}
+        aria-label={(saved ? t.取消收藏 : t.heart) + ' · ' + name}>
+        <b aria-hidden="true">{saved ? '♥' : '♡'}</b>{saved ? t.hearted : t.heart}
       </button>
       <button className="menu-check" onClick={() => checkIn(shop)} aria-pressed={checked}
-        aria-label={shop.name + (checked ? '，取消打卡' : '，打卡')}>
+        aria-label={name + ' · ' + (checked ? t.取消打卡 : t.打卡)}>
         {checked ? <b aria-hidden="true">✓</b> : <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M8 6a4 4 0 1 1 8 0c0 3-3 5-2 7h4q3 0 3 5H3q0-5 3-5h4C11 11 8 9 8 6M4 20h16v2H4Z" />
-        </svg>}{checked ? '已打卡' : '打卡'}
+        </svg>}{checked ? t.已打卡 : t.打卡}
       </button>
     </div>
   </article>
 }
 
 function MenuSpread({ menu, start, size, first, old, book, moving }) {
+  const { t } = useLanguage()
   const roll = menu.id === 'local' && moving && old === (moving.direction === 'next')
   return <div className={old ? 'menu-spread outgoing' : 'menu-spread current'} inert={!!moving}
     data-roll={roll ? moving.direction : undefined}>
     {menu.shops.slice(start, start + size).map(shop => <MenuShop key={shop.id} shop={shop} book={book} />)}
     {size === 2 && start + 1 === menu.shops.length && <div className="menu-leaf menu-end">
       <Picture name="passport/cheer" />
-      <strong>這一趟，最想吃哪家？</strong>
-      <button onClick={first}>↶ 回到第一頁</button>
-      <Link to={'?view=' + menu.id}>查看全部 {menu.shops.length} 家 ›</Link>
+      <strong>{t['這一趟，最想吃哪家？']}</strong>
+      <button onClick={first}>↶ {t.回到第一頁}</button>
+      <Link to={'?view=' + menu.id}>{t.seeShops.replace('#', menu.shops.length)} ›</Link>
     </div>}
     {roll && <i className="order-roll" aria-hidden="true" />}
     {roll && size === 2 && <i className="order-roll" aria-hidden="true" />}
@@ -121,6 +129,7 @@ function MenuSpread({ menu, start, size, first, old, book, moving }) {
 }
 
 export function StreetMenu({ menu }) {
+  const { t, shopName } = foodLanguage(useLanguage())
   const dialog = useRef(null)
   const deck = useRef(null)
   const queuedPage = useRef(null)
@@ -247,6 +256,7 @@ export function StreetMenu({ menu }) {
     style={{ '--menu-time': duration + 'ms' }}
     onCancel={event => { event.preventDefault(); close() }} onKeyDown={keys}
     onClick={event => { if (!motion && event.target === dialog.current) close() }}>
+    <LanguagePicker />
     <div className="menu-stage"><div className="menu-motion">
       <div className="menu-case">
         <div className="menu-deck" ref={deck} inert={!!motion && !reduced} {...gestures}>
@@ -263,18 +273,18 @@ export function StreetMenu({ menu }) {
         <Crest menu={menu} />
         {['sweet','gift'].includes(menu.id) && <Bow />}
         <MenuCover menu={menu} />
-        <button className="menu-round menu-close" aria-label="關閉菜單" onClick={close}>×</button>
-        <button className="menu-round menu-prev" aria-label="上一頁" onClick={() => turn(page - 1)}>‹</button>
-        <button className="menu-round menu-next" aria-label="下一頁" onClick={() => turn(page + 1)}>›</button>
+        <button className="menu-round menu-close" aria-label={t.關閉菜單} onClick={close}>×</button>
+        <button className="menu-round menu-prev" aria-label={t.上一頁} onClick={() => turn(page - 1)}>‹</button>
+        <button className="menu-round menu-next" aria-label={t.下一頁} onClick={() => turn(page + 1)}>›</button>
         <label className="menu-counter">
           <span aria-live="polite">{page + 1} / {pages}</span>
-          <select value={page} onChange={e => turn(Number(e.target.value))} aria-label="跳到指定頁">
+          <select value={page} onChange={e => turn(Number(e.target.value))} aria-label={t.跳到指定頁}>
             {Array.from({ length: pages }, (_, i) =>
-              <option key={i} value={i}>第 {i + 1} 頁・{menu.shops[i * size].name}</option>)}
+              <option key={i} value={i}>{i + 1} · {shopName(menu.shops[i * size])}</option>)}
           </select>
         </label>
       </div>
-      <Link className="menu-list" to={'?view=' + menu.id}>查看全部 {menu.shops.length} 家 ›</Link>
+      <Link className="menu-list" to={'?view=' + menu.id}>{t.seeShops.replace('#', menu.shops.length)} ›</Link>
       {toast && toast !== initialToast.current && <div className="menu-toast" role="status">{toast.message}</div>}
     </div></div>
   </dialog>

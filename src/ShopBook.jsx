@@ -1,4 +1,6 @@
 import React, { useRef, useState } from 'react'
+import LanguagePicker from './i18n/LanguagePicker'
+import { directions as nextDirections } from './i18n/nearby-text'
 import { Link } from 'react-router-dom'
 import { art, Picture, PlacePicture } from './ui'
 import { FoodPicture, FoodHeart, FoodCheck, savedScene } from './FoodStreet'
@@ -15,7 +17,8 @@ function Outside({ href, children, ...props }) {
 
 const original = photo => 'https://commons.wikimedia.org/?curid=' + photo.id
 
-function Album({ food }) {
+function Album({ food, locale }) {
+  const { t, term } = locale
   const dialog = useRef(null)
   const touch = useRef(null)
   const [index, setIndex] = useState(0)
@@ -32,14 +35,14 @@ function Album({ food }) {
   const story = food.photoStory || (failed.length > 0 && original({ id: failed[0] }))
   const turn = step => setIndex(i => (i + step + photos.length + 1) % (photos.length + 1))
   const pick = p => setIndex(p ? photos.indexOf(p) : photos.length)
-  const label = photo ? photo.caption + '・' + photo.year : '料理手繪示意'
+  const label = photo ? term(photo.caption) + '・' + photo.year : t.料理手繪示意
   const image = photo
     ? <img key={photo.id} draggable="false" src={import.meta.env.BASE_URL + 'shop-photos/' + photo.id + '.webp'} alt={name + '・' + label}
         onError={() => { setIndex(0); setFailed(list => [...list, photo.id]) }} />
     : <FoodPicture food={food} />
   const arrows = photos.length > 0 && <>
-    <button className="shop-prev" aria-label="上一張" onClick={() => turn(-1)}>‹</button>
-    <button className="shop-next" aria-label="下一張" onClick={() => turn(1)}>›</button>
+    <button className="shop-prev" aria-label={t.previousImage} onClick={() => turn(-1)}>‹</button>
+    <button className="shop-next" aria-label={t.nextImage} onClick={() => turn(1)}>›</button>
   </>
   const gestures = {
     onMouseDown(e) {
@@ -67,12 +70,12 @@ function Album({ food }) {
       if (e.key === 'ArrowLeft') turn(-1)
     },
   }
-  return <section className="shop-album" aria-label={name + '相簿'}>
+  return <section className="shop-album" aria-label={name + ' · ' + t.album}>
     {groups.length > 1 && <div className="album-tabs">{groups.map(([title, entries]) =>
-      <button key={title} aria-pressed={entries === group} onClick={() => pick(entries[0])}>{title}</button>
+      <button key={title} aria-pressed={entries === group} onClick={() => pick(entries[0])}>{t[title]}</button>
     )}</div>}
     <div className="shop-frame" {...gestures}>
-      <button className="shop-enlarge" aria-label={'放大' + label} onClick={() => dialog.current.showModal()}>
+      <button className="shop-enlarge" aria-label={t.enlarge + ' · ' + label} onClick={() => dialog.current.showModal()}>
         {image}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <circle cx="10" cy="10" r="7" /><path d="M15 15L22 22M10 6V14M6 10H14" />
@@ -82,80 +85,89 @@ function Album({ food }) {
     </div>
     <div className="shop-caption">
       {group.length > 1 && <div className="shop-dots">{group.map(item =>
-        <button key={item?.id || 'art'} aria-label={item?.caption || '料理手繪示意'}
+        <button key={item?.id || 'art'} aria-label={term(item?.caption) || t.料理手繪示意}
           aria-pressed={photo === item} onClick={() => pick(item)} />)}</div>}
       <span aria-live="polite">{label}</span>
       {group.length > 1 && <span>{group.indexOf(photo) + 1} / {group.length}</span>}
-      {story && <Outside href={story} className="inline-link">看店家實拍 ↗</Outside>}
+      {story && <Outside href={story} className="inline-link">{t.看店家實拍} ↗</Outside>}
     </div>
-    <dialog className="shop-zoom" ref={dialog} aria-label={name + '大圖'} {...gestures}>
-      <button className="shop-dismiss" aria-label="關閉大圖" onClick={() => dialog.current.close()}>×</button>
+    <dialog className="shop-zoom" ref={dialog} aria-label={name + ' · ' + t.enlarge} {...gestures}>
+      <LanguagePicker />
+      <button className="shop-dismiss" aria-label={t.close} onClick={() => dialog.current.close()}>×</button>
       {image}{arrows}
-      <p aria-live="polite">{label} {photo && <Outside href={original(photo)}>原圖 ↗</Outside>}</p>
+      <p aria-live="polite">{label} {photo && <Outside href={original(photo)}>{t.originalPhoto} ↗</Outside>}</p>
     </dialog>
   </section>
 }
 
 function Visit({ food, directions, map, meal }) {
   const { stop, walk } = food
-  return <section className="shop-leaf shop-visit" aria-label="到店資訊">
+  const { t } = meal.locale
+  return <section className="shop-leaf shop-visit" aria-label={t.到店資訊}>
     <div className="shop-intro">
-      {food.placeId ? <Picture name={food.placeId} /> : <span className="shop-sign">{food.area.split('・')[1]}</span>}
-      <div><small>{food.area}・{food.type}</small><p>{food.intro}</p></div>
+      {food.placeId ? <Picture name={food.placeId} /> : <span className="shop-sign">{food.dist}</span>}
+      <div><small>{food.area} · {food.type}</small><p>{food.intro}</p></div>
     </div>
     <dl>
-      <div><dt><Picture name="clock" />營業時間</dt><dd>{food.hours}</dd></div>
-      <div><dt><Picture name="location" />店家地址</dt>
-        <dd><Outside href={map}>{food.address} ↗</Outside></dd></div>
-      <div><dt><Picture name="metro" />捷運交通</dt>
+      <div><dt><Picture name="clock" />{t.營業時間}</dt><dd>{food.hours}</dd></div>
+      <div><dt><Picture name="location" />{t.店家地址}</dt>
+        <dd><Outside href={map}>
+          {!meal.locale.original && <span lang="en">{food.roman}<br /></span>}
+          <span lang="zh-TW">{food.address}</span> ↗
+        </Outside></dd></div>
+      <div><dt><Picture name="metro" />{t.捷運交通}</dt>
         <dd><Link to={metroPath(stop)}><b style={{ backgroundColor: stop.line.color }}>{stop.code}</b>
-          {food.stopLabel} ›</Link><br />{stop.line.name}{walk && '・' + walk}</dd></div>
+          {food.stopLabel} ›</Link><br />{food.lineName}{walk && '・' + walk}</dd></div>
     </dl>
     <MiniBill meal={meal} />
     <div className="shop-controls">
       <FoodHeart food={food} showLabel /><FoodCheck food={food} />
-      <Outside href={directions} aria-label={'用 Google Maps 導航到' + food.name}>
+      <Outside href={directions} aria-label={t.navigate + ' · ' + food.name}>
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 10L22 2 14 22 11 13Z" /></svg>
-        Google Maps 導航
+        {t.navigate}
       </Outside>
     </div>
   </section>
 }
 
-function ShopSources({ food }) {
+function ShopSources({ food, locale }) {
+  const { t, term } = locale
   const links = [[food.sourceName, food.source], ...(food.extraSources || [])]
   if (food.photoStory && !links.some(([, url]) => url === food.photoStory)) {
-    links.push(['店家實拍與圖文', food.photoStory])
+    links.push([t.看店家實拍, food.photoStory])
   }
   return <details className="shop-sources">
-    <summary>資料來源{food.photos.length > 0 && '與照片授權'}・{food.checkedOn.replaceAll('-', '/')}</summary>
-    <p>依公開資料整理。價格以新臺幣計，營業時間、供應及售價以門市當日公告為準。</p>
+    <summary>{t.資料來源}{food.photos.length > 0 && ' · ' + t.照片授權} · {food.checkedOn.replaceAll('-', '/')}</summary>
+    <p>{t.shopTerms}</p>
     {links.map(([title, url]) => <Outside key={url} href={url}>{title} ↗</Outside>)}
     {food.photos.length > 0 && <>
-      <p>實拍取自 Wikimedia Commons，縮放並轉為 WebP，拍攝時的陳設與價格可能與現況不同。</p>
+      <p>{t.photoTerms}</p>
       {food.photos.map(photo => <p key={photo.id}>
-        <Outside href={original(photo)}>{photo.caption}（{photo.year}）</Outside>
+        <Outside href={original(photo)}>{term(photo.caption)} ({photo.year})</Outside>
         {photo.author} · <Outside href={photo.terms}>{photo.license}</Outside>
       </p>)}
     </>}
   </details>
 }
 
-export function ShopBook({ food, map, directions, back }) {
+export function ShopBook({ food: source, map, directions, back }) {
+  const meal = useMealPlan(source)
+  const { food, locale } = meal
+  const { t, name, nextStopName, translated } = locale
   const place = byId[food.placeId]
   const next = nearbyByPlace[food.placeId]?.next
-  const meal = useMealPlan(food)
   const [sky] = useState(savedScene)
   return <article className="shop-scene" style={{ '--street-view': 'url(' + art('street/' + streetScenes[sky][0]) + ')' }}>
     <div className="shop-volume">
       <header className="shop-heading">
         <div className="shop-return">{back}<MealArt tile={2} /></div>
         <h1 data-long={food.name.length > 10}>{food.name}</h1>
-        <Link to="/food" aria-label="關閉詳情，回到童話美食街">×</Link>
+        <LanguagePicker />
+        <Link to="/food" aria-label={t.回童話美食街}>×</Link>
       </header>
       <div className="shop-binding">
         <div className="shop-leaf shop-left">
-          <Album food={food} />
+          <Album food={food} locale={locale} />
           <Signature meal={meal} />
         </div>
         <Visit meal={meal} food={food} directions={directions} map={map} />
@@ -164,12 +176,12 @@ export function ShopBook({ food, map, directions, back }) {
       <aside className="shop-more paper">
         {food.manualReview && <p>{food.manualReview}</p>}
         {food.tip && <p>{food.tip}</p>}
-        {food.rank && <p>漫漫私房榜第 {food.rank} 名・{food.reason}</p>}
+        {food.rank && <p>{t.漫漫私房榜} · {t.foodRank.replace('#', food.rank)} · {food.reason}</p>}
         {next && <Link className="shop-pair" to={'/attractions/' + next.id}>
-          <Picture name="map" /><span>吃完接著玩・{next.name} ›<small>{next.directions}</small></span></Link>}
+          <Picture name="map" /><span>{t.吃完接著玩} · {nextStopName(next)} ›<small>{translated(nextDirections[food.placeId], next.directions)}</small></span></Link>}
         {place && <Link className="shop-pair" to={'/attractions/' + place.id}>
-          <PlacePicture place={place} /><span>附近景點・{place.name} ›</span></Link>}
-        <ShopSources food={food} />
+          <PlacePicture place={place} /><span>{t.附近景點} · {name(place)} ›</span></Link>}
+        <ShopSources food={food} locale={locale} />
       </aside>
     </div>
   </article>

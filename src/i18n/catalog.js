@@ -1,5 +1,6 @@
 import { languages, messages } from './messages.js'
 import { exploreMessages } from './explore-messages.js'
+import { foodMessages } from './food-messages.js'
 import { districts, names } from './places.js'
 
 export const defaultLanguage = languages[0][0]
@@ -15,7 +16,7 @@ export function readLanguage() {
 
 // 文字與顯示用的斷行分開。景點 ID、搜尋後的原始物件與主題網址不隨語言改變。
 function dictionary([lang, label, short], index) {
-  const t = Object.fromEntries(Object.entries({ ...messages, ...exploreMessages }).map(([key, row]) => [key, row[index] ?? row[0]]))
+  const t = Object.fromEntries(Object.entries({ ...messages, ...exploreMessages, ...foodMessages }).map(([key, row]) => [key, row[index] ?? row[0]]))
   const translated = (row, original) => row?.[index - 1] || original
   const sign = p => translated(names[p.id], p.name)
   const name = p => sign(p).replace('\n', lang === 'th' ? '' : ' ')

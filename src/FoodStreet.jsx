@@ -1,4 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { useLanguage } from './i18n/Language'
+import LanguagePicker from './i18n/LanguagePicker'
+import { foodLanguage } from './i18n/food-language'
 import { Link, useSearchParams } from 'react-router-dom'
 import { foodById, foods, mustDishes } from './food'
 import { drawFood, findFood, streetScenes, streetShops } from './food-explore'
@@ -26,24 +29,27 @@ export function FoodPicture({ food }) {
 }
 
 export function FoodCheck({ food }) {
+  const { t, shopName } = foodLanguage(useLanguage())
   const { checkins, checkIn } = useTravel()
   const done = checkins.ids.includes(food.id)
   return <button className="food-check" aria-pressed={done} onClick={() => checkIn(food)}
-    aria-label={food.name + (done ? '，取消打卡' : '，美食打卡')}>
-    {done ? '✓ 已打卡' : '＋ 打卡'}
+    aria-label={shopName(food) + ' · ' + (done ? t.取消打卡 : t.打卡)}>
+    {done ? '✓ ' + t.已打卡 : '＋ ' + t.打卡}
   </button>
 }
 
 export function FoodHeart({ food, showLabel = false }) {
+  const { t, shopName } = foodLanguage(useLanguage())
   const { savedFood, toggleFood } = useTravel()
   const saved = savedFood.ids.includes(food.id)
   return <button className="favorite" aria-pressed={saved} onClick={() => toggleFood(food)}
-    aria-label={(saved ? '取消收藏' : '收藏') + food.name}>
-    <span aria-hidden="true">{saved ? '♥' : '♡'}</span>{showLabel && (saved ? '已收藏' : '收藏')}
+    aria-label={(saved ? t.取消收藏 : t.heart) + ' · ' + shopName(food)}>
+    <span aria-hidden="true">{saved ? '♥' : '♡'}</span>{showLabel && (saved ? t.hearted : t.heart)}
   </button>
 }
 
 function FoodDraw({ mode, greeting, onGreet, spinning, onSpin }) {
+  const { t, shopName, area, term } = foodLanguage(useLanguage())
   const dialog = useRef(null)
   const [food, setFood] = useState(null)
   function draw() {
@@ -54,18 +60,19 @@ function FoodDraw({ mode, greeting, onGreet, spinning, onSpin }) {
     <StreetChef mode={mode} greeting={greeting} onGreet={onGreet}
       spinning={spinning} onDraw={() => onSpin(draw)} />
     <dialog ref={dialog} className="meal-ticket paper" aria-labelledby="meal-title">
-      <button className="meal-close" aria-label="關閉扭蛋" onClick={() => dialog.current.close()}>×</button>
-      <h2 id="meal-title">漫漫的美食扭蛋</h2>
+      <LanguagePicker />
+      <button className="meal-close" aria-label={t.close} onClick={() => dialog.current.close()}>×</button>
+      <h2 id="meal-title">{t.漫漫的美食扭蛋}</h2>
       <div aria-live="polite" aria-atomic="true">
         {food && <div key={food.id} className="draw-result">
           <FoodPicture food={food} />
-          <h3>{food.name}</h3>
-          <p>{food.area}・{food.dish}</p>
+          <h3>{shopName(food)}</h3>
+          <p>{area(food)} · {term(food.dish)}</p>
         </div>}
       </div>
       <div className="actions">
-        <button onClick={draw}>再抽一次</button>
-        {food && <Link className="peach" to={'/food/' + food.id}>看看店家 →</Link>}
+        <button onClick={draw}>{t.again}</button>
+        {food && <Link className="peach" to={'/food/' + food.id}>{t.看看店家} →</Link>}
       </div>
     </dialog>
   </>
@@ -126,6 +133,7 @@ function StreetArt({ layers }) {
 }
 
 function StreetScene() {
+  const { t } = useLanguage()
   const { checkins } = useTravel()
   const [params, setParams] = useSearchParams()
   const [initial] = useState(savedScene)
@@ -194,34 +202,35 @@ function StreetScene() {
   return <div className="street-window">
     <header ref={scene.root} className="street-scene" data-enter={entering} data-light={current?.mode} aria-busy={!!scene.pending}>
       <StreetArt layers={scene.layers} />
-      {scene.failed && <span role="status" className="street-error">街景載入失敗，請重新選擇場景</span>}
-      <h1>童話美食街</h1>
+      {scene.failed && <span role="status" className="street-error">{t['街景載入失敗，請重新選擇場景']}</span>}
+      <h1>{t.童話美食街}</h1>
       <form role="search" onSubmit={search} className="street-search paper">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
           <circle cx="10" cy="10" r="7" /><path d="m15 15 7 7" />
         </svg>
-        <input aria-label="搜尋美食" name="q" type="search" placeholder="搜尋店名或餐點" />
-        <button className="peach" aria-label="搜尋">→</button>
+        <input aria-label={t.搜尋美食} name="q" type="search" placeholder={t.店名或餐點} />
+        <button className="peach" aria-label={t.搜尋}>→</button>
       </form>
-      <SceneSwitch label="美食街場景" allowAuto={false} scene={{ mode, select }} />
+      <SceneSwitch label={t.美食街場景} allowAuto={false} scene={{ mode, select }} />
       <Link to="?view=book" className="street-diary">
-        打卡手帳 <span>{checkins.ids.length} / {foods.length}</span>
+        {t.打卡手帳} <span>{checkins.ids.length} / {foods.length}</span>
       </Link>
       <StreetShops entering={entering} suggested={friend} onEnter={enter} />
       <FoodDraw mode={current?.mode ?? 'sun'} greeting={friend === 'chef'}
         onGreet={() => !action && setFriend(friend === 'chef' ? null : 'chef')}
         spinning={!!action?.draw} onSpin={spin} />
       {current && <StreetCat friend={friend} onGuide={guide} />}
-      <Link to="?view=rank" className="street-ranking"><span>餐廳排行榜</span></Link>
+      <Link to="?view=rank" className="street-ranking"><span>{t.餐廳排行榜}</span></Link>
     </header>
   </div>
 }
 
 function Highlights() {
+  const { t, shopName, district, term } = foodLanguage(useLanguage())
   return <section className="street-picks">
     <div className="street-tools">
-      <h2><Picture name="notebook" />美食手帳</h2>
-      <Link to="?view=all">查看全部 {foods.length} 家 〉</Link>
+      <h2><Picture name="notebook" />{t.美食手帳}</h2>
+      <Link to="?view=all">{t.seeShops.replace('#', foods.length)} 〉</Link>
     </div>
     <div className="street-cards">
       {postcards.map(id => {
@@ -229,8 +238,8 @@ function Highlights() {
         return <article className="postcard taped paper" key={id}>
           <Link to={'/food/' + id}>
             <Picture name={'street/' + id} />
-            <h3>{food.name}</h3>
-            <small>{food.area.split('・')[1]}・{food.dish}</small>
+            <h3>{shopName(food)}</h3>
+            <small>{district(food)} · {term(food.dish)}</small>
           </Link>
           <FoodHeart food={food} />
           <FoodCheck food={food} />
@@ -241,27 +250,29 @@ function Highlights() {
 }
 
 function DishBook({ tried }) {
+  const { t } = useLanguage()
   const count = mustDishes.filter(name => tried.has(name)).length
   return <section className="dish-book">
     <div className="dish-pages" aria-hidden="true">
       <Picture name="street/dumplings" /><Picture name="street/pork" />
     </div>
     <div>
-      <h2><Link to="?view=must">來臺必吃圖鑑</Link></h2>
+      <h2><Link to="?view=must">{t.來臺必吃圖鑑}</Link></h2>
       <div className="dish-count">
         {count} / {mustDishes.length}
-        <progress aria-label="必吃料理打卡進度" value={count} max={mustDishes.length} />
+        <progress aria-label={t.必吃料理打卡進度} value={count} max={mustDishes.length} />
       </div>
     </div>
   </section>
 }
 
 function FoodPodium() {
+  const { t, shopName } = foodLanguage(useLanguage())
   return <section className="food-podium">
-    <h2><Link to="?view=rank"><Picture name="passport/trophy" />漫漫私房榜</Link></h2>
+    <h2><Link to="?view=rank"><Picture name="passport/trophy" />{t.漫漫私房榜}</Link></h2>
     <ol>
       {podium.map(food => <li key={food.id}>
-        <Link to={'/food/' + food.id} title={food.name} aria-label={'第 ' + food.rank + ' 名，' + food.name}>
+        <Link to={'/food/' + food.id} title={shopName(food)} aria-label={t.foodRank.replace('#', food.rank) + ' · ' + shopName(food)}>
           <Picture name={'street/' + stickers[food.dish]} />
           <span>{food.rank}</span>
         </Link>
