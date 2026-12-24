@@ -1,4 +1,5 @@
 import { foodByPlace } from './food.js'
+import { nearbyByPlace } from './nearby.js'
 import { additionalPlaces } from './attractions.js'
 
 export const themes = [
@@ -126,7 +127,9 @@ export function matchesSearch(fields, query) {
 
 export function matches(place, query) {
   const food = foodByPlace[place.id]
+  const nearby = nearbyByPlace[place.id]
   return matchesSearch([place.name, place.area, place.address, place.mapName, place.station, place.keywords, place.type,
+    nearby?.area, ...(nearby?.snacks ?? []),
     food?.name, food?.dish, food?.location, ...place.themes, ...place.stops], query)
 }
 

@@ -5,6 +5,7 @@ import { FoodPicture, FoodHeart, FoodCheck, savedScene } from './FoodStreet'
 import { streetScenes } from './food-explore'
 import { metroPath } from './metro-lines'
 import { byId } from './travel'
+import { nearbyByPlace } from './nearby'
 import './shop-book.css'
 import { MealArt, MealDialog, MiniBill, Signature, useMealPlan } from './MealBook'
 
@@ -142,6 +143,7 @@ function ShopSources({ food }) {
 
 export function ShopBook({ food, map, directions, back }) {
   const place = byId[food.placeId]
+  const next = nearbyByPlace[food.placeId]?.next
   const meal = useMealPlan(food)
   const [sky] = useState(savedScene)
   return <article className="shop-scene" style={{ '--street-view': 'url(' + art('street/' + streetScenes[sky][0]) + ')' }}>
@@ -163,8 +165,10 @@ export function ShopBook({ food, map, directions, back }) {
         {food.manualReview && <p>{food.manualReview}</p>}
         {food.tip && <p>{food.tip}</p>}
         {food.rank && <p>漫漫私房榜第 {food.rank} 名・{food.reason}</p>}
+        {next && <Link className="shop-pair" to={'/attractions/' + next.id}>
+          <Picture name="map" /><span>吃完接著玩・{next.name} ›<small>{next.directions}</small></span></Link>}
         {place && <Link className="shop-pair" to={'/attractions/' + place.id}>
-          <PlacePicture place={place} /><span>吃完接著玩・{place.name} ›</span></Link>}
+          <PlacePicture place={place} /><span>附近景點・{place.name} ›</span></Link>}
         <ShopSources food={food} />
       </aside>
     </div>

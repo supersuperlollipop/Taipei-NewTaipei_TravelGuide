@@ -1,6 +1,8 @@
 import React from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { foodById, foodByPlace, foods, mustDishes } from './food'
+import { nearbyByPlace, nextStops } from './nearby'
+import { mapSearchUrl, NearbyFoodList } from './NearbyFood'
 import { findFood, streetShops } from './food-explore'
 import { streetMenus } from './street-menu'
 import { StreetMenu } from './StreetMenu'
@@ -91,8 +93,7 @@ export function PlaceGrid({ list, returnSearch }) {
 }
 
 function FoodMapLink({ food, className }) {
-  const query = encodeURIComponent(`${food.address} ${food.name}`)
-  return <a className={className} href={`https://www.google.com/maps/search/?api=1&query=${query}`}
+  return <a className={className} href={mapSearchUrl(food.address + ' ' + food.name)}
     aria-label={`在地圖上找${food.name}`} target="_blank" rel="noreferrer">在地圖上找店家 ↗</a>
 }
 
@@ -243,6 +244,7 @@ function GuideFacts({ items }) {
 export function AttractionDetail() {
   const { id } = useParams()
   const place = Object.hasOwn(byId, id) ? byId[id] : null
+  if (!place && Object.hasOwn(nextStops, id)) return <NextStopDetail stop={nextStops[id]} />
   if (!place) return <EmptyGuide to="/attractions" label="回到探索景點">找不到這個景點。</EmptyGuide>
   const food = foodByPlace[id]
   const address = <a className="story-address" href={googleMaps(place)} target="_blank" rel="noopener noreferrer">
@@ -252,9 +254,24 @@ export function AttractionDetail() {
   return <PlaceStory key={place.id} place={place} address={address} directions={googleMaps(place, true)}
     back={<GuideBack parent="/attractions" backLabel="探索景點" />}
     hours={<GuideFacts items={[['開放資訊', place.hours], ['費用', place.fee]]} />}
-    food={food && <Link className="guide-pair" to={foodPath(food.id)}>
+    food={nearbyByPlace[id] ? <NearbyFoodList route={nearbyByPlace[id]} /> : food && <Link className="guide-pair" to={foodPath(food.id)}>
       <FoodPicture food={food} /><span>{food.name} →<small>{food.location}</small></span>
     </Link>} />
+}
+
+function NextStopDetail({ stop }) {
+  const start = byId[stop.placeId]
+  return <article className="wrap page next-stop">
+    <Link className="inline-link guide-back" to={'/map?spot=' + start.id}>← 回到地圖・{start.name}</Link>
+    <div className="paper">
+      <Picture name="map" />
+      <h1 className="heading">{stop.name}</h1>
+      <p>{stop.intro}</p>
+      <GuideFacts items={[['地址', stop.address], ['從哪裡走', stop.directions]]} />
+      <a className="peach" href={googleMaps(stop, true)} target="_blank" rel="noreferrer">Google 地圖導航 ↗</a>
+      <a className="inline-link" href={stop.source} target="_blank" rel="noreferrer">景點資料來源 ↗</a>
+    </div>
+  </article>
 }
 
 export function FoodDetail() {

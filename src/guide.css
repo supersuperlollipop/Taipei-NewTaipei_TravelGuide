@@ -130,3 +130,45 @@
   .guide-fields select, .guide-fields input { font-size: 1rem }
   .guide-themes button { font-size: .88rem }
 }
+
+.nearby-note {
+  margin: 0 0 12px;
+  color: var(--brown);
+  font-family: system-ui, 'Microsoft JhengHei', sans-serif;
+  font-weight: 500;
+  line-height: 1.7;
+}
+.nearby-food-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.nearby-food-list a {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  gap: 3px;
+  padding: 9px 11px;
+  border: 1px solid #e5c6a2;
+  border-radius: 10px;
+  background: #fffaf1;
+  overflow-wrap: anywhere;
+}
+.nearby-food-list a:is(:hover, :focus-visible) { background: #ffe4ce }
+.nearby-food-list small { color: #934535; font-size: .78rem }
+.nearby-next { display: block; padding: 12px 4px; color: #893b24; border-bottom: 1px dashed #df9963 }
+.nearby-next small { display: block; font: 500 14px/1.6 system-ui,sans-serif; color: var(--brown) }
+.nearby-sources { margin-top: 12px; color: var(--brown); font-size: .88rem }
+.nearby-sources summary { width: fit-content; cursor: pointer; padding-block: 4px }
+.nearby-sources ul { padding-inline-start: 1.35em }
+.next-stop.wrap { max-width: 720px }
+.next-stop > div { padding: clamp(20px,4vw,42px); text-align: center; border-radius: 28px; box-shadow: var(--shadow) }
+.next-stop > div > img { width: 90px; margin: auto }
+.next-stop p, .next-stop dl { margin: 20px auto; text-align: left }
+.next-stop .inline-link { margin: 12px }
+.shop-pair small { display: block; color: var(--brown) }
+.shop-pair + .shop-pair { display: flex; margin-top: 10px }

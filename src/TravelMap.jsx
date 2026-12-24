@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { byId, landmarks, places, searchPlaces } from './travel'
+import { nearbyByPlace } from './nearby'
+import { NearbyFoodList } from './NearbyFood'
 import { useSceneBlend } from './useSceneBlend'
 import { art, Favorite, Picture, PlacePicture, useTravel } from './ui'
 import { PassportButton, StampButton } from './Passport'
@@ -82,6 +84,8 @@ function MapDecor() {
 }
 
 function Preview({ place, anchor, onClose }) {
+  const nearby = nearbyByPlace[place.id]
+  const foodDialog = useRef(null)
   return <aside className={'preview paper ' + anchor.side + (place.position ? '' : ' small-preview')} style={anchor.style} aria-live="polite">
     <div className="preview-pic">
       <Link to={'/attractions/' + place.id} aria-label={'查看' + place.name}><PlacePicture place={place} /></Link>
@@ -94,8 +98,18 @@ function Preview({ place, anchor, onClose }) {
       </div>
       <small><Picture name="location" />{place.area}</small>
       <Link className="peach view-place" to={'/attractions/' + place.id}>查看景點 <span>→</span></Link>
+      {nearby && <button className="inline-link preview-nearby" aria-haspopup="dialog"
+        onClick={() => foodDialog.current.showModal()}>附近小吃（{nearby.options.length}）</button>}
     </div>
     <button type="button" className="preview-close paper" aria-label="關閉景點預覽" onClick={onClose}>×</button>
+    {nearby && <dialog ref={foodDialog} className="nearby-food-dialog paper" aria-labelledby="nearby-dialog-title"
+      onKeyDown={e => { if (e.key === 'Escape') e.stopPropagation() }}>
+      <div className="nearby-dialog-heading">
+        <h2 id="nearby-dialog-title">{place.name}・附近小吃</h2>
+        <form method="dialog"><button type="submit" className="outline">關閉</button></form>
+      </div>
+      <NearbyFoodList route={nearby} />
+    </dialog>}
   </aside>
 }
 
@@ -226,12 +240,13 @@ function previewAnchor(place, camera, size) {
   const top = !place.position ? py - 37 : py - (place.position[2] / HEIGHT) * size.h * camera.scale * (place.id === 'taipei-101' ? 1.42 : .86)
   const popupWidth = clamp(size.w * .267, 308, 418)
   const left = clamp(px - popupWidth / 2, 14, Math.max(14, size.w - popupWidth - 14))
-  const above = top > popupWidth * .44 + 32
+  const popupHeight = popupWidth * .44 + (nearbyByPlace[place.id] ? 40 : 0)
+  const above = top > popupHeight + 32
   const atRight = place.id === 'jiufen' && camera.scale === 1
   const style = { left, width: popupWidth, '--tip': clamp(px - left, 34, popupWidth - 34) + 'px' }
   if (atRight) return { side: 'above featured', style: { ...style, top: '3.4%' } }
   if (above) style.bottom = size.h - top + 14
-  else style.top = Math.min(py + (place.position ? 15 : 48), size.h - popupWidth * .44 - 20)
+  else style.top = Math.min(py + (place.position ? 15 : 48), size.h - popupHeight - 20)
   return { side: above ? 'above' : 'below', style }
 }
 
