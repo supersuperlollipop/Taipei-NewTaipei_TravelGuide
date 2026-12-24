@@ -134,7 +134,7 @@ function Notebook({ place, story, address, directions, title }) {
       <li><Picture name="story/watch" />{t.stay} {duration(place)}</li>
       <li><Picture name="story/bus" /><div className="story-location">{story.station}
         {metro && <Link className="inline-link" to={metroPath(metro)}>
-          {lang === 'zh-TW' ? '捷運' : 'MRT'} · {from.replace('#', stationLabel(metro, lang))} →
+          {lang === 'zh-TW' ? '捷運' : 'MRT'} · {from.replace('#', stationLabel(metro, lang)).replace(/([駅역])\1/g, '$1')} →
         </Link>}
       </div></li>
     </ul>

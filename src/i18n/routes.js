@@ -96,7 +96,7 @@ const transport = {
   terminal: ["Wulai Terminal", "烏来終点", "우라이 종점", "ปลายทางอูไหล", "ဝူလိုင်ဂိတ်ဆုံး"],
   jinshan: ["Jinshan District Office", "金山区役所", "진산 구청", "สำนักงานเขตจินซาน", "ကျင်းရှန်းမြို့နယ်ရုံး"],
   admin: ["Bali Administrative Center", "八里行政センター", "바리 행정센터", "ศูนย์ราชการปาหลี", "ပါလီအုပ်ချုပ်ရေးစင်တာ"],
-  sanying: ['Sanying', '三鶯線', '싼잉선', 'สายซานอิง', 'ဆန်းယင်းလိုင်း'],
+  sanying: ['Sanying Line', '三鶯線', '산잉선', 'สายซานอิง', 'ဆန်းယင်းလိုင်း'],
   bus: ["Bus", "バス", "버스", "รถบัส", "ဘတ်စ်"],
   lrt: ["Danhai LRT", "淡海ライトレール", "단하이 경전철", "รถไฟเบาตั้นไห่", "တန်ဟိုင် ရထားပေါ့"],
   gondola: ["Maokong Gondola", "猫空ロープウェイ", "마오콩 케이블카", "กระเช้าเมาคง", "မောက်ခုံး ကြိုးရထား"],
@@ -114,8 +114,12 @@ const transport = {
 }
 
 export function routeFor(id, index) {
-  return routes[id]
+  return formatRoute(routes[id], index)
+}
+
+export function formatRoute(template, index, extra = {}) {
+  return template
     .replace(/\{([^}]+)\}/g, (_, key) => stationNames[key][index])
-    .replace(/@([a-z]+)/g, (_, key) => transport[key][index])
+    .replace(/@([a-z]+)/g, (_, key) => (extra[key] ?? transport[key])[index])
     .replaceAll('\n', languages[index + 1][0] === 'th' ? '' : ' ')
 }

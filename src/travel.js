@@ -121,10 +121,11 @@ export const byId = Object.fromEntries(places.map(place => [place.id, place]))
 
 const normalize = text => text.normalize('NFKC').toLowerCase().replaceAll('台', '臺').replace(/[\s／/・，、'’.-]+/g, '')
 
+export const searchFields = fields => fields.map(field => normalize(field || ''))
+export const searchTerms = query => query.trim().split(/\s+/).map(normalize).filter(Boolean)
 export function matchesSearch(fields, query) {
-  const terms = query.trim().split(/\s+/).map(normalize).filter(Boolean)
-  const index = fields.map(field => normalize(field || ''))
-  return terms.every(term => index.some(value => value.includes(term)))
+  const index = searchFields(fields)
+  return searchTerms(query).every(term => index.some(value => value.includes(term)))
 }
 
 // 切換介面語言時保留原查詢，各語言的地名都可以直接搜尋。

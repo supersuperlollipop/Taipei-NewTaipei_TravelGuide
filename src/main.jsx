@@ -146,7 +146,7 @@ function App() {
       <SceneSwitch scene={scene} />
       <LanguagePicker />
     </header> : !shopOpen && <Header />}
-    <main lang={expanded || background.pathname === '/' || /^\/(?:attractions|food)(?:\/|$)/.test(background.pathname) ? undefined : 'zh-TW'}>
+    <main lang={expanded || background.pathname === '/' || /^\/(?:attractions|food|metro)(?:\/|$)/.test(background.pathname) ? undefined : 'zh-TW'}>
       <Routes location={background}>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Registration />} />

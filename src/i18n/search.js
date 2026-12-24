@@ -31,16 +31,16 @@ for (const station of allStations) {
     aliases.add(station.code)
     aliases.add('MRT ' + station.code)
     const labels = stationNames[station.name]
-    if (labels) aliases.add(labels[1] + '駅')
+    if (labels) aliases.add(labels[1].endsWith('駅') ? labels[1] : labels[1] + '駅')
     for (const title of [...(labels ?? []), ...(otherNames[station.name] ?? [])]) {
       // 不擴大既有中文行政區搜尋的範圍。
       if (/\p{Script=Han}/u.test(title)) continue
       const name = title.replace(/\n/g, ' ')
       aliases.add(name)
       if (/^[A-Z]/.test(name)) aliases.add('MRT ' + name + (name.endsWith(' Station') ? '' : ' Station'))
-      if (/\p{Script=Hangul}/u.test(name)) aliases.add(name + '역')
+      if (/\p{Script=Hangul}/u.test(name) && !name.endsWith('역')) aliases.add(name + '역')
       if (/\p{Script=Thai}/u.test(name)) aliases.add('สถานี' + name)
-      if (/\p{Script=Myanmar}/u.test(name)) aliases.add(name + ' ဘူတာ')
+      if (/\p{Script=Myanmar}/u.test(name) && !name.endsWith('ဘူတာ')) aliases.add(name + ' ဘူတာ')
     }
   }
 }
