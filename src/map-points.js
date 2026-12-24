@@ -1,3 +1,5 @@
+import { byId } from './travel.js'
+
 // 1536 × 1024 手繪圖上的位置，依地區分散排列。只供插畫顯示，不用於導航。
 // 各項依序為圖釘中心的 x、y 和開始顯示的倍率。
 export const mapPoints = {
@@ -67,20 +69,35 @@ export const mapPoints = {
 export const WIDTH = 1536
 export const HEIGHT = 1024
 export const maxZoom = 3.5
-export const mapPosition = place => place.position || mapPoints[place.id]
+const [towerX, towerY, towerWidth] = byId['taipei-101'].position
+// 101 插圖高 1.54 倍，扣除底部留白並計入滑鼠移入時向上浮起的距離。
+export const towerHeight = 1.62
+
+export function mapPosition(place, scale, size) {
+  const point = place.position || mapPoints[place.id]
+  if (place.id !== 'four-four' || !size?.h || !scale) return point
+  // 木牌和圖釘不隨地圖等比放大，只在兩者太近時把圖釘顯示在木牌下方。
+  const signTop = towerY - towerWidth * .1
+  const clearance = Math.max(44, size.w * .044) * HEIGHT / (size.h * scale)
+  return [point[0], Math.max(point[1], signTop + clearance), point[2]]
+}
 
 // 小螢幕上優先保留選中的景點和較早出現的圖釘，放大到最大倍率時顯示全部。
 export function visiblePoints(scale, size, selectedId) {
   if (scale < 1.5) return []
   const points = Object.entries(mapPoints).filter(([, p]) => p[2] <= scale)
+    .map(([id]) => [id, mapPosition(byId[id], scale, size)])
   points.sort(([a, x], [b, y]) => Number(b === selectedId) - Number(a === selectedId) || x[2] - y[2])
   const shown = []
   for (const [id, [x, y]] of points) {
-    const overlap = shown.some(other => {
-      const [ox, oy] = mapPoints[other]
+    // 窄螢幕上，圖釘中心和塔身至少相隔 30px。保留搜尋結果和最大倍率的完整清單。
+    const besideTower = y >= towerY - towerHeight * towerWidth && y <= towerY
+    if (besideTower && id !== selectedId && scale < maxZoom &&
+        Math.abs(x - towerX) * size.w * scale / WIDTH < 30) continue
+    const overlap = shown.some(({ x: ox, y: oy }) => {
       return Math.hypot((x - ox) * size.w / WIDTH, (y - oy) * size.h / HEIGHT) * scale < 53
     })
-    if (!overlap || scale >= maxZoom) shown.push(id)
+    if (!overlap || scale >= maxZoom) shown.push({ id, x, y })
   }
-  return shown
+  return shown.map(p => p.id)
 }
