@@ -8,7 +8,7 @@ import { art, Favorite, Picture, PlacePicture, useTravel } from './ui'
 import { PassportButton, StampButton } from './Passport'
 import { WeatherNote } from './Scene'
 import RandomTrip from './RandomTrip'
-import { WIDTH, HEIGHT, mapPoints, mapPosition, maxZoom, visiblePoints } from './map-points'
+import { WIDTH, HEIGHT, mapPosition, maxZoom, towerHeight, visiblePoints } from './map-points'
 
 const clamp = (v, low, high) => Math.min(high, Math.max(low, v))
 
@@ -128,7 +128,7 @@ function zoomAround(camera, step, size, x = 0, y = 0) {
 }
 
 function cameraAt(place, scale, size) {
-  const [x, y] = mapPosition(place)
+  const [x, y] = mapPosition(place, scale, size)
   const offset = place.position ? .12 : 0
   return limitCamera({ scale, x: (.5 - x / WIDTH) * size.w * scale,
     y: ((.5 - y / HEIGHT) * scale + offset) * size.h }, size)
@@ -144,10 +144,15 @@ function useCamera(viewport, expanded, initialPlace) {
   const savedView = useLocation().state?.mapView
   const initialized = useRef(false)
   useEffect(() => {
+    let previous
     const observer = new ResizeObserver(([entry]) => {
       const { width: w, height: h } = entry.contentRect
+      if (!w || !h) return
+      const ratioX = previous ? w / previous.w : 1
+      const ratioY = previous ? h / previous.h : 1
+      previous = { w, h }
       setSize({ w, h })
-      setCamera(c => limitCamera(c, { w, h }))
+      setCamera(c => limitCamera({ ...c, x: c.x * ratioX, y: c.y * ratioY }, { w, h }))
     })
     observer.observe(viewport.current)
     return () => observer.disconnect()
@@ -184,7 +189,9 @@ function useCamera(viewport, expanded, initialPlace) {
   }, [viewport, expanded, size])
 
   function zoom(step) {
-    setCamera(c => zoomAround(c, step, size))
+    // 按鈕縮放時為 101 的塔尖與浮起動畫留白。
+    // 滾輪與雙指縮放仍以使用者指向的位置為中心。
+    setCamera(c => zoomAround(c, step, size, 0, -size.h * .28))
   }
   function measure() {
     const [a, b = a] = pointers.current.values()
@@ -234,10 +241,10 @@ function useCamera(viewport, expanded, initialPlace) {
 
 function previewAnchor(place, camera, size) {
   if (!place || !size.w) return { side: 'above', style: {} }
-  const [x, y] = mapPosition(place)
+  const [x, y] = mapPosition(place, camera.scale, size)
   const px = (x / WIDTH - .5) * size.w * camera.scale + camera.x + size.w / 2
   const py = (y / HEIGHT - .5) * size.h * camera.scale + camera.y + size.h / 2
-  const top = !place.position ? py - 37 : py - (place.position[2] / HEIGHT) * size.h * camera.scale * (place.id === 'taipei-101' ? 1.42 : .86)
+  const top = !place.position ? py - 37 : py - (place.position[2] / HEIGHT) * size.h * camera.scale * (place.id === 'taipei-101' ? towerHeight : .86)
   const popupWidth = clamp(size.w * .267, 308, 418)
   const left = clamp(px - popupWidth / 2, 14, Math.max(14, size.w - popupWidth - 14))
   const popupHeight = popupWidth * .44 + (nearbyByPlace[place.id] ? 40 : 0)
@@ -280,6 +287,7 @@ function IllustratedMap({ expanded, initialPlace, scene }) {
   const viewport = useRef(null)
   const { size, camera, focus, zoom, dragging, handlers } = useCamera(viewport, expanded, initialPlace)
   const zoomed = camera.scale > 1
+  const showMapBanner = !expanded && member.signedIn && !zoomed
   const mapView = zoomed ? { scale: camera.scale, x: camera.x / size.w, y: camera.y / size.h } : null
   const modeLabel = expanded ? '返回首頁' : '展開完整地圖'
   useEffect(() => {
@@ -330,7 +338,7 @@ function IllustratedMap({ expanded, initialPlace, scene }) {
         })}
         {markers.map(id => {
           const place = byId[id]
-          const [x, y] = mapPoints[id]
+          const [x, y] = mapPosition(place, camera.scale, size)
           return <button key={id} className="little-place" aria-label={place.name}
             data-labelled={size.w > 900 && size.h > 500 && place.name.length <= 7}
             aria-pressed={selected === place && previewOpen}
@@ -364,11 +372,11 @@ function IllustratedMap({ expanded, initialPlace, scene }) {
       <span><Picture name="dice" />隨機旅行</span>
     </button>
     {drawing && <RandomTrip expanded={expanded} previous={lastDraw.current} choose={showResult} close={() => setDrawing(false)} />}
-    <div className={'map-controls' + (!expanded && member.signedIn ? ' member-controls' : '')}>
+    <div className={'map-controls' + (showMapBanner ? ' member-controls' : '')}>
       {zoomed && <button className="reset paper" onClick={() => changeZoom(-maxZoom)}>重設</button>}
       <Link className="map-mode paper" aria-label={modeLabel} title={modeLabel} state={{ mapView }}
         to={(expanded ? '/' : '/map') + (previewOpen ? '?spot=' + selected.id : '')}>
-        {!expanded && member.signedIn && <span><Picture name="map" />{modeLabel}</span>}
+        {showMapBanner && <span><Picture name="map" />{modeLabel}</span>}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d={expanded ? 'M3 8h5V3M16 3v5h5M21 16h-5v5M8 21v-5H3' : 'M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5'} />
         </svg>

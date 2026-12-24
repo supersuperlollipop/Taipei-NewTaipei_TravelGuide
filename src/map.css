@@ -73,12 +73,13 @@
 .building { width: 100%; height: 100%; position: relative }
 .building, .taipei-101::after { transition: transform .25s; transform-origin: center 80% }
 /* 固定塔底，讓塔尖顯示在北投溫泉前方，點擊範圍跟著塔身浮起。 */
-.landmark.taipei-101 { z-index: 2 }
+.landmark.taipei-101 { --tower-scale: 1.1; z-index: 2 }
 .taipei-101 .building, .taipei-101::after {
-  position: absolute; bottom: -5%; left: 50%; translate: -50% 0; height: 140%;
+  position: absolute; bottom: -5%; left: 50%; translate: -50% 0;
+  height: calc(140% * var(--tower-scale));
 }
-.taipei-101 .building { width: 113%; max-width: none; pointer-events: none }
-.taipei-101::after { content: ''; width: 18% }
+.taipei-101 .building { width: calc(113% * var(--tower-scale)); max-width: none; pointer-events: none }
+.taipei-101::after { content: ''; width: calc(18% * var(--tower-scale)) }
 .landmark:focus-visible, .landmark:hover { z-index: 2 }
 .landmark:is(:hover,:focus-visible) .building,
 .taipei-101:is(:hover,:focus-visible)::after { transform: translateY(-3%) scale(1.065) }
@@ -335,7 +336,7 @@
   .tamsui .placard { left: 45% }
   .jiufen .placard { left: 66% }
   .wulai .placard { left: 49% }
-  .taipei-101 .building { width: 124% }
+  .taipei-101 .building { width: calc(124% * var(--tower-scale)) }
 }
 @media (max-width: 480px) and (min-height: 790px) {
   .map-stage.expanded { --list: 130px }
