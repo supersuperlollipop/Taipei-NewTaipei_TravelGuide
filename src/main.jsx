@@ -16,6 +16,8 @@ import './scene.css'
 import { foodById } from './food'
 import { AttractionDetail, Food, FoodDetail, PlaceGrid } from './Guide'
 import { Attractions } from './ExplorePage'
+import { Registration, useMember } from './Registration'
+import './registration.css'
 
 const detail = place => '/attractions/' + place.id
 
@@ -75,6 +77,7 @@ function Planner() {
 }
 
 function App() {
+  const member = useMember()
   const favorites = useCollection('shuangbei.favorites')
   const plan = useCollection('shuangbei.plan')
   const savedFood = useCollection('shuangbei.food.favorites', foodById)
@@ -120,11 +123,12 @@ function App() {
     const message = food.name + (cancel ? '已取消打卡' : '打卡成功！')
     setToast({ message: saved ? message : '瀏覽器無法儲存打卡，重新整理後會失效' })
   }
-  return <TravelContext.Provider value={{ favorites, plan, save, toggle, scene, checkins, checkIn, savedFood, toggleFood, toast }}>
+  return <TravelContext.Provider value={{ member, favorites, plan, save, toggle, scene, checkins, checkIn, savedFood, toggleFood, toast }}>
     {expanded ? <header className="map-toolbar paper"><Link to="/">← 雙北漫遊</Link><SceneSwitch scene={scene} /></header> : !shopOpen && <Header />}
     <main>
       <Routes location={background}>
         <Route path="/" element={<Home />} />
+        <Route path="/login" element={<Registration />} />
         <Route path="/map" element={<TravelMap expanded />} />
         <Route path="/attractions" element={<Attractions memory={exploreMemory} />} />
         <Route path="/attractions/:id" element={<AttractionDetail />} />
@@ -142,7 +146,7 @@ function App() {
       </Routes>
       {passport && <PassportPage />}
     </main>
-    {!expanded && !shopOpen && <Footer compact={background.pathname === '/attractions' ? 'wave'
+    {!expanded && !shopOpen && background.pathname !== '/login' && <Footer compact={background.pathname === '/attractions' ? 'wave'
       : background.pathname.startsWith('/food/') || (background.pathname === '/food' && !background.search) ? 'street/chef' : null} />}
     <div role="status" className={toast ? 'toast' : ''}>{toast?.message}</div>
   </TravelContext.Provider>

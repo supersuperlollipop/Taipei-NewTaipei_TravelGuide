@@ -62,7 +62,7 @@ const nav = [
 
 export function Header() {
   const [open, setOpen] = useState(false)
-  const { scene } = useTravel()
+  const { scene, member } = useTravel()
   const menuButton = useRef(null)
   const location = useLocation()
   useEffect(() => { setOpen(false) }, [location])
@@ -77,6 +77,11 @@ export function Header() {
       <span>雙北漫遊</span>
     </Link>
     {location.pathname === '/' && <SceneSwitch scene={scene} />}
+    <Link to="/login" className="member-entry peach" replace={location.pathname === '/login'}
+      state={location.pathname === '/login' ? location.state : { fromSite: true }}
+      aria-label={member.user ? '我的帳戶' : '登入'}>
+      <Picture name="passport/peek" /><span>{member.user ? '帳戶' : '登入'}</span>
+    </Link>
     <button ref={menuButton} className="menu-toggle" aria-controls="navigation"
       aria-label={open ? '關閉選單' : '開啟選單'} aria-expanded={open} onClick={() => setOpen(!open)}>
       {open ? '×' : '☰'}
