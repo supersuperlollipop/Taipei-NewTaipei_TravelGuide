@@ -34,16 +34,17 @@ function rainfall(current, now) {
   return precipitation > 0
 }
 
-export function automaticScene(now, data) {
+export function automaticScene(now, data, text) {
   const period = daylight(now, data?.[0]?.daily)
-  const locations = ['臺北', '板橋']
+  const locations = text ? [text.taipei, text.banqiao] : ['臺北', '板橋']
   const amounts = locations.map((_, i) => rainfall(data?.[i]?.current, now))
   const raining = amounts.includes(true)
   const summary = locations.map((name, i) => {
+    if (text) return name + ' ' + (amounts[i] === null ? text.noData : amounts[i] ? text.wet : text.dry)
     if (amounts[i] === null) return name + '暫無資料'
     return name + (amounts[i] ? '有雨' : '無雨')
   })
   const index = amounts.findIndex(value => value !== null)
-  const weather = index === -1 ? null : localTime.format(data[index].current.time * 1000) + ' ' + summary.join('、')
+  const weather = index === -1 ? null : localTime.format(data[index].current.time * 1000) + ' ' + summary.join(text ? ' · ' : '、')
   return { mode: raining ? 'rain' : period, wetNight: raining && period === 'night', weather }
 }

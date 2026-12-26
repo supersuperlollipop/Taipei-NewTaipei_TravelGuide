@@ -44,12 +44,12 @@ export async function finishCallback(auth, params) {
 
 export const portraits = { 'member-traveller': '貝雷帽旅人', 'passport/peek': '小熊漫漫', pudding: '焦糖布丁' }
 
-export function memberProfile(user) {
+export function memberProfile(user, fallbackName = '旅人') {
   const meta = user.user_metadata || {}
   const name = [meta.display_name, meta.full_name, meta.name].find(value =>
     typeof value === 'string' && value.trim() && !value.includes('@'))
   return {
-    name: name?.trim() || '旅人',
+    name: name?.trim() || fallbackName,
     portrait: typeof meta.portrait === 'string' && Object.hasOwn(portraits, meta.portrait)
       ? meta.portrait : 'member-traveller',
   }
@@ -122,6 +122,6 @@ export function authMessage(error) {
     otp_expired: '驗證連結已過期，請重新申請。',
     invalid_link: '連結已失效，請重新申請，並用原本的瀏覽器開啟。',
   }
-  if (error?.status === 429 || error?.code?.includes('rate_limit')) return '操作太頻繁，請稍後再試。'
-  return messages[error?.code] || '暫時無法完成，請檢查網路或稍後再試。'
+  if (error?.status === 429 || String(error?.code).includes('rate_limit')) return '操作太頻繁，請稍後再試。'
+  return Object.hasOwn(messages, error?.code) ? messages[error.code] : '暫時無法完成，請檢查網路或稍後再試。'
 }

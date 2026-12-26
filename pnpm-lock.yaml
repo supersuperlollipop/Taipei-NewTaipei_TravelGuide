@@ -8,6 +8,18 @@ importers:
 
   .:
     dependencies:
+      '@fontsource/noto-sans-myanmar':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/noto-sans-thai':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/noto-serif-jp':
+        specifier: ^5.3.2
+        version: 5.3.2
+      '@fontsource/noto-serif-kr':
+        specifier: ^5.3.2
+        version: 5.3.2
       '@fontsource/noto-serif-tc':
         specifier: ^5.3.2
         version: 5.3.2
@@ -29,6 +41,18 @@ importers:
         version: 8.4.4
 
 packages:
+
+  '@fontsource/noto-sans-myanmar@5.3.1':
+    resolution: {integrity: sha512-aTY/ANEnaWD9X5mwItP5ULXHkZo5aTIrSPi1n8WwAcPiroeiic/tSUhiTwiAVBDo7Vw/soaf5KrXycpdr8EAew==}
+
+  '@fontsource/noto-sans-thai@5.3.1':
+    resolution: {integrity: sha512-M+qikKwXc9QFa788AL0/ML9/4YMM9FZ5+sJw7d0N3IzhV6n4qcau+aLVuHhMb1jKl0Eyv5qDvtWoC5Pv2+iBFg==}
+
+  '@fontsource/noto-serif-jp@5.3.2':
+    resolution: {integrity: sha512-vlykINRu2R4UgPfbf/Mh5KtgV+QWsAy6C0hMnLweIJdBAk05N5kim/MWG25R4TJRMbIDW03wQ+kKl/OyiX2L4Q==}
+
+  '@fontsource/noto-serif-kr@5.3.2':
+    resolution: {integrity: sha512-Pn8CYcIFEA6LWzTlCobFuG2S50Ok4zVigM33DGl8Eo9FRSQQLaXRlj0DvjJyLkMOrsPshJr9VRn2Msa05iZYig==}
 
   '@fontsource/noto-serif-tc@5.3.2':
     resolution: {integrity: sha512-8YM3rl6GbD4hh3XDGJvRND1Crq4u+lg6osOVN0hdLjDs8a30d7jpRAdiKbD0vHEVEtiPU5T2bL70oCazCDRCCw==}
@@ -389,6 +413,14 @@ packages:
         optional: true
 
 snapshots:
+
+  '@fontsource/noto-sans-myanmar@5.3.1': {}
+
+  '@fontsource/noto-sans-thai@5.3.1': {}
+
+  '@fontsource/noto-serif-jp@5.3.2': {}
+
+  '@fontsource/noto-serif-kr@5.3.2': {}
 
   '@fontsource/noto-serif-tc@5.3.2': {}
 

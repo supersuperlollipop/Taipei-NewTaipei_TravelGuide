@@ -47,8 +47,8 @@
 }
 .station-book { position: sticky; top: 18px; padding: 0 10px 12px }
 .station-index { padding: 15px 12px; border-bottom: 2px dashed #e4c39d; margin-bottom: 8px }
-.station-index strong { font-size: 20px }
-.station-index select { display: none }
+.station-index strong { font-size: clamp(16px, 1.4vw, 20px) }
+.station-picker { display: none }
 .station-track {
   position: relative; max-height: min(63vh, 636px); overflow: auto; scrollbar-color: #cf9e76 transparent;
   scrollbar-width: thin; overscroll-behavior: contain; padding: 4px;
@@ -80,7 +80,7 @@
 }
 .station-ticket h2 { font-size: clamp(26px, 2.7vw, 38px); text-shadow: 0 2px 1px #fff4db; letter-spacing: .05em }
 .ticket-code { width: auto; padding: 4px 13px; border-radius: 18px; font-size: 16px; color: var(--ink); background: #fff9ef; border-color: var(--line-color) }
-.metro-transfer { background: #fffbefa8; font-size: 14px; border-radius: 20px; padding-right: 9px; gap: 7px; margin-top: 5px }
+.metro-transfer { background: #fffaf1eb; text-align: left; max-width: 100%; font-size: 14px; border-radius: 20px; padding-right: 9px; gap: 7px; margin-top: 5px }
 .metro-transfer:hover { background: #fffaf1 }
 .metro-transfer .line-badge { width: 28px; height: 28px; font-size: 11px }
 .station-group h3 { gap: 8px; margin: 24px 0 15px; font-size: 22px }
@@ -97,7 +97,7 @@
 .metro-trip .inline-link { margin: auto 4px 0; font-size: 15px }
 .metro-trip .favorite { top: 18px; right: 18px }
 .metro-trip:only-child { grid-column: 1/-1 }
-.metro-trip:only-child a { display: grid; grid-template-columns: 42% auto; grid-template-rows: auto auto 1fr auto; column-gap: 18px }
+.metro-trip:only-child a { display: grid; grid-template-columns: 42% minmax(0,1fr); grid-template-rows: auto auto 1fr auto; column-gap: 18px }
 .metro-trip:only-child img { grid-row: 1/5; height: 100%; min-height: 172px; max-height: 225px; aspect-ratio: auto }
 .metro-trip:only-child .favorite { right: auto; left: 18px }
 .metro-local { grid-column: 1/-1; display: flex; align-items: center; padding: 22px; gap: 22px }
@@ -106,18 +106,37 @@
 .metro-local h4 { margin: 4px 0 }
 .metro-local .inline-link { display: inline-block; margin-top: 12px; font-size: 15px }
 .station-guide .metro-note { margin-top: 24px; font-size: 13px }
+.rail-detail, .station-options { overflow-wrap: anywhere }
+.station-index { gap: 8px }
+.station-index span, .station-group small { flex: none }
+.station-roman { display: block; font: 600 15px/1.5 system-ui; color: #74442e }
+.station-ticket > div { min-width: 0 }
+.station-ticket:not(:lang(zh-TW)) > img { mask-image: linear-gradient(90deg, transparent, #0003 62%, black) }
+.station-ticket:not(:lang(zh-TW)) h2 { letter-spacing: normal; font-size: clamp(20px, 2.2vw, 34px); text-wrap: balance }
+.metro-station span:nth-child(3) { min-width: 0 }
+.metro-page:where(:lang(my),:lang(th)) .station-guide :is(p,small), .metro-page:where(:lang(my),:lang(th)) .station-options small {
+  font-family: var(--serif); line-height: 1.95;
+}
+.station-group h3 img { flex: none }
+.station-group h3 small { white-space: nowrap }
+.station-group h3 span { min-width: 0 }
 @media (max-width: 960px) {
   .metro-spread { grid-template-columns: minmax(0,1fr) }
   .station-book { position: static; padding-bottom: 5px }
   .station-index { padding: 9px 10px; margin-bottom: 3px }
   .station-index strong { font-size: 16px }
   .station-index span { font-size: 13px }
-  .station-index select {
-    display: block; max-width: 50%; padding: 5px; font-size: 14px;
+  .station-picker {
+    position: relative; display: grid; place-items: center; padding: 5px 12px; min-height: 40px;
     background: #fffaf1; border: 1px solid #dbb48b; border-radius: 10px;
   }
+  .station-picker select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer }
+  .station-picker:focus-within { outline: 2px solid #ae5836 }
   .station-track { display: flex; max-height: none }
-  .metro-station { width: auto; flex: none; flex-direction: column; gap: 1px; padding: 6px 14px }
+  .metro-station {
+    width: auto; max-width: min(90%, 320px); flex: none; flex-direction: column;
+    gap: 1px; padding: 6px 14px; text-align: center;
+  }
   .metro-station small { display: none }
   .station-dot { margin: 3px }
   .metro-station::before { inset: 15px 0 auto; height: 3px; width: auto }
@@ -127,6 +146,9 @@
   .metro-fork { flex: none; display: grid; place-items: center; max-width: 110px; border-block: 0; border-inline: 1px dashed #d7a371 }
 }
 @media (max-width: 620px) {
+  .station-index { display: grid; grid-template-columns: 1fr auto }
+  .station-picker { grid-column: 1/-1 }
+  .station-group h3::after { display: none }
   .station-search { width: 100% }
   .metro-lines { gap: 8px; margin: 18px 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)) }
   .metro-line-btn { font-size: clamp(11px, 3.1vw, 14px); padding: 6px 2px; gap: 3px }
@@ -134,7 +156,7 @@
   .station-ticket { min-height: 120px; padding: 14px }
   .station-ticket > img { width: 68%; mask-image: linear-gradient(90deg, transparent, black 55%) }
   .station-ticket h2 { font-size: clamp(21px,5.5vw,26px) }
-  .metro-transfer { background: #fffaf1eb; font-size: 12px }
+  .metro-transfer { font-size: 12px }
   .station-trips { grid-template-columns: minmax(0,1fr) }
   .metro-trip:only-child a { display: flex }
   .metro-trip:only-child img { aspect-ratio: 1.9; height: auto; min-height: 0 }

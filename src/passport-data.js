@@ -1,3 +1,4 @@
+import { catalogs } from './i18n/catalog.js'
 import { byId, landmarks, matchesSearch, places } from './travel.js'
 
 export const spreadSize = 6
@@ -20,10 +21,20 @@ export function findStamp(id) {
   return { city, page: Math.floor(chapters[city].findIndex(p => p.id === id) / spreadSize) }
 }
 
+// 查詢內容會跟著護照保留，換語言後仍要能找到原本輸入的地名或行政區。
+const aliases = new Map()
+function searchFields(place) {
+  if (!aliases.has(place.id)) {
+    const names = Object.values(catalogs).flatMap(locale => [locale.name(place), locale.area(place)])
+    aliases.set(place.id, [place.keywords, ...names])
+  }
+  return aliases.get(place.id)
+}
+
 export function filterChapters(ids, filter, query) {
   return chapters.map(list => list.filter(p =>
     (filter === '全部' || ids.includes(p.id) === (filter === '已收集')) &&
-    matchesSearch([p.name, p.area, p.keywords], query)))
+    (!query || matchesSearch(searchFields(p), query))))
 }
 
 export function stampArt(place, ink = true) {

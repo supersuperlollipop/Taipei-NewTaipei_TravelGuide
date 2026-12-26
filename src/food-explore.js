@@ -1,3 +1,4 @@
+import { foodSearchTerms, normalizeDish } from './i18n/food-labels.js'
 import { foods, mustDishes } from './food.js'
 import { byId, matchesSearch } from './travel.js'
 
@@ -18,7 +19,7 @@ export function drawFood(previous) {
 }
 
 export function findFood({ tab, dish, city = '', district, type, query = '', checked = [], saved = [] }) {
-  const terms = query.replaceAll('魯肉飯', '滷肉飯').replaceAll('割包', '刈包').replaceAll('芒果雪花冰', '芒果冰')
+  const terms = normalizeDish(query)
   const source = tab === 'book' ? checked : tab === 'saved' ? saved : foods
   const list = source.filter(food => {
     if (tab === 'sweet' && !['甜品', '茶飲', '咖啡館'].includes(food.type)) return false
@@ -27,8 +28,8 @@ export function findFood({ tab, dish, city = '', district, type, query = '', che
     if (tab === 'must' && !(dish ? food.dish === dish : mustDishes.includes(food.dish))) return false
     if ((tab === 'local' || tab === 'famous') && !food.collections.includes(tab)) return false
     return food.area.startsWith(city) && (!district || food.area.split('・')[1] === district)
-      && (!type || food.type === type) && matchesSearch([food.name, food.dish, food.type, food.location,
-        byId[food.placeId]?.name, food.area, food.order, food.intro, food.address, food.station, food.price], terms)
+      && (!type || food.type === type) && (!terms || matchesSearch([...foodSearchTerms(food), food.type, food.location,
+        byId[food.placeId]?.name, food.area, food.order, food.intro, food.address, food.station, food.price], terms))
   })
   if (tab === 'rank') list.sort((a, b) => a.rank - b.rank)
   const choices = tab === 'must' && !dish ? mustDishes.map(name => ({ name, shops: list.filter(food => food.dish === name) }))

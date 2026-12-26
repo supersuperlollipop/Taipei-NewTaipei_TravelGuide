@@ -15,13 +15,13 @@
 }
 .guide-fields {
   display: grid;
-  align-items: end;
   grid-template-columns: minmax(0, 1.45fr) repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
-.guide-fields label { min-width: 0 }
-.guide-fields label > span { display: block; margin: 0 0 3px 6px; font-size: 13px }
-.guide-fields input, .guide-fields select {
+.guide-fields label { display: flex; flex-direction: column; min-width: 0 }
+.guide-fields label > span:first-child { display: block; margin: 0 0 3px 6px; font-size: 13px }
+.guide-fields input, .guide-fields .wrapped-select {
+  flex: 1;
   width: 100%;
   min-height: 36px;
   font-size: 15px;
@@ -127,8 +127,13 @@
   .guide-filters { padding: 10px }
   .guide-themes { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)) }
   .guide-themes button { padding-inline: 2px; min-height: 38px }
-  .guide-fields select, .guide-fields input { font-size: 1rem }
+  .guide-fields .wrapped-select, .guide-fields input { font-size: 1rem; padding-inline: .55em; min-height: 42px }
   .guide-themes button { font-size: .88rem }
+}
+@media (max-width: 420px) {
+  .guide-fields input::placeholder { font-size: 14px }
+  .guide-fields input:placeholder-shown::-webkit-search-cancel-button { display: none }
+  .guide-fields .wrapped-select { font-size: 14px }
 }
 
 .nearby-note {
@@ -166,6 +171,9 @@
 .nearby-sources summary { width: fit-content; cursor: pointer; padding-block: 4px }
 .nearby-sources ul { padding-inline-start: 1.35em }
 .next-stop.wrap { max-width: 720px }
+.next-stop .heading { letter-spacing: normal; text-wrap: balance; overflow-wrap: anywhere; padding-inline: .4em }
+.next-stop .guide-facts { overflow-wrap: anywhere }
+.next-stop:lang(my) .guide-facts dd { font-family: var(--serif); line-height: 1.95 }
 .next-stop > div { padding: clamp(20px,4vw,42px); text-align: center; border-radius: 28px; box-shadow: var(--shadow) }
 .next-stop > div > img { width: 90px; margin: auto }
 .next-stop p, .next-stop dl { margin: 20px auto; text-align: left }

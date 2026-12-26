@@ -1,4 +1,5 @@
 import { chapters, cities, rewards, stampArt, totals } from './passport-data.js'
+import { receiptLines as wrapLines } from './meal-receipt.js'
 import { drawStamp } from './draw-stamp.js'
 
 // 在本機排版，與螢幕大小、護照目前的分頁或篩選無關。
@@ -9,34 +10,85 @@ async function picture(name) {
   return image
 }
 
-function label(ctx, text, x, y, size, color = '#552914', width = 230) {
-  ctx.font = '800 ' + size + 'px "Noto Serif TC", serif'
-  ctx.fillStyle = color
+// 先等字型到齊。每一行依實際字寬換行，並量字面高度，給上下附標留空間。
+async function startPrint(ctx, { lang, original }, family, texts) {
+  const font = size => (original ? '800 ' : '700 ') + size + 'px ' + family
+  await document.fonts.load(font(25), texts.join(' '))
   ctx.textAlign = 'center'
-  ctx.fillText(text, x, y, width)
+  return function label(text, x, y, size, width, height, color = '#552914', sign) {
+    while (size >= 10) {
+      ctx.font = font(size)
+      let lines = [text]
+      if (sign && ctx.measureText(text).width > width) {
+        // 優先沿用木牌的語意斷行，讓人名和地名保留在同一行。
+        const preferred = sign.split('\n')
+        lines = preferred.length > 1 && preferred.every(part => ctx.measureText(part).width <= width)
+          ? preferred : wrapLines(ctx, text, width, lang)
+      }
+      const boxes = lines.map(line => ctx.measureText(line))
+      const heights = boxes.map(box => box.actualBoundingBoxAscent + box.actualBoundingBoxDescent)
+      const gap = Math.ceil(size * .23)
+      const total = heights.reduce((a, b) => a + b, 0) + gap * (lines.length - 1)
+      if (total <= height && boxes.every(box => box.width <= width)) {
+        let top = y - total / 2
+        ctx.fillStyle = color
+        lines.forEach((line, i) => {
+          ctx.fillText(line, x, top + boxes[i].actualBoundingBoxAscent)
+          top += heights[i] + gap
+        })
+        return
+      }
+      size--
+    }
+    throw new Error('護照文字超出可用範圍')
+  }
 }
 
-function drawEntry(ctx, { place, image, earned, date }, check, x, y) {
-  ctx.save()
-  drawStamp(ctx, image, earned ? check : null, x - 93, y - 93, 186)
-  const text = place.name
-  const split = Math.ceil(text.length / 2)
-  const lines = text.length > 9 ? [text.slice(0, split), text.slice(split)] : [text]
-  lines.forEach((line, i) => label(ctx, line, x, y + 125 + 29 * i, 25))
-  label(ctx, earned ? date || '已收集' : '尚未收集', x, y + 189, 21, earned ? '#a43e27' : '#946f55')
-  ctx.restore()
+// 八景明信片的原圖有兩處中文題字，預覽和下載共用同一張加上當前語言標籤的明信片。
+export async function makePostcard(locale, family) {
+  const image = await picture('passport/postcard')
+  const canvas = document.createElement('canvas')
+  canvas.width = image.naturalWidth
+  canvas.height = image.naturalHeight
+  const ctx = canvas.getContext('2d')
+  ctx.drawImage(image, 0, 0)
+  ctx.scale(canvas.width / 790, canvas.height / 527)
+  const title = locale.t.brand
+  const caption = locale.m('八景紀念')
+  const label = await startPrint(ctx, locale, family, [title, caption])
+  function ribbon(text, y, w, h, size) {
+    ctx.beginPath()
+    ctx.roundRect(395 - w / 2, y - h / 2, w, h, h / 3)
+    ctx.fillStyle = '#fff1cf'
+    ctx.fill()
+    ctx.strokeStyle = '#b86b30'
+    ctx.lineWidth = 2
+    ctx.setLineDash([5, 3])
+    ctx.stroke()
+    label(text, 395, y, size, w - 24, h - 12, '#773714')
+  }
+  ribbon(title, 71, 414, 96, 40)
+  ribbon(caption, 493, 240, 40, 23)
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', .97))
+  if (!blob) throw new Error('無法建立八景明信片')
+  return blob
 }
 
-export async function downloadPassport(ids, dates, midnight, captain) {
+export async function downloadPassport(ids, dates, midnight, captain, locale, family) {
+  const { t, name, sign, cityName, m, day, stamps: stampCount, original } = locale
+  const separator = original ? '・' : ' · '
+  const title = t.brand + separator + t.passport
+  const progress = m('已收集') + ' ' + ids.length + ' / ' + totals
+  const level = rewards.findLast(r => ids.length >= r.count)
+  const footer = level ? m('漫漫的旅行紀念') + separator + m(level.title) : m('跟著漫漫出發，收集第一枚紀念章！')
   const list = chapters.flat()
-  const texts = list.map(p => p.name).join('') + '雙北漫遊旅行護照已收集尚未收集臺北市新北市0123456789'
   const [sky, bear, check, stamps] = await Promise.all([
     picture('passport/skyline'), picture(captain ? 'passport/captain' : 'passport/guide'), picture('passport/check'),
     Promise.all(list.map(async place => {
       const earned = ids.includes(place.id)
-      return { place, earned, date: dates[place.id], image: await picture(stampArt(place, earned)) }
+      const status = earned ? day(dates[place.id]) || m('已收集') : m('未收集')
+      return { text: name(place), sign: sign(place), earned, status, image: await picture(stampArt(place, earned)) }
     })),
-    document.fonts.load('800 25px "Noto Serif TC"', texts),
   ])
   const canvas = document.createElement('canvas')
   const widths = 6
@@ -44,37 +96,44 @@ export async function downloadPassport(ids, dates, midnight, captain) {
   canvas.width = 1536
   canvas.height = 355 + heights[0] + heights[1] + 105
   const ctx = canvas.getContext('2d')
+  const label = await startPrint(ctx, locale, family, [
+    title, progress, footer, ...cities.map(cityName), '0123456789', ...stamps.flatMap(s => [s.text, s.status]),
+  ])
   const accent = midnight ? '#2e416d' : '#be4939'
   ctx.fillStyle = '#fff5e4'
   ctx.fillRect(0, 0, canvas.width, canvas.height)
   ctx.drawImage(sky, 0, 0, 1536, 355)
   ctx.fillStyle = '#fff7e8f5'
   ctx.beginPath()
-  ctx.roundRect(412, 88, 712, 179, 90)
+  ctx.roundRect(291, 72, 954, 210, 90)
   ctx.fill()
   ctx.strokeStyle = '#d49961'
   ctx.lineWidth = 4
   ctx.stroke()
-  label(ctx, '雙北漫遊・旅行護照', 768, 168, 58, accent, 630)
-  label(ctx, '已收集 ' + ids.length + ' / ' + totals, 768, 231, 38, '#6c3924', 400)
-  ctx.drawImage(bear, 1034, 117, 190, 190)
+  label(title, 768, 143, 58, 805, 95, accent)
+  label(progress, 768, 224, 38, 680, 59, '#6c3924')
+  ctx.drawImage(bear, 1169, 117, 190, 190)
   let top = 355
   let offset = 0
   chapters.forEach((group, i) => {
     const earned = group.filter(place => ids.includes(place.id)).length
     ctx.fillStyle = i ? '#ffdfc5' : '#d9ebf6'
     ctx.beginPath()
-    ctx.roundRect(512, top, 512, 75, 38)
+    ctx.roundRect(448, top, 640, 75, 38)
     ctx.fill()
-    label(ctx, cities[i] + '　' + earned + ' / ' + group.length, 768, top + 52, 38, '#552914', 440)
+    label(cityName(cities[i]) + '  ' + earned + ' / ' + group.length, 768, top + 37, 38, 560, 61)
     group.forEach((_, j) => {
-      drawEntry(ctx, stamps[offset + j], check, 168 + j % widths * 240, top + 190 + Math.floor(j / widths) * 316)
+      const { text, sign, image, status, earned } = stamps[offset + j]
+      const x = 168 + j % widths * 240
+      const y = top + 190 + Math.floor(j / widths) * 316
+      drawStamp(ctx, image, earned ? check : null, x - 93, y - 93, 186)
+      label(text, x, y + 138, 25, 222, 76, '#552914', sign)
+      label(status, x, y + 198, 21, 222, 34, earned ? '#a43e27' : '#946f55')
     })
     top += heights[i]
     offset += group.length
   })
-  const level = rewards.findLast(r => ids.length >= r.count)
-  label(ctx, level ? '漫漫的旅行紀念・' + level.title : '跟著漫漫出發，收集第一枚紀念章！', 768, top + 42, 35, accent, 1240)
+  label(footer, 768, top + 42, 35, 1320, 78, accent)
   ctx.strokeStyle = accent
   ctx.lineWidth = 12
   ctx.strokeRect(6, 6, canvas.width - 12, canvas.height - 12)
@@ -83,7 +142,7 @@ export async function downloadPassport(ids, dates, midnight, captain) {
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
-  link.download = '雙北漫遊-旅行護照-' + ids.length + '枚.png'
+  link.download = t.brand + '-' + t.passport + '-' + (original ? ids.length + '枚' : stampCount(ids.length)) + '.png'
   link.click()
   setTimeout(() => URL.revokeObjectURL(url), 60000)
 }

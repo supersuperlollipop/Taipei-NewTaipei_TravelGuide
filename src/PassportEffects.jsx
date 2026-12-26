@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { useLanguage } from './i18n/Language'
 import { Picture } from './ui'
 
 // 固定光點的位置，拖回原頁時星光也能沿原路退回。
@@ -18,6 +19,7 @@ function Wave({ captain }) {
 }
 
 export function PassportEffects({ cover, captain, fresh, turning }) {
+  const { t } = useLanguage()
   const [greeting, setGreeting] = useState(false)
   useEffect(() => {
     if (!greeting) return
@@ -38,7 +40,7 @@ export function PassportEffects({ cover, captain, fresh, turning }) {
     {cover === 'closing' && <Wave captain={captain} />}
     {(turning || pose) && <Sparkles className="ribbon-dust" />}
     <button type="button" className={'book-bear' + (captain ? ' captain' : '')}
-      aria-label="和漫漫打招呼" title="和漫漫打招呼" data-pose={pose} disabled={!!(cover || turning || fresh)}
+      aria-label={t.和漫漫打招呼} title={t.和漫漫打招呼} data-pose={pose} disabled={!!(cover || turning || fresh)}
       onClick={() => setGreeting(true)}>
       <span className="bear-head">
         <Picture name={portrait} />

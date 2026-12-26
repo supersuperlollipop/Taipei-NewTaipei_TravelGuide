@@ -7,12 +7,14 @@ import { useSceneBlend } from './useSceneBlend'
 import { art, Favorite, Picture, PlacePicture, useTravel } from './ui'
 import { PassportButton, StampButton } from './Passport'
 import { WeatherNote } from './Scene'
+import { useLanguage } from './i18n/Language'
 import RandomTrip from './RandomTrip'
 import { WIDTH, HEIGHT, mapPosition, maxZoom, towerHeight, visiblePoints } from './map-points'
 
 const clamp = (v, low, high) => Math.min(high, Math.max(low, v))
 
 function MapSearch({ onChoose }) {
+  const { t, name, district } = useLanguage()
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(false)
   const [cursor, setCursor] = useState(0)
@@ -38,7 +40,7 @@ function MapSearch({ onChoose }) {
   }}>
     <div className="search-bar paper">
       <span className="magnifier" aria-hidden="true" />
-      <input ref={field} value={query} placeholder="景點、美食、捷運站" aria-label="搜尋景點、美食或捷運站"
+      <input ref={field} value={query} placeholder={t.placeholder} aria-label={t.search + ' · ' + t.placeholder}
         role="combobox" autoComplete="off" aria-expanded={open} aria-controls="suggestions"
         aria-activedescendant={open && results.length ? 'result-' + cursor : undefined}
         onFocus={() => setOpen(true)} onClick={() => setOpen(true)}
@@ -52,15 +54,15 @@ function MapSearch({ onChoose }) {
             setCursor((cursor + (e.key === 'ArrowDown' ? 1 : -1) + results.length) % results.length)
           }
         }} />
-      <button aria-label="搜尋" className="peach" type="submit">→</button>
+      <button aria-label={t.search} className="peach" type="submit">→</button>
     </div>
     {open && <div className="suggestions paper" id="suggestions" role="listbox">
       {results.map((p, i) => <button type="button" key={p.id} id={'result-' + i}
         role="option" aria-selected={i === cursor} onClick={() => choose(p)}
         onMouseDown={e => e.preventDefault()} onMouseEnter={() => setCursor(i)}>
-        <Picture name={p.position ? p.id : p.view} loading="lazy" />{p.name}<small>{p.area.split('・')[1]}</small>
+        <Picture name={p.position ? p.id : p.view} loading="lazy" /><span>{name(p)}</span><small>{district(p)}</small>
       </button>)}
-      {!results.length && <p role="status">找不到符合的景點，試試「淡水」或「茶園」。</p>}
+      {!results.length && <p role="status">{t.noResult}</p>}
     </div>}
   </form>
 }
@@ -84,29 +86,30 @@ function MapDecor() {
 }
 
 function Preview({ place, anchor, onClose }) {
+  const { t, name, area } = useLanguage()
   const nearby = nearbyByPlace[place.id]
   const foodDialog = useRef(null)
   return <aside className={'preview paper ' + anchor.side + (place.position ? '' : ' small-preview')} style={anchor.style} aria-live="polite">
     <div className="preview-pic">
-      <Link to={'/attractions/' + place.id} aria-label={'查看' + place.name}><PlacePicture place={place} /></Link>
+      <Link to={'/attractions/' + place.id} aria-label={t.view + ' · ' + name(place)}><PlacePicture place={place} /></Link>
       <StampButton place={place} compact />
     </div>
     <div className="preview-info">
       <div className="preview-title">
-        <h2 className={place.name.length > 5 ? 'long' : ''}>{place.name}</h2>
+        <h2 className={name(place).length > 5 ? 'long' : ''}>{name(place)}</h2>
         <Favorite place={place} />
       </div>
-      <small><Picture name="location" />{place.area}</small>
-      <Link className="peach view-place" to={'/attractions/' + place.id}>查看景點 <span>→</span></Link>
+      <small><Picture name="location" />{area(place)}</small>
+      <Link className="peach view-place" to={'/attractions/' + place.id}>{t.view} <span>→</span></Link>
       {nearby && <button className="inline-link preview-nearby" aria-haspopup="dialog"
-        onClick={() => foodDialog.current.showModal()}>附近小吃（{nearby.options.length}）</button>}
+        onClick={() => foodDialog.current.showModal()}>{t.nearby} ({nearby.options.length})</button>}
     </div>
-    <button type="button" className="preview-close paper" aria-label="關閉景點預覽" onClick={onClose}>×</button>
+    <button type="button" className="preview-close paper" aria-label={t.close} onClick={onClose}>×</button>
     {nearby && <dialog ref={foodDialog} className="nearby-food-dialog paper" aria-labelledby="nearby-dialog-title"
       onKeyDown={e => { if (e.key === 'Escape') e.stopPropagation() }}>
       <div className="nearby-dialog-heading">
-        <h2 id="nearby-dialog-title">{place.name}・附近小吃</h2>
-        <form method="dialog"><button type="submit" className="outline">關閉</button></form>
+        <h2 id="nearby-dialog-title">{name(place)} · {t.nearby}</h2>
+        <form method="dialog"><button type="submit" className="outline">{t.close}</button></form>
       </div>
       <NearbyFoodList route={nearby} />
     </dialog>}
@@ -277,7 +280,7 @@ const mapArt = {
 const preloadMap = () => Object.values(mapArt).flat().map(art)
 
 function IllustratedMap({ expanded, initialPlace, scene }) {
-  const { member } = useTravel()
+  const { t, sign, name } = useLanguage()
   const requested = scene.wetNight ? 'wetNight' : scene.mode
   const { root, layers, current, pending, select, failed } = useSceneBlend(requested, preloadMap)
   useEffect(() => { select(requested) }, [requested, select])
@@ -287,9 +290,9 @@ function IllustratedMap({ expanded, initialPlace, scene }) {
   const viewport = useRef(null)
   const { size, camera, focus, zoom, dragging, handlers } = useCamera(viewport, expanded, initialPlace)
   const zoomed = camera.scale > 1
-  const showMapBanner = !expanded && member.signedIn && !zoomed
+  const showMapBanner = !expanded && !zoomed
   const mapView = zoomed ? { scale: camera.scale, x: camera.x / size.w, y: camera.y / size.h } : null
-  const modeLabel = expanded ? '返回首頁' : '展開完整地圖'
+  const modeLabel = expanded ? t.back : t.expand
   useEffect(() => {
     if (dragging) setSelected(null)
   }, [dragging])
@@ -311,10 +314,11 @@ function IllustratedMap({ expanded, initialPlace, scene }) {
     choose(place)
   }
 
-  return <section ref={root} aria-busy={!!pending} className={'map-stage' + (expanded ? ' expanded' : '')} data-scene={mode} data-wet-night={wetNight} aria-label="雙北手繪景點地圖"
+  return <section ref={root} aria-busy={!!pending} className={'map-stage' + (expanded ? ' expanded' : '')} data-scene={mode} data-wet-night={wetNight}
+    style={{ '--edge-art': 'url("' + art(mapArt[current?.mode || requested][0]) + '")' }} aria-label={t.map}
     onKeyDown={e => { if (e.key === 'Escape') setSelected(null) }}>
     <MapSearch onChoose={choose} />
-    {failed && <button className="map-retry paper" onClick={() => select(requested)}>場景載入失敗，點此重試</button>}
+    {failed && <button className="map-retry paper" onClick={() => select(requested)}>{t.retry}</button>}
     <div className="viewport" ref={viewport} data-zoomed={zoomed} {...handlers}
       onWheel={e => { if (expanded && !e.ctrlKey) setSelected(null) }}
       onClick={() => setSelected(null)}>
@@ -328,25 +332,25 @@ function IllustratedMap({ expanded, initialPlace, scene }) {
         {landmarks.map(place => {
           const [x, y, w] = place.position
           const active = selected === place && previewOpen
-          return <button key={place.id} className={'landmark ' + place.id} aria-label={place.name}
+          return <button key={place.id} className={'landmark ' + place.id} aria-label={name(place)}
             aria-pressed={active} style={{ left: x / WIDTH * 100 + '%', top: y / HEIGHT * 100 + '%',
               width: w / WIDTH * 100 + '%', height: w / HEIGHT * 100 + '%' }}
             onClick={e => { e.stopPropagation(); choose(place) }}>
             <Picture name={place.id} className="building" />
-            <span className="placard">{place.name}</span>
+            <span className="placard">{sign(place)}</span>
           </button>
         })}
         {markers.map(id => {
           const place = byId[id]
           const [x, y] = mapPosition(place, camera.scale, size)
-          return <button key={id} className="little-place" aria-label={place.name}
-            data-labelled={size.w > 900 && size.h > 500 && place.name.length <= 7}
+          return <button key={id} className="little-place" aria-label={name(place)}
+            data-labelled={size.w > 900 && size.h > 500 && name(place).length <= 7}
             aria-pressed={selected === place && previewOpen}
             style={{ left: x / WIDTH * 100 + '%', top: y / HEIGHT * 100 + '%' }}
             onFocus={e => { if (e.currentTarget.matches(':focus-visible')) focus(place) }}
             onClick={e => { e.stopPropagation(); choose(place) }}>
             <Picture name={place.view} />
-            <span>{place.name}</span>
+            <span>{name(place)}</span>
           </button>
         })}
       </div>
@@ -362,18 +366,18 @@ function IllustratedMap({ expanded, initialPlace, scene }) {
         data-blend={layer.phase} className="manman-pose" decoding="async" />)}
     </div>
     {previewOpen && <Preview place={selected} anchor={previewAnchor(selected, camera, size)} onClose={() => setSelected(null)} />}
-    {expanded && <div className="spot-list" role="group" aria-label="快速選擇景點">
+    {expanded && <div className="spot-list" role="group" aria-label={t.quick}>
       {landmarks.map(p => <button key={p.id} className="paper" onClick={() => choose(p)}
-        aria-pressed={selected === p && previewOpen}>{p.name}</button>)}
+        aria-pressed={selected === p && previewOpen}>{name(p)}</button>)}
     </div>}
     <PassportButton />
     <button className="random" aria-haspopup="dialog" onClick={() => setDrawing(true)}>
       <Picture name="wildflowers" className="flowers" />
-      <span><Picture name="dice" />隨機旅行</span>
+      <span><Picture name="dice" />{t.random}</span>
     </button>
     {drawing && <RandomTrip expanded={expanded} previous={lastDraw.current} choose={showResult} close={() => setDrawing(false)} />}
     <div className={'map-controls' + (showMapBanner ? ' member-controls' : '')}>
-      {zoomed && <button className="reset paper" onClick={() => changeZoom(-maxZoom)}>重設</button>}
+      {zoomed && <button className="reset paper" onClick={() => changeZoom(-maxZoom)}>{t.reset}</button>}
       <Link className="map-mode paper" aria-label={modeLabel} title={modeLabel} state={{ mapView }}
         to={(expanded ? '/' : '/map') + (previewOpen ? '?spot=' + selected.id : '')}>
         {showMapBanner && <span><Picture name="map" />{modeLabel}</span>}
@@ -381,10 +385,10 @@ function IllustratedMap({ expanded, initialPlace, scene }) {
           <path d={expanded ? 'M3 8h5V3M16 3v5h5M21 16h-5v5M8 21v-5H3' : 'M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5'} />
         </svg>
       </Link>
-      <div className="zoom paper" role="group" aria-label="地圖縮放">
-        <span className="sr-only" role="status">地圖 {Math.round(camera.scale * 100)}%，顯示 {markers.length} 個小景點</span>
-        <button aria-label="放大地圖" disabled={camera.scale >= maxZoom} onClick={() => changeZoom(.5)}>＋</button>
-        <button aria-label="縮小地圖" disabled={!zoomed} onClick={() => changeZoom(-.5)}>−</button>
+      <div className="zoom paper" role="group" aria-label={t.zoom}>
+        <span className="sr-only" role="status">{t.zoom} {Math.round(camera.scale * 100)}% · {t.pins} {markers.length}</span>
+        <button aria-label={t.zoomIn} disabled={camera.scale >= maxZoom} onClick={() => changeZoom(.5)}>＋</button>
+        <button aria-label={t.zoomOut} disabled={!zoomed} onClick={() => changeZoom(-.5)}>−</button>
       </div>
     </div>
   </section>

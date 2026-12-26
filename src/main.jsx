@@ -1,8 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Routes, Route, Link, useLocation } from 'react-router-dom'
-import { places, themes, byId } from './travel'
-import { TravelContext, useTravel, useCollection, Header, Footer, Picture } from './ui'
+import { themes } from './travel'
+import { TravelContext, useCollection, Header, Footer, Picture } from './ui'
 import TravelMap from './TravelMap'
 import { PassportPage, PassportProvider } from './Passport'
 import { SceneSwitch, useScene } from './Scene'
@@ -14,78 +14,61 @@ import './passport.css'
 import './passport-effects.css'
 import './scene.css'
 import { foodById } from './food'
-import { AttractionDetail, Food, FoodDetail, PlaceGrid } from './Guide'
+import { AttractionDetail, Food, FoodDetail } from './Guide'
+import { Empty, Favorites, Planner } from './Collections'
 import { Attractions } from './ExplorePage'
 import { Registration, useMember } from './Registration'
-import { SiteInfo } from './SiteInfo'
 import './registration.css'
 import './member.css'
+import { LanguageProvider, useLanguage } from './i18n/Language'
+import TravelTools from './i18n/TravelTools'
+import LanguagePicker from './i18n/LanguagePicker'
+import '@fontsource/noto-sans-thai/thai-700.css'
+import '@fontsource/noto-sans-myanmar/myanmar-700.css'
+import '@fontsource/noto-serif-jp/700.css'
+import '@fontsource/noto-serif-kr/700.css'
+import './i18n/language.css'
+import './i18n/food.css'
+import './i18n/passport.css'
+import './i18n/member.css'
+import { foodLanguage } from './i18n/food-language'
 
-const detail = place => '/attractions/' + place.id
+const SiteInfo = lazy(() => import('./SiteInfo'))
 
 function Home() {
+  const { t } = useLanguage()
   return <>
-    <h1 className="sr-only">雙北漫遊</h1>
+    <h1 className="sr-only">{t.brand}</h1>
     <TravelMap />
     <section className="wrap themes">
-      <h2 className="heading">今天想怎麼玩？</h2>
-      <p className="note">用雙北漫遊找景點、美食和捷運路線，排好行程，沿途收集旅行紀念章。</p>
+      <h2 className="heading"><span>{t.style}</span></h2>
+      <p className="note">{t.intro}</p>
       <div className="theme-links">
-        {themes.map(t => <Link key={t.name} to={'/attractions?theme=' + t.name}>
-          <Picture name={t.art} loading="lazy" /><span>{t.name}</span>
+        {themes.map(theme => <Link key={theme.name} to={'/attractions?theme=' + theme.name}>
+          <Picture name={theme.art} loading="lazy" /><span>{t[theme.name]}</span>
         </Link>)}
       </div>
+      <TravelTools />
     </section>
   </>
 }
 
-function Empty({ children }) {
-  return <div className="empty">
-    <Picture name="puzzled" />
-    <p>{children}</p>
-    <Link className="peach" to="/attractions">探索景點 →</Link>
-  </div>
-}
-
-function Planner() {
-  const { plan, save, toggle } = useTravel()
-  const available = places.filter(place => !plan.ids.includes(place.id))
-  function move(i, offset) {
-    const next = [...plan.ids]
-    const [id] = next.splice(i, 1)
-    next.splice(i + offset, 0, id)
-    save('plan', next, '已更新行程順序')
-  }
-  return <section className="wrap page planner">
-    <h1 className="heading">行程規劃</h1>
-    <p className="note">依照想去的順序安排景點，行程會保存在這個瀏覽器。</p>
-    {available.length > 0 && <select aria-label="新增行程景點" value="" onChange={e => toggle('plan', byId[e.target.value])}>
-      <option disabled value="">＋ 新增景點</option>
-      {available.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-    </select>}
-    {!plan.ids.length && <Empty>挑一個想去的地方，開始今天的旅程。</Empty>}
-    <ol>{plan.ids.map((id, i) => {
-      const place = byId[id]
-      return <li key={id} className="paper">
-        <Link to={detail(place)}><Picture name={place.position ? id : place.view} /><div><h2>{i + 1}．{place.name}</h2>
-          <small>{place.stops.join(' → ')}</small></div></Link>
-        <div className="order">
-          <button aria-label={'上移' + place.name} disabled={!i} onClick={() => move(i, -1)}>↑</button>
-          <button aria-label={'下移' + place.name} disabled={i === plan.ids.length - 1} onClick={() => move(i, 1)}>↓</button>
-          <button aria-label={'移除' + place.name} onClick={() => toggle('plan', place)}>移除</button>
-        </div>
-      </li>
-    })}</ol>
-  </section>
-}
-
 function App() {
+  const language = useLanguage()
+  const { t } = language
   const member = useMember()
   const favorites = useCollection('shuangbei.favorites')
   const plan = useCollection('shuangbei.plan')
   const savedFood = useCollection('shuangbei.food.favorites', foodById)
   const checkins = useCollection('shuangbei.food.checkins', foodById)
-  const [toast, setToast] = useState(null)
+  const [notice, setNotice] = useState(null)
+  // 提示還在顯示時切換語言，連同景點或店名一起更新，不延長提示時間。
+  const toast = useMemo(() => {
+    if (!notice) return null
+    const { t, name, shopName } = foodLanguage(language)
+    const label = notice.place ? name(notice.place) : notice.foodId ? shopName(foodById[notice.foodId]) : ''
+    return { message: (label ? label + ' · ' : '') + t[notice.key] }
+  }, [notice, language])
   const location = useLocation()
   const passport = location.pathname === '/passport'
   // 開啟護照時保持地圖元件掛載，關閉後仍在原來的縮放和位置。
@@ -98,56 +81,54 @@ function App() {
     if (background.pathname !== '/attractions') window.scrollTo(0, 0)
   }, [background.pathname])
   useEffect(() => {
-    if (!toast) return
-    const timeout = setTimeout(() => setToast(null), 2400)
+    if (!notice) return
+    const timeout = setTimeout(() => setNotice(null), 2400)
     return () => clearTimeout(timeout)
-  }, [toast])
-  function save(key, next, message) {
+  }, [notice])
+  function save(key, next, messageKey, place) {
     const saved = (key === 'favorites' ? favorites : plan).save(next)
-    setToast({ message: saved ? message : '無法儲存，這次變更只在本頁有效' })
+    setNotice(saved ? { key: messageKey, place } : { key: 'temporary' })
   }
   function toggle(key, place) {
     const { ids } = key === 'favorites' ? favorites : plan
     const remove = ids.includes(place.id)
     const next = remove ? ids.filter(id => id !== place.id) : [...ids, place.id]
-    save(key, next, place.name + (remove ? '已移出' : '已加入') + (key === 'favorites' ? '收藏' : '行程'))
+    const messageKey = key === 'favorites' ? (remove ? 'removed' : 'saved') : (remove ? 'planRemoved' : 'planAdded')
+    save(key, next, messageKey, place)
   }
   function toggleFood(food) {
     const { ids } = savedFood
     const remove = ids.includes(food.id)
     const saved = savedFood.save(remove ? ids.filter(id => id !== food.id) : [food.id, ...ids])
-    const message = food.name + (remove ? '已移出美食收藏' : '已加入美食收藏')
-    setToast({ message: saved ? message : '無法儲存，這次變更只在本頁有效' })
+    setNotice(saved ? { key: remove ? 'removed' : 'saved', foodId: food.id } : { key: 'temporary' })
   }
   function checkIn(food) {
     const { ids } = checkins
     const cancel = ids.includes(food.id)
     const saved = checkins.save(cancel ? ids.filter(id => id !== food.id) : [food.id, ...ids])
-    const message = food.name + (cancel ? '已取消打卡' : '打卡成功！')
-    setToast({ message: saved ? message : '瀏覽器無法儲存打卡，重新整理後會失效' })
+    setNotice(saved ? { key: cancel ? '已取消打卡' : '打卡成功！', foodId: food.id } : { key: 'temporary' })
   }
   return <TravelContext.Provider value={{ member, favorites, plan, save, toggle, scene, checkins, checkIn, savedFood, toggleFood, toast }}>
-    {expanded ? <header className="map-toolbar paper"><Link to="/">← 雙北漫遊</Link><SceneSwitch scene={scene} /></header> : !shopOpen && <Header />}
+    {expanded ? <header className="map-toolbar paper">
+      <Link to="/" aria-label={t.back}>← <span>{t.home}</span></Link>
+      <SceneSwitch scene={scene} />
+      <LanguagePicker />
+    </header> : !shopOpen && <Header />}
     <main>
       <Routes location={background}>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Registration />} />
-        <Route path="/privacy" element={<SiteInfo privacy />} />
-        <Route path="/terms" element={<SiteInfo />} />
+        <Route path="/privacy" element={<Suspense fallback={<p role="status">{t.privacy}…</p>}><SiteInfo privacy /></Suspense>} />
+        <Route path="/terms" element={<Suspense fallback={<p role="status">{t.terms}…</p>}><SiteInfo /></Suspense>} />
         <Route path="/map" element={<TravelMap expanded />} />
         <Route path="/attractions" element={<Attractions memory={exploreMemory} />} />
         <Route path="/attractions/:id" element={<AttractionDetail />} />
         <Route path="/food" element={<Food />} />
         <Route path="/food/:id" element={<FoodDetail />} />
-        <Route path="/favorites" element={<section className="wrap page">
-          <h1 className="heading">我的收藏</h1>
-          <p className="note"><Link className="peach" to="/food?view=saved">美食收藏・{savedFood.ids.length} 家 →</Link></p>
-          {favorites.ids.length ? <><p className="note">收藏保存在這個瀏覽器。</p>
-            <PlaceGrid list={favorites.ids.map(id => byId[id])} /></> : <Empty>點選景點旁的愛心，就能在這裡找到它。</Empty>}
-        </section>} />
+        <Route path="/favorites" element={<Favorites />} />
         <Route path="/metro" element={<Metro />} />
         <Route path="/planner" element={<Planner />} />
-        <Route path="*" element={<Empty>找不到這個頁面。</Empty>} />
+        <Route path="*" element={<Empty>{t.notFound}</Empty>} />
       </Routes>
       {passport && <PassportPage />}
     </main>
@@ -164,5 +145,5 @@ if (pathname.startsWith(base) && pathname !== base && pathname.endsWith('/')) {
   window.history.replaceState(window.history.state, '', pathname.slice(0, -1) + search + hash)
 }
 createRoot(document.getElementById('root')).render(
-  <BrowserRouter basename={base}><PassportProvider><App /></PassportProvider></BrowserRouter>
+  <BrowserRouter basename={base}><LanguageProvider><PassportProvider><App /></PassportProvider></LanguageProvider></BrowserRouter>
 )

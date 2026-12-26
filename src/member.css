@@ -32,13 +32,12 @@
   border-bottom: 2px dashed #ce9052; margin: 0 .13em .38em;
 }
 .member-person .portrait { width: 3.6em; flex: none }
-.member-person > div { min-width: 0; z-index: 1 }
+.member-person > div:not(.languages) { min-width: 0; flex: 1 }
 .member-person strong {
   display: block; max-width: 4.25em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   font-size: 1.32em; line-height: 1.4; text-shadow: 0 0 4px #fff9ec, 0 0 6px #fff9ec;
 }
 .member-person small { display: block; font-size: max(13px, .68em); color: #894024 }
-.member-person img:last-child { position: absolute; width: 2.6em; right: -.25em; top: -.25em; rotate: 60deg; pointer-events: none }
 .member-row {
   width: 100%; min-height: max(46px,2.46em); display: flex; align-items: center; gap: .54em;
   padding: .19em .76em; border-radius: .7em; text-align: left;

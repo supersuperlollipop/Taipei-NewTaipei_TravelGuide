@@ -127,7 +127,8 @@ body:has(.shop-scene dialog[open]) { overflow: hidden }
 .meal-edit { font-size: .96em; color: #ac2113 }
 .meal-edit summary { cursor: pointer; list-style: none; padding: .25em 0 }
 .meal-edit form { display: flex; align-items: center; flex-wrap: wrap; gap: 6px }
-.meal-edit input, .meal-edit button, .meal-spread select { border: 1px solid #b9733a; padding: .25em; border-radius: 8px; background: #fffaf1 }
+.meal-edit input, .meal-edit button, .meal-spread .wrapped-select { border: 1px solid #b9733a; padding: .25em; border-radius: 8px; background: #fffaf1 }
+.meal-spread .wrapped-select { padding-inline: .55em; text-wrap: balance }
 .meal-edit input { width: 5em }
 .meal-spread label { font-size: .85em }
 .meal-totals { padding: .8em 7% .5em; margin: .74em 0 .2em }

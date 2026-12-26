@@ -1,4 +1,4 @@
-import { renderSheet } from './paper-curl.js'
+import { printWrappedText, renderSheet } from './paper-curl.js'
 
 function printTrim(ctx, page, w, h, sweet) {
   const deck = page.closest('.menu-deck')
@@ -137,15 +137,8 @@ function printMenu(page, paper, width, height) {
     const icon = el.querySelector('b,svg')
     const shift = icon ? printIcon(ctx, icon, paper) : 0
     const text = (icon ? el.lastChild : el).textContent.trim()
-    if (!button && el.childNodes.length === 1 && rect.height > parseFloat(style.lineHeight) * 1.5) {
-      // 份量、價差等長備註沿用瀏覽器的實際斷行。
-      const range = document.createRange()
-      for (let i = 0; i < text.length; i++) {
-        range.setStart(el.firstChild, i)
-        range.setEnd(el.firstChild, i + 1)
-        const glyph = range.getBoundingClientRect()
-        ctx.fillText(text[i], glyph.left - paper.left + glyph.width / 2, glyph.top - paper.top + glyph.height / 2)
-      }
+    if (Intl.Segmenter && !button && el.childNodes.length === 1 && el.firstChild.nodeType === Node.TEXT_NODE && rect.height > parseFloat(style.lineHeight) * 1.5) {
+      printWrappedText(ctx, el, paper, rect, parseFloat(style.lineHeight))
     } else ctx.fillText(text, x + (rect.width + shift) / 2, y + rect.height / 2, rect.width - shift)
   }
   return canvas
