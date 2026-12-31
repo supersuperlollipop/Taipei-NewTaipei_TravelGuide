@@ -327,7 +327,7 @@ function IllustratedMap({ expanded, initialPlace, scene }) {
         transform: 'translate(' + camera.x + 'px,' + camera.y + 'px) scale(' + camera.scale + ')',
       }}>
         {layers.map(layer => <Picture key={layer.key} name={mapArt[layer.mode][0]} className="base scene-base scene-layer"
-          data-blend={layer.phase} fetchPriority="high" decoding="async" />)}
+          data-sky={layer.mode} data-blend={layer.phase} fetchPriority="high" decoding="async" />)}
         <MapDecor />
         {landmarks.map(place => {
           const [x, y, w] = place.position

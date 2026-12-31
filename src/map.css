@@ -33,9 +33,9 @@
   mask-composite: intersect;
   opacity: 0;
   transition: opacity 1.1s ease-in-out;
-  filter: blur(.65px);
+  filter: saturate(.8) blur(.8px);
 }
-[data-scene=sun] .decor::before { opacity: .78 }
+[data-scene=sun] .decor::before { opacity: .7 }
 .cloud { animation: drift 14s ease-in-out infinite alternate; width: 26% }
 .cloud.west { left: -14%; top: 54% }
 .cloud.east { right: -8%; top: 72% }
@@ -48,12 +48,12 @@
 .train { width: 10.5%; height: 13%; left: 39%; top: 48.7%; rotate: 14deg; animation: rail 14s ease-in-out infinite alternate }
 .tourist { width: 2.8%; left: 53.8%; top: 72% }
 .walkers { width: 4%; left: 28%; top: 61% }
-.lantern { width: 3.5%; animation: rise 8s ease-out infinite; filter: drop-shadow(0 0 6px #ffc343) }
+.lantern { width: 3.5%; animation: rise 8s ease-out infinite; filter: drop-shadow(0 0 5px #ffc768b0) }
 .fly-0 { left: 72%; top: 29% }
 .fly-1 { left: 74%; top: 27%; animation-delay: -4.3s }
 .fly-2 { left: 70%; top: 32%; animation-delay: -2s; width: 2.3% }
 .glint { left: 71%; top: 82%; width: 7%; animation: shimmer 3s ease-in-out infinite alternate }
-.petals { left: 10%; top: 40%; width: 6%; animation: drift 8s ease-in-out infinite alternate }
+.petals { left: 10%; top: 40%; width: 6%; opacity: .64; animation: drift 10s ease-in-out infinite alternate }
 @keyframes drift { to { transform: translate(22%,-7%) } }
 @keyframes bob { to { transform: translate(5%,6%) rotate(5deg) } }
 @keyframes shimmer { to { opacity: .35 } }
@@ -112,7 +112,7 @@
   border-radius: .72em;
   background: linear-gradient(#fff4d2a6, #ffdfa385), url('/art/signpost.webp') 52% 44% / 136% 465%;
   box-shadow: inset 0 1px 1px #fff7d0, inset 0 -2px 2px #c6784470, 0 1px #874623;
-  filter: drop-shadow(0 2px 1.5px #623a2266);
+  filter: drop-shadow(0 2px 1.5px #623a2245);
   z-index: 1;
 }
 .placard::before {
@@ -288,7 +288,7 @@
   }
   .map-stage::before {
     content: ''; position: absolute; inset: -16px;
-    background: linear-gradient(#b5e7ffdc,#b5e7ffdc),url('/art/map-base.webp') center / cover;
+    background: linear-gradient(#bde6f8dc,#bde6f8dc),url('/art/map-base.webp') center / cover;
     filter: blur(15px); opacity: 0; transition: opacity 1.1s ease-in-out;
   }
   .map-stage[data-scene=sun]::before { opacity: 1 }

@@ -23,28 +23,28 @@
 
 /* 招牌和前景與街道一起換光色，保留操作文字原有的明暗對比。 */
 .street-scene {
-  --prop-light: brightness(1) sepia(0) saturate(1) hue-rotate(0deg);
+  --prop-light: brightness(1.03) sepia(0) saturate(.94) hue-rotate(0deg);
   --rim: #ffb84d00;
-  --shade: #5d2b1e55;
+  --shade: #5d2b1e40;
   --glass: 0;
 }
 .street-scene[data-light=sunset] {
-  --prop-light: brightness(1.02) sepia(.22) saturate(1.22) hue-rotate(-9deg);
-  --rim: #ffb94492;
-  --shade: #6b344a99;
-  --glass: .52;
+  --prop-light: brightness(1.03) sepia(.17) saturate(1.04) hue-rotate(-8deg);
+  --rim: #ffca8070;
+  --shade: #6b344a72;
+  --glass: .4;
 }
 .street-scene[data-light=night] {
-  --prop-light: brightness(.89) sepia(.12) saturate(1.15) hue-rotate(-6deg);
-  --rim: #ffab4299;
-  --shade: #241743d9;
-  --glass: .92;
+  --prop-light: brightness(.93) sepia(.1) saturate(1) hue-rotate(-6deg);
+  --rim: #ffbc6580;
+  --shade: #241743ad;
+  --glass: .76;
 }
 .street-scene[data-light=rain] {
-  --prop-light: brightness(.94) sepia(.04) saturate(.88) hue-rotate(-6deg);
-  --rim: #dfedff90;
-  --shade: #3433578a;
-  --glass: .5;
+  --prop-light: brightness(.97) sepia(.04) saturate(.86) hue-rotate(-6deg);
+  --rim: #dfedff70;
+  --shade: #3433576a;
+  --glass: .4;
 }
 .street-scene > :is(h1, .street-ranking, .street-diary), .street-chef img {
   filter: var(--prop-light) drop-shadow(0 2px 3px var(--shade)) drop-shadow(0 0 .42cqw var(--rim));
@@ -62,20 +62,28 @@
   border-radius: 50%; background: radial-gradient(ellipse at 54% 34%, #fffcd6a6, #ffc85847 52%, transparent 71%);
   box-shadow: 0 0 1.4cqw #ffbd5b99; opacity: var(--glass); transition: opacity .7s .46s;
 }
+/* 街景與小貓腳下的補圖必須同色。遠山和路面另加柔光，避開四道料理。 */
+.street-frame :is(picture, .cat-paving) { filter: var(--street-light) }
+.street-frame[data-sky=sun] { --street-light: saturate(.96) contrast(.94) brightness(1.09) }
+.street-frame[data-sky=sunset] { --street-light: saturate(.84) contrast(.95) brightness(1.06) }
+.street-frame[data-sky=night] { --street-light: saturate(.85) contrast(.94) brightness(1.02) }
+.street-frame[data-sky=rain] { --street-light: saturate(.86) contrast(.93) brightness(1.04) }
 [data-sky=sun] .street-tint {
-  background: radial-gradient(ellipse at 43% 3%, #fff6ca29, transparent 52%);
+  background: linear-gradient(#cfe6ff17, transparent 34% 47%, #fff1df21 64%, transparent 93%),
+    radial-gradient(ellipse 18% 42% at 50% 36%, #d6efff29, transparent),
+    radial-gradient(ellipse 44% 33% at 50% 96%, #fff2e480, transparent);
 }
 [data-sky=sunset] .street-tint {
-  background: radial-gradient(ellipse at 50% 29%, #ffdc85a1, transparent 28%),
-    linear-gradient(119deg, transparent 33%, #ffe3a429 38%, transparent 39% 41%, #ffeeac33 42%, transparent 52%),
-    linear-gradient(transparent 60%, #8d488124);
+  background: radial-gradient(ellipse at 50% 29%, #ffdfa66b, transparent 28%),
+    linear-gradient(119deg, transparent 33%, #ffe3a41c 38%, transparent 39% 41%, #ffeeac24 42%, transparent 52%),
+    linear-gradient(#f1ceff1a, transparent 42% 67%, #e3aec536);
 }
 [data-sky=night] .street-tint {
-  background: radial-gradient(circle at 67% 5%, #f4e5ff57, transparent 10%),
-    linear-gradient(#15144433, transparent 34%, #48266012 73%, #291e5442);
+  background: radial-gradient(circle at 67% 5%, #f4e5ff40, transparent 10%),
+    linear-gradient(#282c5533, transparent 35%, #34356012 73%, #292b5742);
 }
 [data-sky=rain] .street-tint {
-  background: linear-gradient(#798aa331, #e4f0ff12 30%, transparent 74%, #47628e29);
+  background: linear-gradient(#93a9c333, #e4f0ff14 30%, transparent 70%, #829fbc38);
 }
 
 /* 由店內到屋簷的四盞燈，避免大範圍發白蓋住人物。 */
@@ -85,7 +93,7 @@
 }
 .street-lights i::before {
   content: ''; position: absolute; inset: 0;
-  background: radial-gradient(#fff2a6b5, #ffa22d55 29%, transparent 70%);
+  background: radial-gradient(#fff2bc88, #ffb75b40 29%, transparent 70%);
   animation: lantern-pulse 2.7s calc(-4 * var(--delay)) infinite alternate ease-in-out;
 }
 .street-lights i:first-child  { left: 11%; top: 59%; --delay: .51s }
@@ -130,7 +138,7 @@
 .street-shimmer i:last-child { left: 51%; top: 39%; animation-delay: -2.2s }
 @keyframes river-light {
   0%, 100% { transform: scaleX(.45); opacity: .08 }
-  50% { transform: translateX(36%) scaleX(1.35); opacity: .95 }
+  50% { transform: translateX(36%) scaleX(1.35); opacity: .73 }
 }
 .street-butterfly {
   position: absolute; width: 2.1cqw; aspect-ratio: 1; left: 25%; top: 33%;
@@ -179,11 +187,9 @@
   left: 4%; top: -4%; width: 1%; height: 1.35cqw;
   background: linear-gradient(115deg, #fffeef, #ffa3bb);
   border-radius: 80% 10% 85% 15%;
-  animation: street-petal 11s linear infinite;
+  animation: street-petal 13s linear infinite;
 }
-.street-petals i:nth-child(2) { left: 21%; animation-delay: -3s; scale: .8 }
-.street-petals i:nth-child(3) { left: 47%; animation-delay: -7s }
-.street-petals i:nth-child(4) { left: 69%; animation-delay: -5s; scale: .7 }
+.street-petals i:nth-child(2) { left: 47%; animation-delay: -4s; scale: .8 }
 .street-petals i:last-child { left: 85%; animation-delay: -9s }
 @keyframes street-petal {
   30% { transform: translate(8cqw, 16cqw) rotate(125deg) rotateX(55deg) }
@@ -199,13 +205,13 @@
   inset: -180px -18% 0;
   --stride: 170px;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='181' height='170'%3E%3Cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-width='1.3' d='M9 4v13 M30 54v7 M58 37v12 M68 119v17 M121 92v6 M49 150v15 M159 127v9 M96 8v11 M126 40v16 M147 66v8 M16 103v14 M92 69v14 M174 23v13 M139 146v6'/%3E%3C/svg%3E") 0 0 / auto var(--stride);
-  opacity: .38;
+  opacity: .3;
   animation: street-rain .52s linear infinite;
 }
 .street-shower::after {
   --stride: 124px;
   background-position: 55px 40px;
-  opacity: .26;
+  opacity: .2;
   animation-duration: .68s;
 }
 @keyframes street-rain {

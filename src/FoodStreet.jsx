@@ -98,7 +98,7 @@ function StreetWeather({ mode }) {
     {mode === 'rain' ? <div className="street-shower">
       <i /><i /><i /><i />
       <div className="eave-drops"><i /><i /><i /><i /></div>
-    </div> : <div className="street-petals"><i /><i /><i /><i /><i /></div>}
+    </div> : <div className="street-petals"><i /><i /><i /></div>}
     <div className="street-shimmer"><i /><i /><i /></div>
   </>
 }

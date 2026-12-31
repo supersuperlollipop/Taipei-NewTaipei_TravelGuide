@@ -32,6 +32,8 @@
 .street-scene h1 {
   left: 37.7%;
   width: 24.6%;
+  transform-origin: center top;
+  scale: .92;
   top: -1.6%;
   height: 25.5%;
   padding-top: 4.5%;
@@ -89,10 +91,10 @@
   left: 11%;
   width: 78%;
   text-align: center;
-  border: .18cqw solid #9f501e;
+  border: .18cqw solid #a46232;
   border-radius: 1.2cqw;
-  background: url('./grain.svg'), linear-gradient(#fff3ca, #ffdb9f);
-  box-shadow: inset 0 0 0 .25cqw #fff3c3, inset 0 0 0 .35cqw #d99a50, 0 .25cqw #9c5023;
+  background: url('./grain.svg'), linear-gradient(#fff6dc, #ffe3b8);
+  box-shadow: inset 0 0 0 .25cqw #fff4d3, inset 0 0 0 .35cqw #dda86a, 0 .25cqw #a56037;
   padding: .34em 0;
   font-size: 1.98cqw;
   text-shadow: 0 1px white;
@@ -303,7 +305,7 @@ body:has(.meal-ticket[open]) { overflow: hidden }
 }
 @media (max-width: 740px) {
   .street-scene { aspect-ratio: 1 }
-  .street-scene h1 { left: 28%; width: 44%; height: 20.5%; padding-top: 7.4%; font-size: 5.15cqw }
+  .street-scene h1 { left: 28%; width: 44%; height: 20.5%; padding-top: 7.4%; font-size: 5.15cqw; scale: 1 }
   .street-search { top: 21.5%; left: 3%; width: 49.5%; max-width: 255px; height: clamp(36px, 10.5cqw, 46px); font-size: 14px; padding: 2px 3px 3px 9px }
   .street-search input { font-size: 16px }
   .street-search input::placeholder { font-size: 14px }
@@ -321,7 +323,7 @@ body:has(.meal-ticket[open]) { overflow: hidden }
     border-radius: 2cqw;
     padding-block: .6em;
     font-size: clamp(12px, 3.66cqw, 26px);
-    box-shadow: inset 0 0 0 .55cqw #fff3c3, inset 0 0 0 .75cqw #d99a50, 0 2px #9c5023;
+    box-shadow: inset 0 0 0 .55cqw #fff4d3, inset 0 0 0 .75cqw #dda86a, 0 2px #a56037;
   }
   .street-scene > .street-ranking { width: 27%; bottom: 3%; right: 3%; font-size: 3.85cqw }
   .street-draw { width: 61%; left: 1%; bottom: 2% }
